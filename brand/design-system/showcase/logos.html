@@ -86,19 +86,19 @@ const MARKS = [
 
 const svg = (inner, size) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="${size}" height="${size}">${inner}</svg>`;
 /* tika: a tilak that rises like a tree trunk; the voice arcs are its crown */
-const TIKA = (fg, bg, accent) => `<circle cx="120" cy="120" r="116" fill="${bg}"/>
-  <path d="M120 196 C108 176 104 150 110 122 C113 110 116 100 120 88 C124 100 127 110 130 122 C136 150 132 176 120 196 Z" fill="${accent}"/>
-  <path d="M120 186 L120 112" stroke="${bg}" stroke-width="3" stroke-linecap="round" opacity=".55"/>
-  ` + [34, 58, 82].map((r, i) => `<path d="M${120 - r} 96 A${r} ${r} 0 0 1 ${120 + r} 96" fill="none" stroke="${fg}" stroke-width="12" stroke-linecap="round" opacity="${1 - i * .24}"/>`).join('');
+const TIKA = (tika, bg, arcs) => `<circle cx="120" cy="120" r="116" fill="${bg}"/>
+  <path d="M102 108 A18 18 0 0 1 138 108 C138 134 128 162 120 202 C112 162 102 134 102 108 Z" fill="${tika}"/>
+  ` + [44, 68, 92].map((r, i) => `<path d="M${120 - r} 104 A${r} ${r} 0 0 1 ${120 + r} 104" fill="none" stroke="${arcs[i]}" stroke-width="12" stroke-linecap="round"/>`).join('');
+const PINK = ['#E39A8E', '#EDB6AC', '#F5D3CC'], PINK_N = ['#F2A99E', '#D88C85', '#A86E72'];
 const VA = (fg, bg) => `<circle cx="120" cy="120" r="116" fill="${bg}"/><text x="114" y="172" text-anchor="middle" font-family="Mukta, Noto Sans Devanagari, sans-serif" font-weight="800" font-size="160" fill="${fg}">व</text><circle cx="174" cy="56" r="17" fill="${fg}"/>`;
 const PICKS = [
   { t: 'App icon · व with the sun', n: 'The first Hindi letter of his name, with the morning sun as its dot. Instantly Hindi, bold at 24 px, unique in a row of app icons.', m: VA },
-  { t: 'Voice mark · petals with a tika', n: 'Voice arcs rise from a tika like a tree\'s crown: he is thinking, and his voice is reaching you. Use it for the call state, voice notes and the WhatsApp avatar.', m: (fg, bg) => TIKA(fg, bg, fg === SIN ? '#C9852E' : '#F2A66E') }
+  { t: 'Voice mark · petals with a tika', n: 'A sindoor tika, round at the top and falling to a point like a drop, with soft pink voice arcs rising around it: he is thinking, and his voice is reaching you. For the call state, voice notes and the WhatsApp avatar.', m: (fg, bg) => bg === NAVY ? TIKA('#F2A66E', NAVY, PINK_N) : bg === SIN ? TIKA(PAPER, SIN, ['#F5D3CC', '#E9A99E', '#C9705F']) : TIKA(SIN, bg, PINK), tile: '#F6E1DC' }
 ];
 const FONTSET = [['Clash Display 600', "'Clash Display'", 600, 0], ['Boska 700', "'Boska'", 700, 0], ['Boska italic', "'Boska'", 400, 1], ['Mukta 800', "'Mukta'", 800, 0]];
 document.getElementById('picks').innerHTML = PICKS.map((p, i) => {
   const d = (sz) => svg(p.m(SIN, PAPER), sz), n = (sz) => svg(p.m('#F2A66E', NAVY), sz);
-  const tile = svg(`<rect width="240" height="240" rx="54" fill="${SIN}"/>` + p.m(PAPER, SIN).replace(/<circle cx="120" cy="120" r="116" fill="[^"]+"\/>/, ''), 96);
+  const tile = p.tile ? svg(`<rect width="240" height="240" rx="54" fill="${p.tile}"/>` + p.m(SIN, p.tile).replace(/<circle cx="120" cy="120" r="116" fill="[^"]+"\/>/, ''), 96) : svg(`<rect width="240" height="240" rx="54" fill="${SIN}"/>` + p.m(PAPER, SIN).replace(/<circle cx="120" cy="120" r="116" fill="[^"]+"\/>/, ''), 96);
   return `<div class="pcard"><div><h3>${p.t}</h3><p>${p.n}</p></div>
     <div class="strip">${d(120)}${d(48)}${d(24)}<div class="night">${n(64)}${n(28)}</div>${tile}</div>
     <div class="locks">${FONTSET.map(([lbl, fam, w, it]) => `<div><small>${lbl}</small>${d(44)}<span style="font-family:${fam};font-weight:${w};${it ? 'font-style:italic;' : ''}font-size:40px;letter-spacing:-.01em">Vyas Ji</span><span style="font-family:Mukta;font-weight:800;font-size:34px;margin-left:6px">व्यास जी</span></div>`).join('')}</div></div>`;
