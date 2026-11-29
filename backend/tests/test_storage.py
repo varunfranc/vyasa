@@ -24,6 +24,8 @@ async def test_round_trip_and_signed_link(media_dir, client):
     r = await client.get(path)
     assert r.status_code == 200 and r.content == b"ID3audio" and r.headers["content-type"] == "audio/mpeg"
     assert (await client.get(path.replace("sig=", "sig=0"))).status_code == 403
+    part = await client.get(path, headers={"Range": "bytes=0-2"})  # Safari needs this for <audio>
+    assert part.status_code == 206 and part.content == b"ID3"
 
 
 def test_expired_and_tampered_links_fail(media_dir):

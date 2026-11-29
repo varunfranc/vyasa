@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -51,12 +52,19 @@ async def media(key: str, exp: int, sig: str) -> Response:
     """Local storage backend: serves blessing audio and notes behind an expiring signed link."""
     if not storage.verify(key, exp, sig):
         raise HTTPException(403, "link expired")
+    media_type = MEDIA_TYPES.get(key[key.rfind("."):], "application/octet-stream")
+    headers = {"Cache-Control": "private, max-age=3600"}
+    local = storage.local_path(key)
+    if local is not None:
+        # FileResponse answers Range requests with 206: Safari will not play audio without it.
+        if not local.is_file():
+            raise HTTPException(404, "not found")
+        return FileResponse(local, media_type=media_type, headers=headers)
     try:
         data = await storage.get(key)
     except storage.StorageError as exc:
         raise HTTPException(404, "not found") from exc
-    media_type = MEDIA_TYPES.get(key[key.rfind("."):], "application/octet-stream")
-    return Response(data, media_type=media_type, headers={"Cache-Control": "private, max-age=3600"})
+    return Response(data, media_type=media_type, headers=headers)
 
 
 @router.post("/gifts", response_model=GiftOut)

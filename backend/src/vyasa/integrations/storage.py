@@ -39,6 +39,11 @@ def _path(key: str) -> Path:
     return p
 
 
+def local_path(key: str) -> Path | None:
+    """The file behind `key` on the local backend (for range-capable serving), else None."""
+    return _path(key) if _local() else None
+
+
 @lru_cache
 def _s3():
     import boto3
