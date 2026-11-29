@@ -269,7 +269,9 @@ def c01(w, h):
 
 
 def c02(w, h):
-    return halo(w / 2, h * .42, w * .46) + sun(w / 2, h * .42, w * .12) + sage(w / 2, h * .9, w / 520)
+    k = w / 520
+    head = h * .9 - 330 * k
+    return halo(w / 2, head, w * .46) + sun(w / 2, head, w * .16) + sage(w / 2, h * .9, k)
 
 
 def c03(w, h):
@@ -280,7 +282,7 @@ def c04(w, h, play=True):
     return (f'<g filter="url(#rough)"><rect x="40" y="40" width="{w-80}" height="{h-80}" rx="24" fill="none" stroke="{INK}" stroke-width="6"/></g>' +
             "".join(f'<circle cx="{60+i*(w-120)/16:.1f}" cy="70" r="9" fill="{"#F0B44A" if i%2 else "#E0893A"}"/>' for i in range(17)) +
             lotus(w / 2, h * .86, 2) + (f'<circle cx="{w/2}" cy="{h*.48:.0f}" r="{w*.12:.0f}" fill="{SUN}" opacity=".9"/><path d="M{w/2-18} {h*.48-26:.0f} L{w/2+28} {h*.48:.0f} L{w/2-18} {h*.48+26:.0f}Z" fill="{PAPER}"/>' if play else
-            f'<text x="{w/2}" y="{h*.5:.0f}" text-anchor="middle" font-family="Tiro Devanagari Hindi, serif" font-size="34" fill="{BARK}">आशीर्वाद की पंक्ति</text>'))
+            ''))
 
 
 def c05(w, h, dusk=False):

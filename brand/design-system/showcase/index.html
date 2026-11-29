@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vyas Ji · Design system v1 · Subah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens/dist/tokens.css">
+<link rel="stylesheet" href="../components/components.css">
+<script src="../tokens/dist/tokens.global.js"></script>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/vj-assets.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{min-height:100vh}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+  header.top{position:sticky;top:0;z-index:50;background:var(--vj-bg-page);border-bottom:var(--vj-border-thin) solid var(--vj-border-subtle)}
+  header.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+  .brand{font-family:var(--vj-font-family-display);font-size:26px}
+  .brand small{font-family:var(--vj-font-family-ui);font-size:15px;color:var(--vj-text-secondary);font-weight:700;margin-left:8px}
+  nav.toc{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  nav.toc a{color:var(--vj-text-primary);font-weight:700;font-size:15px;text-decoration:none;padding:4px 12px;border-radius:999px;border:2px solid var(--vj-border-subtle)}
+  .seg{display:flex;border:2px solid var(--vj-border-strong);border-radius:999px;overflow:hidden}
+  .seg button{font:inherit;font-weight:800;font-size:15px;padding:4px 14px;border:0;background:transparent;color:var(--vj-text-primary);cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--vj-text-primary);color:var(--vj-bg-page)}
+  section{padding:64px 0;border-top:var(--vj-border-thin) solid var(--vj-border-subtle)}
+  section:first-of-type{border-top:0}
+  h1{font-family:var(--vj-font-family-display);font-weight:400;font-size:clamp(44px,7vw,76px);line-height:1.1}
+  h2{font-family:var(--vj-font-family-display);font-weight:400;font-size:38px;line-height:1.2;margin:6px 0 12px}
+  h3{font-size:20px;font-weight:800;margin:28px 0 10px}
+  p{max-width:66ch}
+  .lede{font-size:22px;max-width:52ch}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .sw{border-radius:var(--vj-radius-md);overflow:hidden;border:2px solid var(--vj-border-subtle);background:var(--vj-bg-surface)}
+  .sw .c{height:84px}
+  .sw .m{padding:10px 12px;font-size:14px;line-height:1.4}
+  .sw .m b{display:block;font-size:15px}
+  code{font-size:13px;background:var(--vj-bg-sunken);padding:1px 6px;border-radius:6px}
+  table{border-collapse:collapse;width:100%;font-size:16px}
+  td,th{text-align:left;padding:8px 10px;border-bottom:2px solid var(--vj-border-subtle);vertical-align:middle}
+  .chip{display:inline-block;width:22px;height:22px;border-radius:6px;vertical-align:middle;border:1px solid rgba(0,0,0,.15);margin-right:8px}
+  .scale-row{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:baseline;padding:10px 0;border-bottom:2px solid var(--vj-border-subtle)}
+  .scale-row .meta{font-size:14px;color:var(--vj-text-secondary);font-weight:700}
+  .bar{height:16px;background:var(--vj-accent);border-radius:4px}
+  .phones{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+  .phone{width:300px;height:620px;border:6px solid var(--vj-text-primary);border-radius:36px;overflow:hidden;position:relative}
+  .phone .vj-scene{position:absolute;inset:0;border-radius:0}
+  .phones>div{width:300px}.phone .cap,.phones .cap{text-align:center;font-weight:800;margin-top:10px}
+  .slot{background:var(--vj-bg-surface);border:2px solid var(--vj-border-subtle);border-radius:var(--vj-radius-md);padding:10px;display:flex;flex-direction:column;gap:6px}
+  .slot img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--vj-bg-sunken);border-radius:10px}
+  .slot b{font-size:15px}
+  .slot small{font-size:13px;color:var(--vj-text-secondary);line-height:1.35}
+  .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:2px 9px;text-transform:uppercase}
+  .badge.placeholder{background:var(--vj-bg-sunken);color:var(--vj-text-primary)}
+  .badge.final{background:var(--vj-positive);color:#fff}
+  .coverage{font-weight:800}
+  .meter{height:12px;border-radius:6px;background:var(--vj-bg-sunken);overflow:hidden;margin-top:6px;max-width:420px}
+  .meter i{display:block;height:100%;background:var(--vj-positive);width:0;transition:width .6s}
+  ol.steps{padding-left:22px}ol.steps li{margin:6px 0}
+  .dd{list-style:none;padding:0;display:grid;gap:8px}.dd li{padding-left:28px;position:relative}
+  .dd li:before{position:absolute;left:0;font-weight:800}
+  .do li:before{content:"✓";color:var(--vj-positive)}.dont li:before{content:"✕";color:var(--vj-accent)}
+  footer{padding:40px 0 80px;color:var(--vj-text-secondary);font-size:15px}
+</style>
+</head>
+<body class="vj-page">
+<header class="top"><div class="wrap">
+  <div class="brand">व्यास जी <small>Design system v1 · Subah</small></div>
+  <nav class="toc"><a href="#principles">Principles</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#space">Space</a><a href="#components">Components</a><a href="#screens">Screens</a><a href="#assets">Assets</a></nav>
+  <div class="seg" role="group" aria-label="Theme"><button data-theme-set="subah" aria-pressed="true">Subah</button><button data-theme-set="sandhya" aria-pressed="false">Sandhya</button></div>
+</div></header>
+
+<div class="wrap">
+<section>
+  <div class="vj-label">Vyas Ji · visual identity 1 · v1.0</div>
+  <h1>A painted morning, kept for you.</h1>
+  <p class="lede" style="margin-top:14px">This is the living design system: tokens, components, screens and the full asset library. Every illustration is a <b>slot</b>. Today they hold painted placeholders; drop the real art into <code>assets/final/</code> and this page and the app re-form themselves.</p>
+  <div style="margin-top:20px"><span class="coverage" id="cov">0 of 65</span> asset slots have final art<div class="meter"><i id="covbar"></i></div></div>
+</section>
+
+<section id="principles">
+  <div class="vj-label">01 · Principles</div>
+  <h2>Six rules everything follows</h2>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="vj-panel"><div class="vj-key">One thing at a time</div><p class="vj-secondary" style="margin-top:6px">One sun, one figure, one primary action per screen. A third of every screen stays empty.</p></div>
+    <div class="vj-panel"><div class="vj-key">Painted, not drawn</div><p class="vj-secondary" style="margin-top:6px">Gouache, watercolour, ink, paper grain. Tone comes from paint, never a digital gradient, gloss or 3D.</p></div>
+    <div class="vj-panel"><div class="vj-key">Big, bold, Hindi first</div><p class="vj-secondary" style="margin-top:6px">Body 20 px or more, weight 600 or more, contrast 7:1 for primary text.</p></div>
+    <div class="vj-panel"><div class="vj-key">Trust over trend</div><p class="vj-secondary" style="margin-top:6px">No red badges, countdowns, glitter or urgency. Nothing that looks like a loan or lottery app.</p></div>
+    <div class="vj-panel"><div class="vj-key">Vyas Ji is the centre</div><p class="vj-secondary" style="margin-top:6px">The warmest, brightest spot in every scene. Text sits on flat panels beside him, never over the painting.</p></div>
+    <div class="vj-panel"><div class="vj-key">Light on cheap phones</div><p class="vj-secondary" style="margin-top:6px">150 KB per asset, 400 KB per scene, subsetted fonts, motion off in battery saver.</p></div>
+  </div>
+</section>
+
+<section id="colour">
+  <div class="vj-label">02 · Colour</div>
+  <h2>Pigments and their jobs</h2>
+  <p>Primitives are the paint box. Screens use only the semantic roles below, so the evening skin (Sandhya) swaps every colour at once. Try the toggle at the top.</p>
+  <h3>Primitives</h3>
+  <div class="grid g4" id="prims"></div>
+  <h3>Semantic roles (current theme)</h3>
+  <table><thead><tr><th>Role</th><th>Value</th><th>Use</th></tr></thead><tbody id="roles"></tbody></table>
+  <p class="vj-secondary" style="margin-top:12px;font-size:15px">Every text pair is checked by <code>tokens/build.py</code>; the build fails below 7:1 for primary text, 4.5:1 for body, 3:1 for large labels. Report: <code>tokens/dist/contrast.md</code>.</p>
+</section>
+
+<section id="type">
+  <div class="vj-label">03 · Type</div>
+  <h2>Heavy, large, Devanagari first</h2>
+  <p>UI: <b>Mukta</b>. Display (wordmark and thought of the day only): <b>Tiro Devanagari Hindi</b>. Both are tokens, so a font change is one line. Candidates still under review: Yatra One, Amita and Martel for display; Poppins and Baloo 2 for UI.</p>
+  <div id="scale" style="margin-top:18px"></div>
+</section>
+
+<section id="space">
+  <div class="vj-label">04 · Space, shape, motion</div>
+  <h2>An 8 px rhythm, soft corners, slow breath</h2>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="vj-panel"><div class="vj-key" style="margin-bottom:10px">Space</div><div id="spaces"></div></div>
+    <div class="vj-panel"><div class="vj-key" style="margin-bottom:10px">Radius and size</div><div id="radii" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"></div>
+      <p class="vj-secondary" style="margin-top:14px;font-size:16px">Buttons 72 px tall. Smallest tap target 56 px. No drop shadows: depth is a lighter paper tone and a 2 px border.</p></div>
+    <div class="vj-panel"><div class="vj-key" style="margin-bottom:10px">Motion</div><p class="vj-secondary" style="font-size:16px">Halo breath 4 s (follows the pranayam) · scene glide 1.2 s · fade 0.6 s · one calm ease. Off for reduced motion and battery saver.</p><div class="vj-halo" data-vj="B02" style="width:120px;height:120px;margin-top:12px"></div></div>
+    <div class="vj-panel"><div class="vj-key" style="margin-bottom:10px">Painted layers</div><p class="vj-secondary" style="font-size:16px">Scenes stack bottom to top: <b>ground</b> texture → <b>wash</b> (sky, glow) → <b>figure</b> → <b>foreground</b> → UI. Each layer is its own slot, so the app can tint and parallax them.</p></div>
+  </div>
+</section>
+
+<section id="components">
+  <div class="vj-label">05 · Components</div>
+  <h2>Eight pieces, nothing more</h2>
+  <p>The app is a doorway to a phone call, so it needs very little. Classes live in <code>components/components.css</code>.</p>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="vj-panel" style="display:grid;gap:14px"><div class="vj-label">Button · .vj-btn</div><button class="vj-btn">अभी बात कीजिए</button><button class="vj-btn vj-btn--secondary">समाप्त कीजिए</button><button class="vj-btn vj-btn--quiet">बाद में</button></div>
+    <div class="vj-panel"><div class="vj-label">Thought of the day · .vj-thought</div><div class="vj-panel vj-panel--sunken" style="margin-top:10px"><div class="vj-thought">जो मिल गया है,<br>उसी से दिन शुरू कीजिए।</div></div></div>
+    <div class="vj-panel"><div class="vj-label">Halo · .vj-halo</div><div class="vj-halo" data-vj="B02" style="margin-top:10px"></div></div>
+    <div class="vj-panel" style="display:grid;gap:12px"><div class="vj-label">Next call · List row · Confirm</div>
+      <div class="vj-next-call"><img data-vj="B13" alt="">कल सुबह 6:30 बजे मिलते हैं</div>
+      <a class="vj-row" href="#components"><img data-vj="R02" alt="">आज का विचार</a>
+      <a class="vj-row" href="#components"><img data-vj="R06" alt="">आज की डायरी</a>
+      <div class="vj-confirm">✓ 4 बजे याद दिला दूँगा</div></div>
+    <div class="vj-panel"><div class="vj-label">Brush divider · .vj-divider</div><div class="vj-divider" data-vj="B10"></div><p class="vj-secondary" style="font-size:16px">Replaces hard rules and boxes.</p></div>
+    <div class="vj-panel"><div class="vj-label">Blessing card · .vj-blessing</div><div class="vj-blessing" data-vj="D08" style="max-width:240px;margin-top:10px"><div class="vj-blessing__line vj-thought" style="font-size:22px">सदा सुखी रहो</div></div></div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="vj-label">06 · Screens</div>
+  <h2>Built from slots, so they re-form</h2>
+  <p>Each screen is a painted scene slot plus components. Replace C01 to C04 with final art and these update.</p>
+  <div class="phones" style="margin-top:22px">
+    <div><div class="phone"><div class="vj-scene"><div class="vj-layer" data-layer="ground" data-vj="C01"></div>
+      <div class="vj-ui" style="justify-content:space-between"><div class="vj-panel vj-panel--raised" style="text-align:center;padding:12px"><div class="vj-title" style="font-size:30px">व्यास जी</div><div class="vj-secondary" style="font-size:18px">सुप्रभात, शर्मा जी</div></div>
+      <div style="display:grid;gap:10px"><button class="vj-btn">अभी बात कीजिए</button><div class="vj-panel vj-panel--raised" style="padding:8px"><div class="vj-next-call"><img data-vj="B13" alt="">कल सुबह 6:30 बजे</div></div></div></div></div></div><div class="cap">Home</div></div>
+    <div><div class="phone"><div class="vj-scene"><div class="vj-layer" data-layer="ground" data-vj="C02"></div>
+      <div class="vj-ui" style="justify-content:space-between"><div class="vj-panel vj-panel--raised" style="text-align:center;padding:10px"><div class="vj-label">सुबह की बातचीत</div><div class="vj-key">3:42</div></div>
+      <div style="display:grid;gap:10px"><div class="vj-panel vj-panel--raised" style="text-align:center;padding:12px"><div class="vj-key" style="font-size:24px">गहरी सांस लीजिए…<br>अंदर… और बाहर।</div></div><button class="vj-btn vj-btn--secondary" style="background:var(--vj-bg-raised)">समाप्त कीजिए</button></div></div></div></div><div class="cap">In a call</div></div>
+    <div><div class="phone"><div class="vj-scene"><div class="vj-layer" data-layer="ground" data-vj="C03"></div>
+      <div class="vj-ui" style="justify-content:flex-end"><div class="vj-panel vj-panel--raised"><div class="vj-label">आज का विचार</div><div class="vj-thought" style="font-size:26px;margin-top:4px">जो मिल गया है, उसी से दिन शुरू कीजिए।</div></div><button class="vj-btn">आशीर्वाद भेजिए</button></div></div></div><div class="cap">After the call</div></div>
+    <div><div class="phone"><div class="vj-scene"><div class="vj-layer" data-layer="ground" data-vj="C04"></div>
+      <div class="vj-ui" style="justify-content:flex-end"><div class="vj-panel vj-panel--raised" style="text-align:center"><div class="vj-secondary" style="font-size:18px">शर्मा जी ने आपको आशीर्वाद भेजा है</div></div><button class="vj-btn">सुनिए</button></div></div></div><div class="cap">Blessing landing</div></div>
+  </div>
+</section>
+
+<section id="assets">
+  <div class="vj-label">07 · Asset library</div>
+  <h2>65 slots, filled as the art arrives</h2>
+  <p>Badges show each slot's state. The prompts for every slot are in <code>docs/asset-brief.md</code>; the painting rules in <code>docs/brush-and-texture.md</code>.</p>
+  <div id="lib"></div>
+  <h3>How a slot re-forms</h3>
+  <ol class="steps"><li>Name the file after its slot: <code>A01.webp</code>, <code>C01.webp</code>, <code>D01.svg</code>.</li><li>Put it in <code>brand/design-system/assets/final/</code>.</li><li>This page picks it up straight away. Run <code>python3 assets/sync.py</code> to update the manifest the app reads (and get size warnings).</li></ol>
+</section>
+
+<section>
+  <div class="vj-label">08 · Guard rails</div>
+  <h2>Do and don't</h2>
+  <div class="grid g2" style="margin-top:12px">
+    <ul class="dd do"><li>Use semantic roles (<code>--vj-accent</code>), never raw hex, in app code.</li><li>Put text on a flat panel; let the painting breathe.</li><li>Keep one Vyas Ji: same face, beard, tilak, mala, tanpura in every asset.</li><li>Use objects and animals from the ocean-churn story, not deities.</li><li>Ship subsetted fonts and compressed WebP.</li></ul>
+    <ul class="dd dont"><li>No drop shadows, gradients, glass or glossy buttons.</li><li>No red alarms, countdowns or "offer" badges.</li><li>No text baked into illustrations (wordmarks excepted).</li><li>No Buddha iconography; no stock-photo elders.</li><li>Never ship an asset with a PLACEHOLDER tag.</li></ul>
+  </div>
+</section>
+<footer>Vyas Ji design system v1.0 · 29 Nov 2026 · Source: brand/design-system/ · Tokens are the source of truth: edit tokens/tokens.json, run python3 tokens/build.py.</footer>
+</div>
+
+<script>
+const T = window.VJ_TOKENS || {}, TH = window.VJ_THEMES || {};
+const ROLE_USE = {"bg-page":"Page","bg-surface":"Cards","bg-raised":"Panels over art","bg-sunken":"Wells, dividers","text-primary":"All main text","text-secondary":"Secondary text","text-label":"Small labels (large weight)","accent":"Primary button, the sun","accent-pressed":"Pressed primary","on-accent":"Text on primary","border-subtle":"Card borders","border-strong":"Secondary button","focus":"Focus ring","positive":"Confirmations","halo":"Halo (decoration)","blessing":"Lotus moments (decoration)","sun":"Sun disc"};
+// primitives
+const prims = Object.keys(T).filter(k => k.startsWith('color-'));
+document.getElementById('prims').innerHTML = prims.map(k => {
+  const v = T[k]; const lum = parseInt(v.slice(1,3),16)*.3+parseInt(v.slice(3,5),16)*.59+parseInt(v.slice(5,7),16)*.11;
+  return `<div class="sw"><div class="c" style="background:${v}"></div><div class="m"><b>${k.replace('color-','')}</b><code>${v}</code></div></div>`;
+}).join('');
+function renderRoles(theme){
+  const roles = TH[theme] || {};
+  document.getElementById('roles').innerHTML = Object.entries(roles).map(([k,v]) => `<tr><td><code>--vj-${k}</code></td><td><span class="chip" style="background:${v}"></span><code>${v}</code></td><td>${ROLE_USE[k]||''}</td></tr>`).join('');
+}
+// type scale
+const sizes = ['caption','label','body','body-lg','key','thought','title','display','hero'];
+document.getElementById('scale').innerHTML = sizes.map(s => {
+  const px = T['font-size-'+s]; const disp = ['thought','title','display','hero'].includes(s);
+  const text = s==='hero' ? 'व्यास जी' : disp ? 'जो मिल गया है, उसी से दिन शुरू कीजिए' : 'आज की तिथि पंचमी है। Next call 6:30';
+  return `<div class="scale-row"><div class="meta">${s}<br>${px} · ${disp?'display':'ui '+(s==='key'?800:600)}</div><div style="font-size:${px};font-family:var(--vj-font-family-${disp?'display':'ui'});font-weight:${disp?400:(s==='key'?800:600)};line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${text}</div></div>`;
+}).join('');
+// space + radius
+document.getElementById('spaces').innerHTML = Object.keys(T).filter(k=>k.startsWith('space-')).map(k=>`<div style="display:flex;align-items:center;gap:12px;margin:6px 0"><code style="width:70px">${k}</code><div class="bar" style="width:${T[k]}"></div><span class="vj-secondary" style="font-size:14px">${T[k]}</span></div>`).join('');
+document.getElementById('radii').innerHTML = ['sm','md','lg'].map(r=>`<div style="text-align:center"><div style="width:72px;height:72px;background:var(--vj-bg-sunken);border:2px solid var(--vj-border-strong);border-radius:${T['radius-'+r]}"></div><code>${r} ${T['radius-'+r]}</code></div>`).join('');
+// asset library
+const groups = {};
+(window.VJ_MANIFEST?.assets||[]).forEach(a => (groups[a.group] = groups[a.group]||[]).push(a));
+document.getElementById('lib').innerHTML = Object.entries(groups).map(([g, list]) => `<h3>${g} <span class="vj-secondary" style="font-weight:700;font-size:15px">(${list.length})</span></h3><div class="grid g4">${list.map(a => `<div class="slot"><img data-vj="${a.id}" alt="${a.name}" loading="lazy"><div><span class="badge placeholder" data-badge="${a.id}">placeholder</span></div><b>${a.id} · ${a.name}</b><small>${a.size} · ${a.use}</small></div>`).join('')}</div>`).join('');
+// coverage: count unique slot ids that resolved final
+const finals = new Set(), total = (window.VJ_MANIFEST?.assets||[]).length;
+document.addEventListener('vj:asset', e => {
+  const {id, status} = e.detail;
+  document.querySelectorAll(`[data-badge="${id}"]`).forEach(b => { b.textContent = status; b.className = 'badge ' + status; });
+  if (status === 'final') finals.add(id);
+  document.getElementById('cov').textContent = `${finals.size} of ${total}`;
+  document.getElementById('covbar').style.width = (100 * finals.size / total) + '%';
+});
+document.getElementById('cov').textContent = `0 of ${total}`;
+// theme toggle
+function setTheme(t){ if (t==='subah') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+  document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.themeSet===t)); renderRoles(t); }
+document.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>setTheme(b.dataset.themeSet));
+setTheme('subah');
+VJAssets.bind({ probe: true });
+</script>
+</body>
+</html>

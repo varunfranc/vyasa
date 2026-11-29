@@ -1,0 +1,78 @@
+/* Vyas Ji components. Requires ../tokens/dist/tokens.css.
+   Every value comes from a token. No drop shadows: depth is paper tone + a 2 px border. */
+
+.vj-page {
+  background: var(--vj-bg-page);
+  color: var(--vj-text-primary);
+  font-family: var(--vj-font-family-ui);
+  font-weight: var(--vj-font-weight-body);
+  font-size: var(--vj-font-size-body);
+  line-height: var(--vj-font-line-height-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Text */
+.vj-label { font-size: var(--vj-font-size-label); font-weight: var(--vj-font-weight-heavy); color: var(--vj-text-label); letter-spacing: .04em; }
+.vj-secondary { color: var(--vj-text-secondary); }
+.vj-title { font-family: var(--vj-font-family-display); font-size: var(--vj-font-size-title); font-weight: 400; line-height: var(--vj-font-line-height-display); }
+.vj-key { font-size: var(--vj-font-size-key); font-weight: var(--vj-font-weight-heavy); line-height: var(--vj-font-line-height-tight); }
+
+/* Buttons: one primary per screen */
+.vj-btn {
+  display: flex; align-items: center; justify-content: center; gap: var(--vj-space-1);
+  width: 100%; min-height: var(--vj-size-button-height); padding: 0 var(--vj-space-3);
+  border: var(--vj-border-thick) solid var(--vj-accent); border-radius: var(--vj-radius-md);
+  background: var(--vj-accent); color: var(--vj-on-accent);
+  font: var(--vj-font-weight-heavy) var(--vj-font-size-key)/1 var(--vj-font-family-ui);
+  cursor: pointer; transition: background var(--vj-motion-duration-tap) var(--vj-motion-easing-calm);
+}
+.vj-btn:active { background: var(--vj-accent-pressed); border-color: var(--vj-accent-pressed); }
+.vj-btn:focus-visible, .vj-row:focus-visible { outline: var(--vj-border-thick) solid var(--vj-focus); outline-offset: 4px; }
+.vj-btn--secondary { background: transparent; color: var(--vj-text-primary); border-color: var(--vj-border-strong); }
+.vj-btn--secondary:active { background: var(--vj-bg-sunken); }
+.vj-btn--quiet { background: transparent; border-color: transparent; color: var(--vj-text-primary); text-decoration: underline; text-underline-offset: 6px; }
+
+/* Panels: text always sits on a flat panel, never on painted texture */
+.vj-panel { background: var(--vj-bg-surface); border: var(--vj-border-thin) solid var(--vj-border-subtle); border-radius: var(--vj-radius-md); padding: var(--vj-space-3); }
+.vj-panel--raised { background: var(--vj-bg-raised); }
+.vj-panel--sunken { background: var(--vj-bg-sunken); border-color: transparent; }
+
+/* Thought of the day: the only reading text in the display family */
+.vj-thought { font-family: var(--vj-font-family-display); font-size: var(--vj-font-size-thought); line-height: 1.45; font-weight: 400; }
+
+/* Halo: breathes with the pranayam during a call */
+.vj-halo {
+  width: var(--vj-size-halo-call); height: var(--vj-size-halo-call); margin: 0 auto;
+  background: center / contain no-repeat; border-radius: 50%;
+  animation: vj-breathe var(--vj-motion-duration-breathe) var(--vj-motion-easing-calm) infinite;
+}
+@keyframes vj-breathe { 50% { transform: scale(1.06); } }
+.vj-calm-mode .vj-halo { animation: none; } /* battery saver */
+
+/* Painted scene: stacked layers, each a slot (data-vj) */
+.vj-scene { position: relative; overflow: hidden; border-radius: var(--vj-radius-lg); background: var(--vj-bg-page); }
+.vj-scene > .vj-layer { position: absolute; inset: 0; background: center / cover no-repeat; }
+.vj-scene > .vj-layer[data-layer="ground"] { z-index: var(--vj-layer-ground); }
+.vj-scene > .vj-layer[data-layer="wash"] { z-index: var(--vj-layer-wash); }
+.vj-scene > .vj-layer[data-layer="figure"] { z-index: var(--vj-layer-figure); background-size: contain; }
+.vj-scene > .vj-layer[data-layer="foreground"] { z-index: var(--vj-layer-foreground); }
+.vj-scene > .vj-ui { position: absolute; inset: 0; z-index: var(--vj-layer-ui); display: flex; flex-direction: column; padding: var(--vj-space-3); gap: var(--vj-space-2); }
+
+/* Next call line */
+.vj-next-call { display: flex; align-items: center; justify-content: center; gap: var(--vj-space-1); color: var(--vj-text-secondary); font-size: var(--vj-font-size-label); font-weight: var(--vj-font-weight-strong); }
+.vj-next-call img { width: var(--vj-size-icon); height: var(--vj-size-icon); }
+
+/* List row: a whole-row tap target */
+.vj-row { display: flex; align-items: center; gap: var(--vj-space-2); min-height: var(--vj-size-tap-min); padding: var(--vj-space-2); border-radius: var(--vj-radius-sm); background: var(--vj-bg-surface); color: inherit; text-decoration: none; font-size: var(--vj-font-size-body-lg); }
+.vj-row + .vj-row { margin-top: var(--vj-space-1); }
+.vj-row img { width: var(--vj-size-icon-lg); height: var(--vj-size-icon-lg); object-fit: contain; }
+
+/* Brush divider */
+.vj-divider { height: 28px; background: center / 100% 100% no-repeat; border: 0; margin: var(--vj-space-3) 0; }
+
+/* Blessing card: the WhatsApp share landing */
+.vj-blessing { position: relative; aspect-ratio: 1080 / 1350; border-radius: var(--vj-radius-lg); background: center / cover no-repeat; overflow: hidden; }
+.vj-blessing .vj-blessing__line { position: absolute; left: 12%; right: 12%; top: 40%; text-align: center; }
+
+/* Positive confirmation (a reminder set). No red alarms anywhere. */
+.vj-confirm { display: flex; gap: var(--vj-space-1); align-items: center; color: var(--vj-positive); font-weight: var(--vj-font-weight-heavy); font-size: var(--vj-font-size-body-lg); }
