@@ -1,6 +1,6 @@
 /* Vyas Ji asset resolver.
    Mark any element with data-vj="<slot id>" (an <img>, or any element for a background image).
-   VJAssets.bind() fills it with the final art if the manifest has it, otherwise the placeholder.
+   VJAssets.bind() fills it with the final art if the manifest has it, otherwise the default drawn art.
    VJAssets.bind({ probe: true }) also looks in final/ for <ID>.webp|png|jpg|svg directly, so a
    showcase page reforms the moment a file is dropped in, even before sync.py is run.
    Needs manifest.js (window.VJ_MANIFEST) loaded first. */
@@ -22,7 +22,7 @@
   function probe(el, a) {
     var i = 0;
     (function next() {
-      if (i >= EXTS.length) return apply(el, base + a.placeholder, 'placeholder');
+      if (i >= EXTS.length) return apply(el, base + (a.default || a.placeholder), 'default');
       var url = base + 'final/' + a.id + '.' + EXTS[i++];
       var img = new Image();
       img.onload = function () { apply(el, url, 'final'); };
@@ -39,14 +39,14 @@
       if (!a) { el.dataset.vjStatus = 'missing'; return; }
       if (a.status === 'final' && a.final) apply(el, base + a.final, 'final');
       else if (opts.probe) probe(el, a);
-      else apply(el, base + a.placeholder, 'placeholder');
+      else apply(el, base + (a.default || a.placeholder), 'default');
     });
   }
 
   function src(id) {
     var a = byId[id];
     if (!a) return '';
-    return base + (a.status === 'final' && a.final ? a.final : a.placeholder);
+    return base + (a.status === 'final' && a.final ? a.final : (a.default || a.placeholder));
   }
 
   window.VJAssets = { bind: bind, src: src, list: function () { return M.assets.slice(); } };
