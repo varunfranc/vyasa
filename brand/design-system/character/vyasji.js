@@ -172,7 +172,7 @@
   function lotus(o) {
     o = Object.assign({ x: 120, y: 200, scale: .4, colour: '#EC7468', fid: 'l' }, o || {});
     const P = [[0, 470, 92], [-24, 420, 100], [24, 420, 100], [-46, 350, 106], [46, 350, 106], [-68, 290, 112], [68, 290, 112], [-84, 250, 118], [84, 250, 118]];
-    let g = `<g transform="translate(${o.x} ${o.y}) scale(${o.scale})" style="mix-blend-mode:multiply">`;
+    let g = `<g transform="translate(${o.x} ${o.y}) scale(${o.scale})">`;
     P.forEach(([a, L, w]) => {
       const d = `M0 0 C${-w} ${-L * .26} ${-w * .9} ${-L * .7} ${-w * .12} ${-L * .93} L0 ${-L} L${w * .12} ${-L * .93} C${w * .9} ${-L * .7} ${w} ${-L * .26} 0 0 Z`;
       let veins = '';
@@ -185,33 +185,56 @@
   function svg(opts) {
     opts = opts || {};
     const o = OUTFITS[opts.outfit] || OUTFITS.sindoor, v = VIEWS[opts.view] || VIEWS.full, state = opts.state || 'resting';
-    const SUN = '#D46F55', GOLD = '#DDA53C', GOLD2 = '#F0CB78', PAPER = '#F7F0E3', RUG = '#A8432A', RUG2 = '#8C3420';
     const fid = opts.id || 'x';
     const HY = 362;
+    const LEAF = '#8FAF8A', LEAF2 = '#6E9472', MIST = '#C9D6C4', PAD = '#7E9F7A', PAD2 = '#5F8461', PETAL = '#F6D9CF', PETAL2 = '#EBB8A8';
     const defs = `<defs>
-      <filter id="vjBrush-${fid}" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
-      <filter id="vjDry-${fid}" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9 .12" numOctaves="2" seed="4" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="9" result="n2"/><feDisplacementMap in="d" in2="n2" scale="5"/></filter>
-      <filter id="vjSun-${fid}" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="12"/></filter>
-      <filter id="vjGrain-${fid}"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .14 0"/></filter>
+      <linearGradient id="vjSky-${fid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF3DF"/><stop offset=".55" stop-color="#F4EEDD"/><stop offset="1" stop-color="#DCE5D6"/></linearGradient>
+      <radialGradient id="vjGlow-${fid}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6D8"/><stop offset=".45" stop-color="#F8E3A6" stop-opacity=".85"/><stop offset="1" stop-color="#F8E3A6" stop-opacity="0"/></radialGradient>
+      <filter id="vjSoft-${fid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="vjGrain-${fid}"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .3  0 0 0 .10 0"/></filter>
     </defs>`;
-    let halo = `<circle cx="300" cy="236" r="150" fill="${SUN}" opacity=".9"/>`;
+    // a single lotus flower: pale petals with a blush edge
+    const flower = (x, y, sc) => {
+      let g = `<g transform="translate(${x} ${y}) scale(${sc})">`;
+      [[-62, 40], [62, 40], [-34, 52], [34, 52], [0, 60]].forEach(([a, L]) => {
+        g += `<path d="M0 0 C-16 -${L * .4} -14 -${L * .8} 0 -${L} C14 -${L * .8} 16 -${L * .4} 0 0 Z" transform="rotate(${a * .6})" fill="${PETAL}" stroke="${PETAL2}" stroke-width="1.6"/>`;
+        g += `<path d="M0 -4 L0 -${L * .85}" transform="rotate(${a * .6})" stroke="${PETAL2}" stroke-width="1" opacity=".6"/>`;
+      });
+      return g + `</g>`;
+    };
+    const pad = (x, y, rx, ry, c) => `<path d="M${x} ${y} m-${rx} 0 a${rx} ${ry} 0 1 0 ${rx * 2} 0 a${rx} ${ry} 0 1 0 -${rx * 2} 0 Z M${x} ${y} L${x + rx * .9} ${y - ry * .3}" fill="${c}" stroke="${PAD2}" stroke-width="1.5"/>`;
+    let halo;
     if (!v.clip) {
-      let bg = `<rect x="0" y="70" width="600" height="680" fill="${PAPER}"/><rect x="0" y="70" width="600" height="680" filter="url(#vjGrain-${fid})"/>`;
-      // translucent lotus rising behind him: overlapping coral petals, multiplied, with fine veins
-      const petals = lotus({ x: 300, y: 650, scale: 1, fid });
-      // brushy terracotta sun
-      const sun = `<g filter="url(#vjSun-${fid})"><circle cx="300" cy="${HY}" r="122" fill="${SUN}"/><circle cx="288" cy="${HY - 12}" r="92" fill="#DC7C60" opacity=".45"/></g>`;
-      // ink peepal branch, veined heart-shaped leaves
-      const leaf = (x, y, r, sc, dark) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${sc})"><path d="M0 0 C-4 -6 -22 -14 -24 -32 C-26 -48 -12 -56 0 -46 C12 -56 26 -48 24 -32 C22 -14 4 -6 0 0 Z M0 -46 C0 -54 2 -60 6 -66" fill="${dark ? LINE : PAPER}" stroke="${LINE}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>${dark ? '' : `<path d="M0 -4 L0 -42 M0 -14 L-12 -24 M0 -14 L12 -24 M0 -26 L-14 -36 M0 -26 L14 -36" fill="none" stroke="${LINE}" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>`}</g>`;
-      let branch = `<g filter="url(#vjBrush-${fid})"><path d="M-6 222 C40 196 84 170 132 140 C164 120 190 104 222 92 M84 170 C92 150 96 136 104 116 M140 136 C150 152 166 160 186 166 M170 114 C176 98 186 88 200 80" fill="none" stroke="${LINE}" stroke-width="5" stroke-linecap="round"/></g>`;
-      branch += leaf(40, 214, 200, .9) + leaf(70, 186, 160, .85) + leaf(104, 118, 0, .8) + leaf(120, 152, 200, .75, true) + leaf(186, 168, 220, .8) + leaf(200, 80, 20, .75) + leaf(226, 94, 70, .7) + leaf(160, 128, -30, .7);
-      // rug with gold border and fringe
-      let rug = `<path d="M120 680 L480 680 L520 738 L80 738 Z" fill="${RUG}" stroke="${LINE}" stroke-width="3" stroke-linejoin="round"/><path d="M138 688 L462 688 L494 730 L106 730 Z" fill="none" stroke="${GOLD}" stroke-width="3"/>`;
-      for (let k = 0; k < 9; k++) { const y = 684 + k * 6.2; rug += `<path d="M${f(120 - (y - 680) * .69)} ${f(y)} l-16 2 M${f(480 + (y - 680) * .69)} ${f(y)} l16 2" stroke="${LINE}" stroke-width="2.4" stroke-linecap="round"/>`; }
-      rug += `<ellipse cx="300" cy="712" rx="160" ry="14" fill="${RUG2}" opacity=".8"/>`;
-      halo = defs + bg + sun + petals + rug; // peepal branch off until the leaf illustration arrives
+      let bg = `<rect x="0" y="70" width="600" height="680" fill="url(#vjSky-${fid})"/>`;
+      // morning sun, upper right, and the light it pours onto him
+      bg += `<circle cx="470" cy="190" r="170" fill="url(#vjGlow-${fid})"/><circle cx="470" cy="190" r="48" fill="#FFFBEF"/>`;
+      // misty tree line, two layers
+      bg += `<path d="M0 470 C40 430 70 440 100 420 C130 400 160 430 200 410 C240 392 270 420 320 404 C370 388 400 416 450 400 C500 386 540 412 600 396 L600 560 L0 560 Z" fill="${MIST}" opacity=".55" filter="url(#vjSoft-${fid})"/>`;
+      bg += `<path d="M0 520 C60 488 100 500 150 484 C200 470 250 496 300 482 C360 468 400 494 460 478 C520 464 560 486 600 474 L600 600 L0 600 Z" fill="${MIST}" opacity=".8" filter="url(#vjSoft-${fid})"/>`;
+      // soft glow behind his head
+      bg += `<circle cx="300" cy="${HY}" r="150" fill="url(#vjGlow-${fid})"/>`;
+      // translucent lotus behind him, warmed toward peach
+      const petals = lotus({ x: 300, y: 650, scale: 1, fid, colour: '#F2B39E' });
+      // overhanging branch from the top left
+      let br = '';
+      [[20,90,70],[90,80,64],[150,96,50],[40,150,52],[0,140,50],[110,130,40]].forEach(([x, y, r], k) => { br += `<circle cx="${x}" cy="${y}" r="${r}" fill="${k % 2 ? '#7C9C82' : '#93AE94'}" opacity=".75" filter="url(#vjSoft-${fid})"/>`; });
+      br += `<path d="M-10 160 C40 130 90 110 150 100" fill="none" stroke="#5E6B55" stroke-width="9" stroke-linecap="round"/>`;
+      br += `<path d="M-10 92 C80 110 170 100 260 120 M120 104 C130 140 128 170 120 200 M200 112 C214 140 218 160 214 186" fill="none" stroke="${LEAF2}" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>`;
+      [[40,98,190],[70,104,160],[100,102,200],[140,106,170],[180,110,195],[230,118,165],[122,132,110],[118,162,70],[124,186,120],[212,140,100],[216,170,60]].forEach(([x, y, r], k) => {
+        br += `<path d="M0 0 C6 10 6 24 0 34 C-6 24 -6 10 0 0 Z" transform="translate(${x} ${y}) rotate(${r})" fill="${k % 3 ? LEAF : LEAF2}" opacity=".85"/>`;
+      });
+      // foreground water, pads and lotus flowers
+      let fg = `<path d="M0 690 C120 676 220 684 300 680 C400 676 500 684 600 676 L600 750 L0 750 Z" fill="#B9CDB4"/>`;
+      fg += pad(80, 708, 70, 16, PAD) + pad(520, 712, 76, 17, PAD) + pad(300, 722, 230, 22, '#91AE8C');
+      fg += flower(70, 694, 1.7) + flower(535, 698, 1.45) + flower(450, 722, .8);
+      fg += `<path d="M150 700 C150 650 156 620 162 600" fill="none" stroke="${PAD2}" stroke-width="3"/>` + `<g transform="translate(162 600)"><path d="M0 0 C-12 -10 -10 -30 0 -40 C10 -30 12 -10 0 0 Z" fill="${PETAL}" stroke="${PETAL2}" stroke-width="1.6"/><path d="M0 0 C-14 -4 -16 -14 -12 -20 M0 0 C14 -4 16 -14 12 -20" fill="none" stroke="${PAD2}" stroke-width="2.4"/></g>`;
+      // drifting light motes
+      [[90,300],[140,420],[520,330],[470,450],[60,560],[560,560],[250,250],[380,280]].forEach(([x, y]) => { fg += `<circle cx="${x}" cy="${y}" r="2.6" fill="#FFFFFF" opacity=".8"/>`; });
+      halo = defs + bg + petals + br + fg + `<rect x="0" y="70" width="600" height="680" filter="url(#vjGrain-${fid})"/>`;
+      opts._fg = fg;
     } else {
-      halo = defs + `<rect x="150" y="70" width="300" height="300" fill="${PAPER}"/><g filter="url(#vjSun-${fid})"><circle cx="300" cy="236" r="150" fill="${SUN}"/></g>`;
+      halo = defs + `<rect x="150" y="70" width="300" height="300" fill="url(#vjSky-${fid})"/><circle cx="300" cy="236" r="140" fill="url(#vjGlow-${fid})"/>`;
     }
     const fig = `<g class="vj-breath">${body(o)}${v.clip ? '' : tanpura()}${arms(o)}${head()}</g>`;
     const inner = halo + (v.clip ? fig : `<g transform="translate(84 202) scale(.72)">${fig}</g>`);

@@ -1,4 +1,4 @@
-# Vyas Ji design system v2.1
+# Vyas Ji design system v2.2
 
 Minimal and calm: warm white by day, deep navy by evening, one sindoor accent, one typeface, one character. Built for Indians over forty on low-cost Android phones.
 
@@ -22,7 +22,7 @@ Minimal and calm: warm white by day, deep navy by evening, one sindoor accent, o
 5. Light on cheap phones: 80 KB per image, motion off with reduced motion.
 
 ## Character
-- One illustration, drawn in code. The full scene (cream paper, a translucent lotus, terracotta sun, rug; the peepal branch returns when its illustration arrives) follows the painting references in `references/`.
+- One illustration, drawn in code. The full scene: morning sun and glow, a soft overhanging branch, mist, a translucent lotus, lotus flowers at his feet follows the painting references in `references/`.
 - Full scene on Home and onboarding; portrait on the incoming and in-call screens, where he listens and speaks.
 - `VyasJi.mount(el, { outfit, view: 'full' | 'portrait', state })` returns `setState`, `setOutfit`, `setLevel(0..1)`. Hook `setLevel` to the agent's audio level for lip movement.
 
