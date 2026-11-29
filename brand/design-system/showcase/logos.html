@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vyasa Ji · Logo review · v2.2</title>
-<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;600;700;800&family=Anek+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../tokens/dist/tokens.css">
 <link rel="stylesheet" href="../components/components.css">
@@ -31,7 +32,7 @@
   .t.day { background: #FBF8F3; color: #1C1916; } .t.night { background: #0D1526; color: #EEF1F7; border-color: #0D1526; }
   .t.icon { background: #E9E4DB; } .t.icon .tile { width: 108px; height: 108px; border-radius: 26px; overflow: hidden; }
   .t.lock { background: #FBF8F3; color: #1C1916; flex-direction: column; align-items: flex-start; }
-  .lk { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -.02em; }
+  .lk { display: flex; align-items: center; gap: 12px; font-family: 'Clash Display', 'Anek Devanagari', sans-serif; font-weight: 600; letter-spacing: -.01em; }
   .t svg { display: block; }
   .picks { padding: 48px 0; border-bottom: 1px solid var(--vj-border-subtle); }
   .picks h2 { font-size: 32px; font-weight: 800; letter-spacing: -.02em; }
@@ -52,7 +53,7 @@
 <header>
   <a href="index.html">← Design system v2.2</a>
   <h1>Logo review</h1>
-  <p class="lead">Six directions for the Vyasa Ji mark, each tested the way it will actually be used: big, at 48 and 24 px, on the day and evening grounds, as an app icon, and with the wordmark.</p>
+  <p class="lead"><b>Decision: Face in the sun is the final mark</b>, with the wordmark in Clash Display. Six directions for the Vyasa Ji mark, each tested the way it will actually be used: big, at 48 and 24 px, on the day and evening grounds, as an app icon, and with the wordmark.</p>
   <div class="criteria"><span>Reads at 24 px</span><span>One colour</span><span>Ownable, not generic wellness</span><span>Says voice or elder</span><span>Works on WhatsApp avatar</span></div>
 </header>
 <section class="picks"><h2>Your picks</h2><p class="lead">व with the sun as the app icon; the tika tree as the voice mark. Wordmarks set in your new fonts, Clash Display and Boska.</p><div class="pgrid" id="picks"></div></section>
@@ -64,7 +65,7 @@ const SIN = '#9A3B1C', PAPER = '#FBF8F3', NAVY = '#0D1526', GOLD = '#D9A441', CO
 
 /* each mark: (fg, bg, id) -> inner SVG content on a 240 x 240 canvas */
 const MARKS = [
-  { name: 'Face in the sun', tag: 'current', note: 'Vyasa Ji\'s top-knot, closed eyes and beard cut out of a sindoor disc. Most personal; the face carries the trust.',
+  { name: 'Face in the sun', tag: 'final', note: 'Vyasa Ji\'s top-knot, closed eyes and beard cut out of a sindoor disc. Most personal; the face carries the trust.',
     score: [['24 px', 'Good: the head shape holds'], ['Ownable', 'High: nobody else has him'], ['Risk', 'Detail is lost under 20 px']], rec: true,
     svg: (fg, bg, id) => VyasJi.mark({ bg: fg, fg: bg, line: fg, id }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') },
   { name: 'Morning sun', tag: 'minimal', note: 'A sun rising over one line: the call is the start of the day. Calm and universal, close to the Subah roots.',
@@ -113,7 +114,7 @@ document.getElementById('rows').innerHTML = MARKS.map((m, i) => {
   const icon = svg(`<rect width="240" height="240" fill="${SIN}"/>` + (i === 0 ? m.svg(SIN, PAPER, 'i' + i) : m.svg(PAPER, SIN, 'i' + i)).replace(/<circle cx="120" cy="120" r="(116|120)" fill="[^"]+"\/>/, ''), 108);
   return `<section class="row">
     <div><h2>${m.name} <small>${String(i + 1).padStart(2, '0')} · ${m.tag}</small></h2><p>${m.note}</p>
-      <div class="score">${m.score.map(([k, v]) => `<b>${k}</b><i>${v}</i>`).join('')}</div>${m.rec ? '<span class="rec">RECOMMENDED</span>' : ''}</div>
+      <div class="score">${m.score.map(([k, v]) => `<b>${k}</b><i>${v}</i>`).join('')}</div>${m.rec ? '<span class="rec">FINAL</span>' : ''}</div>
     <div class="tests">
       <div class="t day">${day(128)}${day(48)}${day(24)}</div>
       <div class="t night">${night(96)}${night(32)}</div>

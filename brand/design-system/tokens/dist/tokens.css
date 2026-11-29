@@ -21,8 +21,9 @@
   --vj-color-night-100: #EEF1F7;
   --vj-color-ember-300: #F2A66E;
   --vj-color-ember-400: #E58F52;
-  --vj-font-family-ui: 'Mukta', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --vj-font-family-display: 'Mukta', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --vj-font-family-ui: 'Anek Devanagari', 'Mukta', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --vj-font-family-display: 'Clash Display', 'Anek Devanagari', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --vj-font-family-heading: 'Clash Display', 'Anek Devanagari', 'Noto Sans Devanagari', system-ui, sans-serif;
   --vj-font-weight-body: 600;
   --vj-font-weight-strong: 700;
   --vj-font-weight-heavy: 800;

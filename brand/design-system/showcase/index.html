@@ -7,6 +7,7 @@
 <meta name="description" content="The design language for Vyasa Ji, a morning voice companion for Indians over forty.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&family=Anek+Devanagari:wght@400;600;700;800&family=Hind:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Baloo+2:wght@400;600;700;800&family=Gotu&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../tokens/dist/tokens.css">
 <link rel="stylesheet" href="../components/components.css">
@@ -23,7 +24,7 @@
 
   .bar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--vj-bg-page) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--vj-border-subtle); }
   .bar .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
-  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; text-decoration: none; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: var(--vj-font-family-heading); font-weight: 600; font-size: 21px; text-decoration: none; }
   .logo img { width: 32px; height: 32px; }
   .logo span { color: var(--vj-text-secondary); font-weight: 600; font-size: 16px; }
   .bar nav { display: flex; gap: 20px; margin-left: auto; font-size: 16px; }
@@ -39,13 +40,13 @@
   section { min-height: calc(100vh - 64px); display: flex; align-items: center; padding: 64px 0; border-bottom: 1px solid var(--vj-border-subtle); }
   section > .wrap { width: 100%; }
   .kicker { font-size: 16px; font-weight: 700; color: var(--vj-text-secondary); }
-  h1.big { font-size: clamp(44px, 6vw, 76px); line-height: 1.04; letter-spacing: -.025em; font-weight: 800; margin-top: 14px; }
-  h2.sec { font-size: clamp(32px, 4vw, 48px); line-height: 1.1; letter-spacing: -.02em; font-weight: 800; margin-top: 10px; }
+  h1.big { font-family: var(--vj-font-family-heading); font-size: clamp(44px, 6vw, 76px); line-height: 1.04; letter-spacing: -.02em; font-weight: 600; margin-top: 14px; }
+  h2.sec { font-family: var(--vj-font-family-heading); font-size: clamp(32px, 4vw, 48px); line-height: 1.1; letter-spacing: -.015em; font-weight: 600; margin-top: 10px; }
   .lead { font-size: 21px; line-height: 1.5; color: var(--vj-text-secondary); max-width: 40ch; margin-top: 18px; }
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
   @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
   .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 40px; max-width: 520px; }
-  .facts b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+  .facts b { display: block; font-family: var(--vj-font-family-heading); font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
   .facts span { font-size: 15px; color: var(--vj-text-secondary); }
 
   [data-enter] { opacity: 0; transform: translateY(12px); animation: enter .8s cubic-bezier(.2,.7,.2,1) forwards; }
@@ -141,7 +142,7 @@
   .logos > div { border-radius: 24px; border: 1px solid var(--vj-border-subtle); padding: 32px; display: flex; align-items: center; justify-content: center; gap: 22px; min-height: 220px; flex-wrap: wrap; }
   .logos .dark { background: #0D1526; border-color: #2D3D60; }
   [data-theme=sandhya] .logos .dark { background: #FBF8F3; border-color: #FBF8F3; }
-  .lockup { display: inline-flex; align-items: center; gap: 14px; font-size: 40px; font-weight: 800; letter-spacing: -.02em; color: var(--vj-text-primary); }
+  .lockup { display: inline-flex; align-items: center; gap: 14px; font-family: var(--vj-font-family-heading); font-size: 40px; font-weight: 600; letter-spacing: -.02em; color: var(--vj-text-primary); }
 
   /* journey */
   .journey { margin-top: 36px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: st; }
@@ -240,7 +241,7 @@
   <div>
     <div class="kicker" data-enter>Vyasa Ji · design system v2.2</div>
     <h1 class="big" data-enter="2">Calm, clear, and easy to hear.</h1>
-    <p class="lead" data-enter="3">The design language for a five-minute morning call. One accent, one typeface, one character, and screens that hold up on a low-cost phone. Every screen in the phone is live: start a call.</p>
+    <p class="lead" data-enter="3">The design language for a five-minute morning call. One accent, two typefaces, one character, and screens that hold up on a low-cost phone. Every screen in the phone is live: start a call.</p>
     <div class="facts" data-enter="3"><div><b>20 px</b><span>smallest reading text</span></div><div><b>7:1</b><span>contrast for main text</span></div><div><b>64 px</b><span>every button, at least</span></div></div>
   </div>
 
@@ -372,8 +373,8 @@
 
 <section id="logo"><div class="wrap">
   <div class="kicker">Logo</div>
-  <h2 class="sec">His face in one line, inside the morning sun.</h2>
-  <p class="lead" style="max-width:60ch">Six directions are compared side by side in <a href="logos.html">the logo review</a>.</p>
+  <h2 class="sec">Final mark: his face inside the morning sun.</h2>
+  <p class="lead" style="max-width:60ch">Chosen from six directions in <a href="logos.html">the logo review</a>. Wordmark in Clash Display.</p>
   <div class="logos">
     <div><div data-lotus style="width:120px"></div><img data-vj="A03" alt="Mark" width="132" height="132"><img data-vj="A03" alt="" width="56" height="56"><img data-vj="A03" alt="" width="28" height="28"></div>
     <div style="flex-direction:column;align-items:flex-start;gap:16px"><span class="lockup"><img data-vj="A03" alt="" width="52" height="52">Vyasa Ji</span><span class="lockup"><img data-vj="A03" alt="" width="52" height="52">व्यास जी</span></div>
@@ -468,8 +469,8 @@
 
 <section id="type"><div class="wrap">
   <div class="kicker">Type</div>
-  <h2 class="sec">Pick a typeface; the whole phone changes.</h2>
-  <p class="lead" style="max-width:60ch">Shortlist from Devanagari foundries with matched Latin. Mukta is today's token. Anek Devanagari is the recommendation to test next.</p>
+  <h2 class="sec">Clash Display for headings, Anek Devanagari for everything else.</h2>
+  <p class="lead" style="max-width:60ch">Clash Display is Latin only, so Hindi in a heading falls back to Anek Devanagari, which carries matched Devanagari and Latin for body text. The alternatives below still swap the phone's body font for comparison.</p>
   <div class="fonts" id="fonts"></div>
   <div class="typeset" id="typeset"></div>
 </div></section>
@@ -548,8 +549,8 @@ document.getElementById('themes').innerHTML = [['subah','Day'],['sandhya','Eveni
 
 /* fonts */
 const FONTS = [
-  ['Mukta', "'Mukta'", 'Ek Type. Today\'s token. Open, sturdy at heavy weights.'],
-  ['Anek Devanagari', "'Anek Devanagari'", 'Ek Type. Devanagari and Latin designed to match; variable weights. Recommended.'],
+  ['Anek Devanagari', "'Anek Devanagari'", 'Ek Type. The body font: Devanagari and Latin designed to match; variable weights.'],
+  ['Mukta', "'Mukta'", 'Ek Type. Previous token. Open, sturdy at heavy weights.'],
   ['Hind', "'Hind'", 'Indian Type Foundry. Devanagari scaled to the Latin cap height.'],
   ['Noto Sans Devanagari', "'Noto Sans Devanagari'", 'Google. Widest glyph coverage; the safe fallback.'],
   ['Baloo 2', "'Baloo 2'", 'Ek Type. Rounder and warmer; friendlier, less formal.'],
@@ -567,7 +568,7 @@ function setFont(i) {
 document.querySelectorAll('.font').forEach(b => b.onclick = () => setFont(+b.dataset.f));
 if (params.get('font')) setFont(+params.get('font'));
 const SIZES = [['hero','52','800','Vyasa Ji'],['title','32','800','Suprabhat, Sunita ji'],['thought','28','700','Jo mil gaya hai, usi se din shuru kijiye.'],['key','24','800','Abhi baat kijiye'],['body','20','600','Aaj panchami hai. व्यास जी कल सुबह 6:30 पर फ़ोन करेंगे।'],['label','17','700','Rahu kaal 1:30 se 3:00']];
-document.getElementById('typeset').innerHTML = SIZES.map(([n, s, w, t]) => `<div><small>${n} · ${s} px · ${w}</small><span style="font-size:${s}px;font-weight:${w};line-height:1.3">${t}</span></div>`).join('');
+document.getElementById('typeset').innerHTML = SIZES.map(([n, s, w, t]) => `<div><small>${n} · ${s} px · ${['hero','title'].includes(n) ? 'Clash 600' : 'Anek ' + w}</small><span style="font-size:${s}px;font-weight:${['hero','title'].includes(n) ? 600 : w};line-height:1.3;font-family:var(--vj-font-family-${['hero','title'].includes(n) ? 'heading' : 'ui'})">${t}</span></div>`).join('');
 
 /* whatsapp annotations */
 const SHARMA = 'Sharma ji, 64', MEERA = 'Meera ji, 46';

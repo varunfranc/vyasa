@@ -1,6 +1,6 @@
 # Vyasa Ji design system v2.2
 
-Minimal and calm: warm white by day, deep navy by evening, one sindoor accent, one typeface, one character. Built for Indians over forty on low-cost Android phones.
+Minimal and calm: warm white by day, deep navy by evening, one sindoor accent, two typefaces, one character. Built for Indians over forty on low-cost Android phones.
 
 **Open it:** `python3 -m http.server 4321` from the repo root, then http://localhost:4321/brand/design-system/showcase/
 
@@ -30,9 +30,14 @@ Minimal and calm: warm white by day, deep navy by evening, one sindoor accent, o
 Arrive (forwarded blessing or gift) → sign in by WhatsApp code → five onboarding questions → incoming call ("Uthaiye" / "Thodi der mein", one retry) → call stages (saans, vichaar, baatcheet, aaj, shaam, closing) → after-call → WhatsApp through the day → memories and settings (BAND/SHURU) → day 21. The day-21 screen is not designed yet.
 
 ## Type
-Token today: Mukta. Recommended to test next: Anek Devanagari (matched Latin, variable). Also shown: Hind, Noto Sans Devanagari, Baloo 2, Gotu (display only). The showcase's Type section swaps the font in the live phone.
+- **Headings and wordmark: Clash Display** (Fontshare, ITF Free Font License: free for our app, site and logo; files are not redistributed). Pages load it from the Fontshare CSS API; `fonts/local/` is an optional offline copy that git ignores.
+- **Body and UI: Anek Devanagari** (Ek Type, OFL): Devanagari and Latin designed together. Clash has no Devanagari, so Hindi in headings falls back to Anek.
+- Body 20 px+, weight 600; headings Clash 600.
+
+## Logo
+Final: **Face in the sun** (`assets/defaults/A03.svg`, app icons D01/D02). The other five directions are kept in `showcase/logos.html` for the record.
 
 ## Open
 - Day-21 message and pricing.
-- Final call on the typeface after testing with users.
+- Backend strings still say "Vyas ji"; the brand spelling is now Vyasa Ji.
 - Pick one outfit as the default (the switcher is a design tool).

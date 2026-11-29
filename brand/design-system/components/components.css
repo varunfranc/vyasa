@@ -33,8 +33,8 @@
 
 /* Type */
 .vj-eyebrow { font-size: var(--vj-font-size-label); font-weight: var(--vj-font-weight-strong); color: var(--vj-text-label); }
-.vj-h1 { font-size: var(--vj-font-size-title); font-weight: var(--vj-font-weight-heavy); line-height: var(--vj-font-line-height-display); letter-spacing: -.01em; }
-.vj-h2 { font-size: var(--vj-font-size-body-lg); font-weight: var(--vj-font-weight-heavy); line-height: var(--vj-font-line-height-tight); }
+.vj-h1 { font-family: var(--vj-font-family-heading); font-size: var(--vj-font-size-title); font-weight: 600; line-height: var(--vj-font-line-height-display); letter-spacing: -.01em; }
+.vj-h2 { font-family: var(--vj-font-family-heading); font-size: var(--vj-font-size-body-lg); font-weight: 600; line-height: var(--vj-font-line-height-tight); }
 .vj-muted { color: var(--vj-text-secondary); }
 .vj-thought { font-size: var(--vj-font-size-thought); font-weight: var(--vj-font-weight-strong); line-height: 1.4; }
 
