@@ -1,0 +1,9 @@
+env                         = "staging"
+domain_name                 = "api-staging.example.in" # TODO: real domain
+acm_certificate_arn         = "arn:aws:acm:ap-south-1:000000000000:certificate/TODO"
+create_github_oidc_provider = true
+api_desired                 = 1
+worker_desired              = 1
+agent_desired               = 1
+agent_max                   = 3
+single_nat_gateway          = true

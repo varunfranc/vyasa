@@ -1,0 +1,99 @@
+# Vyas ji backend stack. Starts with no .env and no keys: features that need a key report
+# "key not set" through GET /v1/status. The repo-root docker-compose.yml includes this file
+# and adds the web app on :3000.
+#
+#   docker compose up --build            (from the repo root)
+#   WhatsApp: open http://localhost:3100/qr?token=dev-sidecar-token and scan with Vyas ji's phone
+x-backend-env: &backend-env
+  VYASA_DATABASE_URL: postgresql+asyncpg://vyasa:vyasa@postgres:5432/vyasa
+  VYASA_STORAGE_BACKEND: local
+  VYASA_MEDIA_SIGNING_KEY: ${VYASA_MEDIA_SIGNING_KEY:-dev-media-signing-key}
+  # Local LiveKit server in dev mode (no account needed). Override all three for LiveKit Cloud.
+  LIVEKIT_URL: ${LIVEKIT_URL:-ws://livekit:7880}
+  LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
+  LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-secret}
+  VYASA_LIVEKIT_PUBLIC_URL: ${VYASA_LIVEKIT_PUBLIC_URL:-ws://localhost:7880}
+  VYASA_WA_PROVIDER: baileys
+  VYASA_WA_SIDECAR_URL: http://whatsapp:3100
+  VYASA_WA_SIDECAR_TOKEN: ${VYASA_WA_SIDECAR_TOKEN:-dev-sidecar-token}
+  VYASA_PUBLIC_BASE_URL: ${VYASA_PUBLIC_BASE_URL:-http://localhost:3000}
+  VYASA_INTERNAL_API_TOKEN: ${VYASA_INTERNAL_API_TOKEN:-dev-internal-token}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+  VYASA_OPS_ALERT_WEBHOOK_URL: ${VYASA_OPS_ALERT_WEBHOOK_URL:-}
+
+x-backend: &backend
+  build: .
+  image: vyasa-backend:local
+  restart: unless-stopped
+  environment: *backend-env
+  volumes: [media:/data/media]  # api writes blessings and inbound audio; worker writes notes
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: vyasa, POSTGRES_PASSWORD: vyasa, POSTGRES_DB: vyasa }
+    ports: ["55432:5432"]
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "vyasa"]
+      interval: 2s
+      retries: 30
+
+  livekit:
+    image: livekit/livekit-server:v1.8.4
+    restart: unless-stopped
+    command: --dev --bind 0.0.0.0 --node-ip 127.0.0.1
+    ports: ["7880:7880", "7881:7881", "7882:7882/udp"]
+
+  migrate:
+    build: .
+    image: vyasa-backend:local
+    environment: *backend-env
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    command: ["vyasa-api"]
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 5s
+      retries: 20
+
+  worker:
+    <<: *backend
+    command: ["vyasa-worker"]
+
+  agent:
+    <<: *backend
+    command: ["vyasa-agent", "start"]
+    # Shares the LiveKit server's network so the media address it advertises (127.0.0.1) is
+    # reachable from the agent as well as from the browser on the host.
+    network_mode: "service:livekit"
+    environment:
+      <<: *backend-env
+      LIVEKIT_URL: ${LIVEKIT_URL:-ws://localhost:7880}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      livekit: { condition: service_started }
+
+  whatsapp:
+    build: ../whatsapp
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8000
+      VYASA_WA_SIDECAR_TOKEN: ${VYASA_WA_SIDECAR_TOKEN:-dev-sidecar-token}
+      VYASA_WA_ALLOWED_NUMBERS: ${VYASA_WA_ALLOWED_NUMBERS:-+917892249654}
+    ports: ["3100:3100"]
+    volumes: [wa-auth:/data]
+
+volumes:
+  pg: {}
+  media: {}
+  wa-auth: {}
