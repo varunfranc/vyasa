@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vyas Ji · Identity board · Direction 01 Subah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;600;700;800&family=Hind:wght@500;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&family=Rozha+One&family=Eczar:wght@500;700;800&family=Noto+Sans+Devanagari:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#E8DCC0;--sand:#CDBD9E;--ink:#1F1812;--sun:#6B1A0B;--ochre:#8A5420;--gold:#E3B964;--bark:#5A4B3A;--lotus:#B5536A}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:'Mukta','Noto Sans Devanagari',sans-serif;font-size:18px;line-height:1.55}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:multiply;z-index:50}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+section{padding:72px 0;border-top:2px solid rgba(90,75,58,.25)}
+section:first-of-type{border-top:0}
+.eyebrow{font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--ochre)}
+h1{font-family:'Tiro Devanagari Hindi',serif;font-weight:400;font-size:clamp(48px,9vw,96px);line-height:1.05}
+h2{font-family:'Tiro Devanagari Hindi',serif;font-weight:400;font-size:38px;line-height:1.2;margin:6px 0 18px}
+h3{font-size:20px;font-weight:800;margin-bottom:6px}
+p{max-width:64ch;color:#2d2319}
+.lede{font-size:22px;max-width:46ch}
+.muted{color:var(--bark);font-size:15px}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--sand);border-radius:20px;padding:22px}
+.cardl{border:3px solid var(--sand);border-radius:20px;padding:22px}
+/* hero */
+.hero{min-height:min(92vh,720px);display:grid;grid-template-columns:1.05fr 1fr;gap:20px;align-items:center;padding:40px 0}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.hero svg{width:100%;height:auto;max-height:640px}
+.words{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.words span{border:2px solid var(--ink);border-radius:999px;padding:4px 16px;font-weight:700;font-size:16px}
+/* palette */
+.sw{border-radius:20px;overflow:hidden;background:#f2ead5;border:2px solid var(--sand)}
+.sw .c{height:120px;display:flex;align-items:flex-end;padding:12px;font-weight:800;font-size:20px}
+.sw .m{padding:12px 14px;font-size:14px;line-height:1.45}
+.sw .m b{display:block;font-size:17px}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 10px;background:var(--ink);color:var(--paper);margin-right:4px}
+.ratio{display:flex;height:28px;border-radius:14px;overflow:hidden;margin:18px 0 6px}
+/* type */
+.spec{background:#f2ead5;border-radius:20px;padding:22px 26px;border:2px solid var(--sand)}
+.spec .name{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ochre)}
+.spec .big{font-size:44px;line-height:1.3;margin:6px 0}
+.spec .body{font-size:20px;line-height:1.6}
+.pick{outline:4px solid var(--sun);outline-offset:3px}
+/* elements */
+.el{background:#f2ead5;border-radius:20px;padding:16px;border:2px solid var(--sand);display:flex;flex-direction:column;gap:10px}
+.el .stage{height:190px;display:flex;align-items:center;justify-content:center}
+.el svg{max-width:100%;max-height:190px}
+.el b{font-size:16px}
+.el small{color:var(--bark);font-size:14px;line-height:1.35}
+/* ui */
+.btn{display:flex;align-items:center;justify-content:center;height:72px;border-radius:20px;background:var(--sun);color:var(--paper);font-size:28px;font-weight:800;max-width:360px}
+.btn.o{background:transparent;border:3px solid var(--ink);color:var(--ink)}
+.thought{font-family:'Tiro Devanagari Hindi',serif;font-size:30px;line-height:1.45}
+ul.dd{list-style:none;padding:0;display:grid;gap:10px}
+ul.dd li{padding-left:30px;position:relative;font-size:17px}
+ul.dd li:before{position:absolute;left:0;font-weight:800}
+ul.do li:before{content:"✓";color:#2f6b3a}
+ul.dont li:before{content:"✕";color:var(--sun)}
+footer{padding:48px 0 80px;color:var(--bark);font-size:15px}
+</style>
+</head>
+<body>
+<svg class="grain" width="100%" height="100%"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
+
+<!-- shared SVG defs -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+    <filter id="wash" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".02 .05" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9"/></filter>
+    <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="1" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+    <symbol id="leaf" viewBox="0 0 40 60"><path d="M20 2 C34 16 38 38 20 58 C2 38 6 16 20 2Z" fill="currentColor"/><path d="M20 8 L20 56" stroke="#E8DCC0" stroke-width="1.4" fill="none" opacity=".6"/></symbol>
+    <symbol id="peepal" viewBox="0 0 60 70"><path d="M30 68 C26 54 2 44 4 26 C6 10 24 6 30 2 C36 6 54 10 56 26 C58 44 34 54 30 68Z" fill="currentColor"/><path d="M30 68 L30 8 M30 30 L14 20 M30 30 L46 20 M30 44 L16 36 M30 44 L44 36" stroke="#E8DCC0" stroke-width="1.3" fill="none" opacity=".55"/></symbol>
+    <symbol id="lotus" viewBox="0 0 200 130">
+      <g fill="#B5536A" stroke="#6B1A0B" stroke-width="2" stroke-linejoin="round">
+        <path d="M100 6 C124 34 126 70 100 104 C74 70 76 34 100 6Z" fill="#c76a80"/>
+        <path d="M100 104 C60 96 28 70 22 36 C58 44 84 66 100 104Z"/>
+        <path d="M100 104 C140 96 172 70 178 36 C142 44 116 66 100 104Z"/>
+        <path d="M100 108 C54 112 20 100 4 74 C42 70 80 82 100 108Z" fill="#a9465e"/>
+        <path d="M100 108 C146 112 180 100 196 74 C158 70 120 82 100 108Z" fill="#a9465e"/>
+      </g>
+      <path d="M100 18 C112 40 112 66 100 92" stroke="#E3B964" stroke-width="2" fill="none"/>
+      <ellipse cx="100" cy="112" rx="26" ry="6" fill="#E3B964" opacity=".9"/>
+    </symbol>
+    <symbol id="bird" viewBox="0 0 90 60"><path d="M4 30 C20 12 38 10 52 20 C62 14 74 12 86 16 C78 22 74 28 70 34 C60 48 36 52 18 42 C12 40 8 36 4 30Z" fill="#1F1812"/><path d="M52 20 C44 8 34 4 22 6 C32 12 40 18 44 24Z" fill="#1F1812"/><circle cx="64" cy="22" r="1.8" fill="#E8DCC0"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="eyebrow">Vyas Ji · Visual identity · Direction 01 · v1 draft</div>
+    <h1>सुबह</h1>
+    <p class="lede" style="margin-top:14px">A painted morning, kept for you. One sun, one branch, a lot of quiet paper, and an old sage already playing music when you arrive.</p>
+    <div class="words"><span>Calm</span><span>Rooted</span><span>Hand-painted</span><span>Unhurried</span><span>Quietly rich</span></div>
+    <p class="muted" style="margin-top:22px">Board by Ashrut's brand track. For Varun and Shubhang to react to. The sage is a study; the final painted version comes next.</p>
+  </div>
+  <svg id="hero" viewBox="0 0 520 640" aria-label="Vyas Ji, the sage, study"></svg>
+</section>
+
+<!-- VIBE -->
+<section>
+  <div class="eyebrow">01 · The feeling</div>
+  <h2>What it should feel like</h2>
+  <p class="lede">The first ten minutes of a good morning: the light is low and warm, a bird starts somewhere, someone old and kind is humming nearby, and nothing needs doing yet.</p>
+  <div class="grid g3" style="margin-top:28px">
+    <div class="card"><h3>Painted, not rendered</h3><p>Gouache and watercolour wash, visible paper, rough sun edges, loose ink line. No gradients, gloss, glass or 3D.</p></div>
+    <div class="card"><h3>One thing at a time</h3><p>One sun, one figure, one button. Empty paper is part of the design, because empty paper is what calm looks like.</p></div>
+    <div class="card"><h3>Rich through restraint</h3><p>Luxury comes from pigment, craft and space: terracotta, haldi gold, ink. No ornament overload, no flashing offers.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:20px">
+    <div class="cardl"><h3>It should not look like</h3><p>A fintech or loan app, a lottery, a wellness-bro app, a call-centre dashboard, a cartoon guru, or anything glossy, neon or badge-covered. Older eyes read those as risky.</p></div>
+    <div class="cardl"><h3>References we're borrowing mood from</h3><p>Minimal Indian ink-and-sun prints, haloed meditation figures on textured paper, soft lotus-pond watercolour, block-printed cloth. Mood only: our art is original.</p></div>
+  </div>
+</section>
+
+<!-- PALETTE -->
+<section>
+  <div class="eyebrow">02 · Colour</div>
+  <h2>Pigments, not colours</h2>
+  <p class="lede">Eight natural pigments with Hindi names. Paper does most of the work; Sindoor is the one strong voice.</p>
+  <div class="ratio" aria-label="usage ratio">
+    <div style="flex:58;background:#E8DCC0;border:2px solid var(--sand)"></div><div style="flex:16;background:#CDBD9E"></div><div style="flex:10;background:#1F1812"></div><div style="flex:8;background:#6B1A0B"></div><div style="flex:4;background:#8A5420"></div><div style="flex:4;background:#E3B964"></div>
+  </div>
+  <p class="muted">Rough usage by area: Kaagaz 58% · Ret 16% · Syaahi 10% · Sindoor 8% · Geru 4% · Haldi 4%.</p>
+  <div class="grid g3" style="margin-top:26px">
+    <div class="sw"><div class="c" style="background:#E8DCC0;color:#1F1812">कागज़</div><div class="m"><b>Kaagaz · #E8DCC0</b>Page background. Every screen starts here.<br><span class="tag">base</span></div></div>
+    <div class="sw"><div class="c" style="background:#CDBD9E;color:#1F1812">रेत</div><div class="m"><b>Ret · #CDBD9E</b>Cards, dividers, quiet fills.<br><span class="tag">ink 9.5:1</span></div></div>
+    <div class="sw"><div class="c" style="background:#1F1812;color:#E8DCC0">स्याही</div><div class="m"><b>Syaahi · #1F1812</b>All text and linework.<br><span class="tag">12.9:1 on paper</span></div></div>
+    <div class="sw"><div class="c" style="background:#6B1A0B;color:#E8DCC0">सिंदूर</div><div class="m"><b>Sindoor · #6B1A0B</b>The sun, the primary button. One per screen.<br><span class="tag">8.7:1</span></div></div>
+    <div class="sw"><div class="c" style="background:#8A5420;color:#E8DCC0">गेरू</div><div class="m"><b>Geru · #8A5420</b>The sage's robe, small labels, icons.<br><span class="tag">4.6:1 large text only</span></div></div>
+    <div class="sw"><div class="c" style="background:#E3B964;color:#1F1812">हल्दी</div><div class="m"><b>Haldi · #E3B964</b>Halo and highlights.<br><span class="tag">decoration, no text</span></div></div>
+    <div class="sw"><div class="c" style="background:#5A4B3A;color:#E8DCC0">छाल</div><div class="m"><b>Chhaal · #5A4B3A</b>Secondary text, tanpura wood, bark.<br><span class="tag">high</span></div></div>
+    <div class="sw"><div class="c" style="background:#B5536A;color:#E8DCC0">कमल</div><div class="m"><b>Kamal · #B5536A</b>Lotus, blessing moments only.<br><span class="tag">decoration, no text</span></div></div>
+  </div>
+  <p class="muted" style="margin-top:16px">Rules: text is only Syaahi, Sindoor or Chhaal, on Kaagaz or Ret. Haldi and Kamal never carry words. If a screen has two strong colours competing, remove one.</p>
+</section>
+
+<!-- TYPE -->
+<section>
+  <div class="eyebrow">03 · Type</div>
+  <h2>Heavy, large, Devanagari first</h2>
+  <p class="lede">Elders read slowly and lose thin strokes, so we go bold and big. Body 20 px minimum, key lines 26–32 px, never light or regular. Three UI sans options and three display options below; the ringed ones are my picks.</p>
+
+  <h3 style="margin:30px 0 10px">UI and body (sans)</h3>
+  <div class="grid g3">
+    <div class="spec pick"><div class="name">Mukta 700 · pick</div><div class="big" style="font-family:Mukta;font-weight:700">अभी बात कीजिए</div><div class="body" style="font-family:Mukta;font-weight:600">आज की तिथि पंचमी है। राहु काल दोपहर डेढ़ बजे से होगा।</div></div>
+    <div class="spec"><div class="name">Hind 700</div><div class="big" style="font-family:Hind;font-weight:700">अभी बात कीजिए</div><div class="body" style="font-family:Hind;font-weight:600">आज की तिथि पंचमी है। राहु काल दोपहर डेढ़ बजे से होगा।</div></div>
+    <div class="spec"><div class="name">Noto Sans Devanagari 700 · fallback</div><div class="big" style="font-family:'Noto Sans Devanagari';font-weight:700">अभी बात कीजिए</div><div class="body" style="font-family:'Noto Sans Devanagari';font-weight:600">आज की तिथि पंचमी है। राहु काल दोपहर डेढ़ बजे से होगा।</div></div>
+  </div>
+
+  <h3 style="margin:30px 0 10px">Display: wordmark and thought of the day (serif, used rarely)</h3>
+  <div class="grid g3">
+    <div class="spec pick"><div class="name">Tiro Devanagari Hindi · pick</div><div class="big" style="font-family:'Tiro Devanagari Hindi'">व्यास जी</div><div class="body" style="font-family:'Tiro Devanagari Hindi'">जो मिल गया है, उसी से दिन शुरू कीजिए।</div></div>
+    <div class="spec"><div class="name">Rozha One</div><div class="big" style="font-family:'Rozha One'">व्यास जी</div><div class="body" style="font-family:'Rozha One'">जो मिल गया है, उसी से दिन शुरू कीजिए।</div></div>
+    <div class="spec"><div class="name">Eczar 700</div><div class="big" style="font-family:Eczar;font-weight:700">व्यास जी</div><div class="body" style="font-family:Eczar;font-weight:500">जो मिल गया है, उसी से दिन शुरू कीजिए।</div></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:24px">
+    <div class="card"><h3>Hierarchy</h3>
+      <div style="font-family:'Tiro Devanagari Hindi';font-size:40px;line-height:1.2">सुप्रभात, शर्मा जी</div>
+      <div style="font-family:Mukta;font-weight:800;font-size:28px;margin-top:6px">आज का विचार</div>
+      <div style="font-family:Mukta;font-weight:600;font-size:20px">एक बात याद कीजिए, जिसके लिए शुक्रिया कहना हो।</div>
+      <div style="font-family:Mukta;font-weight:600;font-size:16px;color:var(--bark);margin-top:4px">कल सुबह 6:30 बजे मिलते हैं</div></div>
+    <div class="cardl"><h3>Why these</h3><p>Mukta and Hind are Devanagari-first families with matching Latin and a sturdy stem at heavy weights. Tiro has the calligraphic, book-like warmth for a sage's voice, and is only for lines we want people to hear in their head. Ship subsetted (Devanagari + basic Latin) so the app stays light on cheap Android.</p></div>
+  </div>
+</section>
+
+<!-- ELEMENTS -->
+<section>
+  <div class="eyebrow">04 · Illustration language</div>
+  <h2>The elements</h2>
+  <p class="lede">A small kit of painted pieces we can recombine into every screen, share card and ad. All drawn as vector shapes with a rough, hand-made edge.</p>
+  <div class="grid g3" style="margin-top:28px">
+
+    <div class="el"><div class="stage"><svg viewBox="0 0 200 200" width="190"><circle cx="100" cy="100" r="78" fill="#6B1A0B" filter="url(#rough)"/></svg></div><b>The Sun · Surya</b><small>Hero element. Rough-edged terracotta disc, one per screen. Also the call-in-progress indicator.</small></div>
+
+    <div class="el"><div class="stage"><svg viewBox="0 0 200 200" width="190"><circle cx="100" cy="100" r="82" fill="#E3B964" opacity=".9" filter="url(#wash)"/><circle cx="100" cy="100" r="56" fill="#E8DCC0" opacity=".55" filter="url(#wash)"/></svg></div><b>The Halo · Prabha</b><small>Soft gold wash behind the sage's head. Breathes (slow 4 s scale) during pranayam.</small></div>
+
+    <div class="el"><div class="stage"><svg id="branchA" viewBox="-10 -10 300 210" width="250"></svg></div><b>The Branch · Daal</b><small>Loose ink branch with tiny leaves, entering from a corner. Different each day: generated, so no two mornings are identical.</small></div>
+
+    <div class="el"><div class="stage"><svg viewBox="0 0 140 160" width="150"><g color="#1F1812"><use href="#peepal" x="10" y="6" width="56" height="66"/><use href="#peepal" x="70" y="40" width="48" height="58" transform="rotate(14 94 70)"/><use href="#peepal" x="22" y="86" width="44" height="52" transform="rotate(-18 44 112)"/></g></svg></div><b>Peepal leaves · Peepal ke patte</b><small>The sage's tree. Heart-shaped, ink with pale veins. Used as corner accents and list bullets.</small></div>
+
+    <div class="el"><div class="stage"><svg viewBox="0 0 200 130" width="200"><use href="#lotus" width="200" height="130"/></svg></div><b>The Lotus · Kamal</b><small>Reserved for blessings and gratitude: the share-a-blessing card, the thank-you moment. Kamal pink with a Sindoor outline.</small></div>
+
+    <div class="el"><div class="stage"><svg viewBox="0 0 260 180" width="250">
+      <g filter="url(#ink)">
+        <ellipse cx="62" cy="128" rx="46" ry="38" fill="#8A5420"/>
+        <ellipse cx="62" cy="128" rx="30" ry="24" fill="#5A4B3A" opacity=".35"/>
+                <path d="M84 112 L206 22" stroke="#1F1812" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="210" cy="20" r="6" fill="#E3B964"/>
+        <path d="M70 120 L204 28 M76 126 L206 32 M64 124 L200 24" stroke="#E8DCC0" stroke-width="1.2" opacity=".9"/>
+      </g></svg></div><b>The Tanpura</b><small>Vyas Ji's instrument and the app's only sound: a soft drone. Always real proportions, never a cartoon.</small></div>
+
+    <div class="el"><div class="stage"><svg viewBox="0 0 220 110" width="220"><use href="#bird" x="10" y="30" width="70" height="46"/><use href="#bird" x="110" y="10" width="54" height="36" transform="rotate(-8 137 28)"/><use href="#bird" x="150" y="58" width="44" height="30"/></svg></div><b>Morning birds · Chidiya</b><small>Small ink silhouettes. Hint at the park-bench morning from the ad idea; can animate in as the call opens.</small></div>
+
+    <div class="el"><div class="stage"><svg viewBox="0 0 260 60" width="250"><path d="M6 36 C40 14 70 54 110 30 S190 20 254 34" fill="none" stroke="#1F1812" stroke-width="5" stroke-linecap="round" filter="url(#ink)"/><path d="M6 42 C50 24 80 56 118 38 S196 28 254 40" fill="none" stroke="#6B1A0B" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg></div><b>Brush line · Rekha</b><small>One hand-drawn stroke as a divider. Replaces boxes and hard rules.</small></div>
+
+    <div class="el"><div class="stage"><svg viewBox="0 0 200 200" width="190"><defs><pattern id="jaali" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M20 4 L36 20 L20 36 L4 20Z" fill="none" stroke="#5A4B3A" stroke-width="1.6"/><circle cx="20" cy="20" r="3.4" fill="#8A5420"/></pattern></defs><rect x="8" y="8" width="184" height="184" rx="18" fill="#CDBD9E"/><rect x="8" y="8" width="184" height="184" rx="18" fill="url(#jaali)" opacity=".7"/></svg></div><b>Jaali texture</b><small>Very low-contrast lattice behind rare moments (onboarding, blessing card). Never behind text.</small></div>
+  </div>
+</section>
+
+<!-- LOGO -->
+<section>
+  <div class="eyebrow">05 · Mark</div>
+  <h2>Wordmark and app icon</h2>
+  <p class="lede">The mark is the sun. A gold halo rises behind the first letter, so the name itself looks like morning.</p>
+  <div class="grid g2" style="margin-top:28px">
+    <div class="card" style="display:flex;align-items:center;justify-content:center;min-height:240px">
+      <div style="position:relative;display:inline-block;padding:84px 40px 10px">
+        <svg width="120" height="120" viewBox="0 0 120 120" style="position:absolute;left:8px;top:-4px"><circle cx="60" cy="60" r="54" fill="#E3B964" opacity=".85" filter="url(#wash)"/><circle cx="60" cy="60" r="28" fill="#6B1A0B" filter="url(#rough)"/></svg>
+        <span style="position:relative;font-family:'Tiro Devanagari Hindi';font-size:76px;line-height:1">व्यास जी</span>
+        <div style="position:relative;font-family:Mukta;font-weight:700;letter-spacing:.3em;font-size:14px;color:var(--bark);text-align:center;margin-top:4px">VYAS JI</div>
+      </div></div>
+    <div class="cardl" style="display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap">
+      <svg width="132" height="132" viewBox="0 0 132 132"><rect width="132" height="132" rx="30" fill="#E8DCC0" stroke="#CDBD9E" stroke-width="3"/><circle cx="66" cy="62" r="46" fill="#E3B964" opacity=".85" filter="url(#wash)"/><circle cx="66" cy="62" r="26" fill="#6B1A0B" filter="url(#rough)"/><path d="M14 112 C40 100 70 96 118 76" stroke="#1F1812" stroke-width="3.5" fill="none" stroke-linecap="round" filter="url(#ink)"/></svg>
+      <svg width="88" height="88" viewBox="0 0 132 132"><rect width="132" height="132" rx="66" fill="#6B1A0B"/><circle cx="66" cy="66" r="44" fill="#E3B964" opacity=".9" filter="url(#wash)"/><circle cx="66" cy="66" r="24" fill="#E8DCC0"/></svg>
+      <div style="max-width:200px"><h3>App icon</h3><p class="muted">Sun and halo over a branch line. Round variant for WhatsApp avatar and Play Store.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- UI -->
+<section>
+  <div class="eyebrow">06 · How it looks in use</div>
+  <h2>Three components, nothing more</h2>
+  <p class="lede">The app is a waiting room for a phone call, so the interface needs only a few pieces. Large, calm, one action.</p>
+  <div class="grid g2" style="margin-top:28px">
+    <div class="cardl" style="display:grid;gap:16px"><h3>Buttons</h3><div class="btn">अभी बात कीजिए</div><div class="btn o">समाप्त कीजिए</div><p class="muted">72 px tall, 20 px radius, 28 px heavy text. Primary is Sindoor, secondary is an ink outline. One primary per screen.</p></div>
+    <div class="cardl"><h3>Thought of the day</h3><div class="card" style="margin-top:6px"><div class="eyebrow" style="margin-bottom:6px">आज का विचार</div><div class="thought">जो मिल गया है,<br>उसी से दिन शुरू कीजिए।</div></div><p class="muted" style="margin-top:12px">Display serif on Ret. The only place the serif appears besides the wordmark.</p></div>
+  </div>
+</section>
+
+<!-- DO DONT -->
+<section>
+  <div class="eyebrow">07 · Guard rails</div>
+  <h2>Do and don't</h2>
+  <div class="grid g2" style="margin-top:20px">
+    <ul class="dd do"><li>One sun, one figure, one primary action per screen.</li><li>Let paper breathe: at least a third of every screen stays empty.</li><li>Body 20 px+, bold weights, high contrast on flat colour.</li><li>Show Vyas Ji as a rishi with an instrument, in a relaxed pose.</li><li>Bundle subsetted fonts and a single small paper texture for weak networks.</li></ul>
+    <ul class="dd dont"><li>No gradients, shadows, glass, neon or glossy buttons.</li><li>No red "offer" badges, countdowns, or flashing anything.</li><li>No Buddha iconography: no ushnisha curls, no monk's robe. He is a Hindu sage.</li><li>No text over paper texture; texture only behind flat panels.</li><li>No cartoon face, no emoji, no stock-photo elders.</li></ul>
+  </div>
+</section>
+
+<footer>Draft v1 · 29 Nov 2026 · Vyas Ji brand track · Original illustrations to be made; reference images used for mood only.</footer>
+</div>
+
+<script>
+// seeded random so the branch is stable
+function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function branch(svg,seed,x0,y0,ang0,len0){
+  const r=rng(seed);let d='',leaves='';
+  function grow(x,y,a,l,w,depth){
+    if(depth>3||l<10)return;
+    const x2=x+Math.cos(a)*l,y2=y+Math.sin(a)*l;
+    const cx=(x+x2)/2+(r()-.5)*l*.3,cy=(y+y2)/2+(r()-.5)*l*.3;
+    d+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#1F1812" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+    const n=depth>=3?3:2;
+    for(let i=0;i<n;i++){
+      const na=a+(i%2?1:-1)*(.35+r()*.45);
+      grow(x2,y2,na,l*(.62+r()*.12),Math.max(.8,w*.62),depth+1);
+    }
+    if(depth>=2){
+      for(let i=0;i<3;i++){
+        const lx=x+(x2-x)*(.4+i*.25),ly=y+(y2-y)*(.4+i*.25),la=a+(i%2?1.2:-1.2)+(r()-.5)*.5;
+        leaves+=`<ellipse cx="${(lx+Math.cos(la)*5).toFixed(1)}" cy="${(ly+Math.sin(la)*5).toFixed(1)}" rx="2" ry="5.2" transform="rotate(${(la*180/Math.PI+90).toFixed(0)} ${lx.toFixed(1)} ${ly.toFixed(1)})" fill="#1F1812"/>`;
+      }
+    }
+  }
+  grow(x0,y0,ang0,len0,4.2,0);
+  svg.innerHTML=`<g filter="url(#ink)">${d}${leaves}</g>`;
+}
+branch(document.getElementById('branchA'),11,0,190,-0.5,78);
+
+// hero: sage study
+const hero=document.getElementById('hero');
+hero.innerHTML=`
+<circle cx="260" cy="205" r="150" fill="#E3B964" opacity=".5" filter="url(#wash)"/>
+<circle cx="260" cy="205" r="104" fill="#E3B964" opacity=".9" filter="url(#wash)"/>
+<g color="#1F1812" opacity=".92"><use href="#peepal" x="20" y="-6" width="64" height="76" transform="rotate(8 52 32)"/><use href="#peepal" x="84" y="-16" width="50" height="60" transform="rotate(-8 109 14)"/><use href="#peepal" x="12" y="62" width="44" height="52" transform="rotate(20 34 88)"/></g>
+<g filter="url(#ink)">
+  <ellipse cx="260" cy="602" rx="210" ry="18" fill="#CDBD9E"/>
+  <path d="M60 590 C60 520 120 480 260 480 C400 480 460 520 460 590 C400 612 120 612 60 590Z" fill="#8A5420"/>
+  <path d="M150 484 C140 404 170 332 260 322 C350 332 380 404 370 484 C330 498 190 498 150 484Z" fill="#B8793A"/>
+  <path d="M170 340 C210 380 260 410 340 400 C360 440 362 470 366 486 C320 470 230 470 160 460 C154 420 156 380 170 340Z" fill="#8A5420" opacity=".55"/>
+  <path d="M225 330 C240 360 280 360 295 330 L290 320 L230 320Z" fill="#C99A72"/>
+  <circle cx="260" cy="270" r="52" fill="#C99A72"/>
+  <path d="M206 256 C202 196 318 196 314 256 C300 226 222 226 206 256Z" fill="#F1E9D6"/>
+  <path d="M212 280 C218 350 242 372 260 372 C278 372 302 350 308 280 C296 322 276 332 260 332 C244 332 224 322 212 280Z" fill="#F1E9D6"/>
+  <path d="M236 272 Q244 277 252 272 M268 272 Q276 277 284 272" stroke="#1F1812" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M250 296 Q260 303 270 296" stroke="#8A5420" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="260" cy="244" r="4" fill="#6B1A0B"/>
+  <g stroke="#1F1812" stroke-width="1.6" fill="#5A4B3A"><circle cx="232" cy="378" r="7"/><circle cx="246" cy="390" r="7"/><circle cx="262" cy="397" r="7"/><circle cx="278" cy="393" r="7"/><circle cx="292" cy="382" r="7"/></g>
+  <ellipse cx="150" cy="530" rx="64" ry="48" fill="#5A4B3A" transform="rotate(-22 150 530)"/>
+  <ellipse cx="150" cy="530" rx="42" ry="30" fill="#1F1812" opacity=".18" transform="rotate(-22 150 530)"/>
+  <path d="M170 506 L412 346" stroke="#5A4B3A" stroke-width="16" stroke-linecap="round"/>
+  <path d="M170 506 L412 346" stroke="#1F1812" stroke-width="3" opacity=".35" transform="translate(0 6)"/>
+  <circle cx="416" cy="343" r="10" fill="#E3B964"/><circle cx="398" cy="357" r="7" fill="#E3B964"/>
+  <path d="M158 524 L405 350 M170 534 L412 360 M146 520 L398 345" stroke="#E8DCC0" stroke-width="1.4" opacity=".8" fill="none"/>
+  <ellipse cx="226" cy="452" rx="20" ry="16" fill="#C99A72"/><ellipse cx="350" cy="414" rx="18" ry="14" fill="#C99A72"/>
+</g>
+<use href="#bird" x="368" y="64" width="64" height="42" color="#1F1812"/>
+<use href="#bird" x="440" y="120" width="44" height="30"/>
+`;
+</script>
+</body>
+</html>

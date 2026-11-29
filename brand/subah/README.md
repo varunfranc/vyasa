@@ -1,0 +1,29 @@
+# Subah: Vyas Ji identity v1 (draft)
+
+First visual identity for Vyas Ji. A painted morning: paper, one terracotta sun, ink branches, and an old sage with a tanpura. See `direction.md` for the reasoning.
+
+## Files
+| File | What |
+|---|---|
+| `identity-board-en.html` | The board in English (open in a browser) |
+| `identity-board.html` | Same board with Hindi copy |
+| `preview.html` | Three app screens (home, call, after-call), layout only |
+| `direction.md` | Mood, art brief for the Vyas Ji illustration, palette, type, risks |
+| `tokens.css` / `tokens.json` | Colours, type, spacing as variables. **Use these, don't copy hex codes by hand.** |
+| `screenshots/` | Small previews used in the PR |
+
+## For the UI (Varun)
+- Import `tokens.css` and use the `--vj-*` variables. Backgrounds `--vj-bg`, text `--vj-text`, primary button `--vj-primary`.
+- Body text 20 px minimum, weight 600+, Mukta. Buttons 72 px tall, 20 px radius, one primary per screen.
+- Haldi and Kamal are decoration only. Never put text in them.
+- Ship subsetted fonts (Devanagari + basic Latin) and one small paper texture, for low-end Android.
+- The sage in the boards is a **placeholder study**. Final art is still to be made.
+
+## For the pitch deck (Shubhang)
+- 16:9 background Kaagaz `#E8DCC0`, text Syaahi `#1F1812`. Accent Sindoor `#6B1A0B` for one thing per slide.
+- Titles in Tiro Devanagari Hindi (or Rozha One), body in Mukta Bold. Minimum 24 pt body in slides.
+- One sun (a Sindoor circle) per slide as the only graphic motif; leave at least a third of each slide empty.
+- No gradients, shadows or glossy effects.
+
+## Not final
+Illustrations are studies, reference images are used for mood only, and the Hindi/English name spelling (Vyas Ji vs Vyasa Ji) is still open.
