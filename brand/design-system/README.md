@@ -22,7 +22,7 @@ Minimal and calm: warm white by day, deep navy by evening, one sindoor accent, o
 5. Light on cheap phones: 80 KB per image, motion off with reduced motion.
 
 ## Character
-- One illustration, drawn in code. The full scene (cream paper, peepal branch, gold lotus petals, terracotta sun, rug) follows the painting references in `references/`.
+- One illustration, drawn in code. The full scene (cream paper, a translucent lotus, terracotta sun, rug; the peepal branch returns when its illustration arrives) follows the painting references in `references/`.
 - Full scene on Home and onboarding; portrait on the incoming and in-call screens, where he listens and speaks.
 - `VyasJi.mount(el, { outfit, view: 'full' | 'portrait', state })` returns `setState`, `setOutfit`, `setLevel(0..1)`. Hook `setLevel` to the agent's audio level for lip movement.
 

@@ -40,6 +40,15 @@ window.VJ_MANIFEST = {
    "status": "default"
   },
   {
+   "id": "B02",
+   "name": "Lotus",
+   "use": "Blessings, festival notices, behind Vyas Ji",
+   "size": "520x540",
+   "default": "defaults/B02.svg",
+   "final": null,
+   "status": "default"
+  },
+  {
    "id": "D01",
    "name": "App icon",
    "use": "Play Store, home screen",

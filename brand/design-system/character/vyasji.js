@@ -168,11 +168,26 @@
     portrait: { box: '176 92 248 248', bg: true, clip: true }
   };
 
+  /* The lotus: translucent coral petals that deepen where they overlap. Used behind Vyas Ji and for blessings. */
+  function lotus(o) {
+    o = Object.assign({ x: 120, y: 200, scale: .4, colour: '#EC7468', fid: 'l' }, o || {});
+    const P = [[0, 470, 92], [-24, 420, 100], [24, 420, 100], [-46, 350, 106], [46, 350, 106], [-68, 290, 112], [68, 290, 112], [-84, 250, 118], [84, 250, 118]];
+    let g = `<g transform="translate(${o.x} ${o.y}) scale(${o.scale})" style="mix-blend-mode:multiply">`;
+    P.forEach(([a, L, w]) => {
+      const d = `M0 0 C${-w} ${-L * .26} ${-w * .9} ${-L * .7} ${-w * .12} ${-L * .93} L0 ${-L} L${w * .12} ${-L * .93} C${w * .9} ${-L * .7} ${w} ${-L * .26} 0 0 Z`;
+      let veins = '';
+      for (let v = -3; v <= 3; v++) veins += `<path d="M0 0 Q${f(v * w * .22)} ${f(-L * .55)} ${f(v * w * .06)} ${f(-L * .96)}" fill="none" stroke="#D85A50" stroke-width="1.2" opacity=".28"/>`;
+      g += `<g transform="rotate(${a})"><path d="${d}" fill="${o.colour}" opacity=".30"/>${veins}</g>`;
+    });
+    return g + `</g>`;
+  }
+
   function svg(opts) {
     opts = opts || {};
     const o = OUTFITS[opts.outfit] || OUTFITS.sindoor, v = VIEWS[opts.view] || VIEWS.full, state = opts.state || 'resting';
     const SUN = '#D46F55', GOLD = '#DDA53C', GOLD2 = '#F0CB78', PAPER = '#F7F0E3', RUG = '#A8432A', RUG2 = '#8C3420';
     const fid = opts.id || 'x';
+    const HY = 362;
     const defs = `<defs>
       <filter id="vjBrush-${fid}" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
       <filter id="vjDry-${fid}" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9 .12" numOctaves="2" seed="4" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="9" result="n2"/><feDisplacementMap in="d" in2="n2" scale="5"/></filter>
@@ -182,14 +197,8 @@
     let halo = `<circle cx="300" cy="236" r="150" fill="${SUN}" opacity=".9"/>`;
     if (!v.clip) {
       let bg = `<rect x="0" y="70" width="600" height="680" fill="${PAPER}"/><rect x="0" y="70" width="600" height="680" filter="url(#vjGrain-${fid})"/>`;
-      // two rings of lotus-outline petals in dry gold brush
-      const HY = 362;
-      const petal = (tip, w) => `M300 ${HY} C${300 - w} ${HY - tip * .5} ${300 - w * .5} ${HY - tip * .86} 300 ${HY - tip} C${300 + w * .5} ${HY - tip * .86} ${300 + w} ${HY - tip * .5} 300 ${HY} Z`;
-      let petals = `<g filter="url(#vjDry-${fid})" fill="none" stroke-linejoin="round" stroke-linecap="round">`;
-      for (let k = 0; k < 12; k++) petals += `<path d="${petal(236, 78)}" transform="rotate(${k * 30} 300 ${HY})" stroke="${GOLD}" stroke-width="12"/>`;
-      for (let k = 0; k < 12; k++) petals += `<path d="${petal(190, 60)}" transform="rotate(${k * 30 + 15} 300 ${HY})" stroke="${GOLD}" stroke-width="10"/>`;
-      for (let k = 0; k < 12; k++) petals += `<path d="${petal(212, 52)}" transform="rotate(${k * 30} 300 ${HY})" stroke="${GOLD2}" stroke-width="3" opacity=".7"/>`;
-      petals += `</g>`;
+      // translucent lotus rising behind him: overlapping coral petals, multiplied, with fine veins
+      const petals = lotus({ x: 300, y: 650, scale: 1, fid });
       // brushy terracotta sun
       const sun = `<g filter="url(#vjSun-${fid})"><circle cx="300" cy="${HY}" r="122" fill="${SUN}"/><circle cx="288" cy="${HY - 12}" r="92" fill="#DC7C60" opacity=".45"/></g>`;
       // ink peepal branch, veined heart-shaped leaves
@@ -200,7 +209,7 @@
       let rug = `<path d="M120 680 L480 680 L520 738 L80 738 Z" fill="${RUG}" stroke="${LINE}" stroke-width="3" stroke-linejoin="round"/><path d="M138 688 L462 688 L494 730 L106 730 Z" fill="none" stroke="${GOLD}" stroke-width="3"/>`;
       for (let k = 0; k < 9; k++) { const y = 684 + k * 6.2; rug += `<path d="M${f(120 - (y - 680) * .69)} ${f(y)} l-16 2 M${f(480 + (y - 680) * .69)} ${f(y)} l16 2" stroke="${LINE}" stroke-width="2.4" stroke-linecap="round"/>`; }
       rug += `<ellipse cx="300" cy="712" rx="160" ry="14" fill="${RUG2}" opacity=".8"/>`;
-      halo = defs + bg + petals + sun + branch + rug;
+      halo = defs + bg + sun + petals + rug; // peepal branch off until the leaf illustration arrives
     } else {
       halo = defs + `<rect x="150" y="70" width="300" height="300" fill="${PAPER}"/><g filter="url(#vjSun-${fid})"><circle cx="300" cy="236" r="150" fill="${SUN}"/></g>`;
     }
@@ -251,6 +260,6 @@
 </g></g></svg>`;
   }
 
-  const api = { svg, mount, mark, OUTFITS, STATES: ['resting', 'listening', 'speaking', 'thinking', 'greeting'] };
+  const api = { svg, mount, mark, lotus: (o) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-300 -490 600 600" role="img" aria-label="Lotus">${lotus(Object.assign({ x: 0, y: 0, scale: 1 }, o || {}))}</svg>`, OUTFITS, STATES: ['resting', 'listening', 'speaking', 'thinking', 'greeting'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VyasJi = api;
 })(typeof window !== 'undefined' ? window : globalThis);
