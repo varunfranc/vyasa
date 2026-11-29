@@ -9,11 +9,11 @@ First visual identity for Vyas Ji. A painted morning: paper, one terracotta sun,
 | `identity-board.html` | Same board with Hindi copy |
 | `preview.html` | Three app screens (home, call, after-call), layout only |
 | `direction.md` | Mood, art brief for the Vyas Ji illustration, palette, type, risks |
-| `tokens.css` / `tokens.json` | Colours, type, spacing as variables. **Use these, don't copy hex codes by hand.** |
+| (tokens) | **Moved to `../design-system/`.** Use `design-system/tokens/dist/tokens.css`. |
 | `screenshots/` | Small previews used in the PR |
 
 ## For the UI (Varun)
-- Import `tokens.css` and use the `--vj-*` variables. Backgrounds `--vj-bg`, text `--vj-text`, primary button `--vj-primary`.
+- Use `../design-system/` for tokens and components. Old names map to: `--vj-bg` → `--vj-bg-page`, `--vj-text` → `--vj-text-primary`, `--vj-primary` → `--vj-accent`.
 - Body text 20 px minimum, weight 600+, Mukta. Buttons 72 px tall, 20 px radius, one primary per screen.
 - Haldi and Kamal are decoration only. Never put text in them.
 - Ship subsetted fonts (Devanagari + basic Latin) and one small paper texture, for low-end Android.
