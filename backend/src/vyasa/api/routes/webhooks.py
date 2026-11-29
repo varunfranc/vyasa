@@ -1,17 +1,20 @@
 from __future__ import annotations
 
+import base64
+import hmac
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
+from pydantic import BaseModel
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from vyasa.api.deps import db, internal_auth
 from vyasa.api.schemas import FestivalIn
 from vyasa.config import get_settings
-from vyasa.integrations import whatsapp
+from vyasa.integrations import storage, whatsapp
 from vyasa.models import Festival
-from vyasa.services import inbound
+from vyasa.services import inbound, jobs
 
 router = APIRouter(tags=["webhooks"])
 
@@ -33,6 +36,32 @@ async def wa_receive(request: Request, session: AsyncSession = Depends(db)) -> d
         raise HTTPException(401, "bad signature")
     queued = await inbound.enqueue_from_webhook(session, await request.json())
     return {"queued": queued}
+
+
+class BaileysInbound(BaseModel):
+    message_id: str
+    from_e164: str
+    kind: str  # text | audio | other
+    text: str | None = None
+    audio_b64: str | None = None
+    mime: str | None = None
+
+
+@router.post("/v1/webhooks/baileys", include_in_schema=False)
+async def baileys_receive(body: BaileysInbound, x_sidecar_token: str = Header(default=""),
+                          session: AsyncSession = Depends(db)) -> dict:
+    """Inbound messages from the whatsapp/ sidecar (Hooly's linked number)."""
+    expected = get_settings().wa_sidecar_token
+    if not expected or not hmac.compare_digest(expected, x_sidecar_token):
+        raise HTTPException(401, "bad token")
+    media_id = None
+    if body.kind == "audio" and body.audio_b64:
+        key = f"tmp/wa/{body.message_id}.ogg"  # tmp/ expires after a day
+        await storage.put(key, base64.b64decode(body.audio_b64), body.mime or "audio/ogg")
+        media_id = f"s3:{key}"
+    msg = whatsapp.Inbound(body.message_id, body.from_e164, body.kind, text=body.text, media_id=media_id)
+    await jobs.enqueue(session, "wa_inbound", msg.__dict__, dedupe_key=f"wa_in:{msg.message_id}")
+    return {"queued": 1}
 
 
 @router.put("/internal/festivals", dependencies=[Depends(internal_auth)])

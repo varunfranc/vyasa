@@ -140,6 +140,11 @@ async def gift_intro(p: dict) -> None:
         recipient = await s.get(User, gift.recipient_user_id)
         assert recipient is not None
         ogg, _ = await messaging.render_voice_note(gift.intro_text, recipient.language)
+        if whatsapp.baileys():  # linked number: no template gate, the voice note goes straight out
+            await whatsapp.send_voice_note(recipient.phone_e164, ogg)
+            await whatsapp.send_text(recipient.phone_e164, gift.intro_text + " 🙏")
+            gift.intro_sent_at = now()
+            return
         key = f"notes/{recipient.id}/gift-{gift.id}.ogg"
         await storage.put(key, ogg, "audio/ogg")
         s.add(PendingVoiceNote(user_id=recipient.id, audio_key=key))  # plays when they tap "Suniye"

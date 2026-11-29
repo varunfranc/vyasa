@@ -12,6 +12,7 @@ from sqlalchemy import delete, select
 
 from vyasa.config import get_settings
 from vyasa.db import session_scope
+from vyasa.integrations import storage
 from vyasa.models import CallTurn, Job, JobStatus, LinkCode, ProcessedWebhook, Reminder, ReminderStatus
 from vyasa.services import calls, jobs
 from vyasa.worker import handlers  # noqa: F401  (registers job handlers)
@@ -51,6 +52,7 @@ async def purge(now: datetime) -> None:
         await s.execute(delete(LinkCode).where(LinkCode.expires_at < now - timedelta(days=1)))
         await s.execute(delete(ProcessedWebhook).where(ProcessedWebhook.created_at < now - timedelta(days=7)))
         await s.execute(delete(Job).where(Job.status == JobStatus.DONE, Job.created_at < now - timedelta(days=7)))
+    await asyncio.to_thread(storage.purge_local, now.timestamp())
 
 
 async def tick(now: datetime, do_purge: bool) -> None:

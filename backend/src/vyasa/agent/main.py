@@ -43,7 +43,9 @@ from vyasa.services import calls
 from vyasa.services.users import build_context
 
 log = logging.getLogger("vyasa.agent")
-server = AgentServer()
+# LiveKit pre-forks idle job processes (11 by default in production), each loading the VAD model.
+# One is plenty for a demo box; raise VYASA_AGENT_IDLE_PROCESSES for real morning peaks.
+server = AgentServer(num_idle_processes=get_settings().agent_idle_processes)
 BELL_RATE = 24000
 
 

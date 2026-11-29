@@ -24,7 +24,8 @@ def _raise(e: calls.CallError) -> None:
 
 def _join(call: Call, user: User) -> CallJoinOut:
     assert call.room_name is not None
-    return CallJoinOut(call_id=call.id, livekit_url=get_settings().livekit_url, room=call.room_name,
+    s = get_settings()
+    return CallJoinOut(call_id=call.id, livekit_url=s.livekit_public_url or s.livekit_url, room=call.room_name,
                        token=livekit.participant_token(user.id, call.room_name))
 
 

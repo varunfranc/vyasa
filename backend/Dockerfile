@@ -20,7 +20,7 @@ RUN uv sync --frozen --no-dev
 RUN uv run --no-sync python -c "from livekit.plugins import silero; silero.VAD.load()" || true
 
 # Code stays root-owned and read-only to the app user (a recursive chown would duplicate the venv layer).
-RUN useradd --uid 10001 --create-home vyasa
+RUN useradd --uid 10001 --create-home vyasa && mkdir -p /data/media && chown vyasa /data/media
 USER vyasa
 ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000 8081

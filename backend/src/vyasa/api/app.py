@@ -10,6 +10,7 @@ from sqlalchemy import text
 from vyasa.api.routes import auth, calls, home, me, sharing, webhooks
 from vyasa.config import get_settings
 from vyasa.db import session_scope
+from vyasa.integrations import whatsapp
 
 
 def create_app() -> FastAPI:
@@ -30,11 +31,15 @@ def create_app() -> FastAPI:
         """Which integrations are configured (booleans only, never values). The app shows
         "key not set" and falls back to a demo call when llm or livekit is false."""
         s = get_settings()
+        if whatsapp.baileys():
+            wa = bool(s.wa_sidecar_token) and bool((await whatsapp.sidecar_status()).get("connected"))
+        else:
+            wa = bool(s.wa_access_token and s.wa_phone_number_id)
         return {
             "llm": bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")),
             "stt": bool(s.sarvam_api_key),
             "tts": bool(s.sarvam_api_key),
-            "whatsapp": bool(s.wa_access_token and s.wa_phone_number_id),
+            "whatsapp": wa,  # baileys: true only while the number is actually linked
             "livekit": bool(s.livekit_url and s.livekit_api_key and s.livekit_api_secret),
         }
 

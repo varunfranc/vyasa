@@ -4,11 +4,11 @@ API, scheduler/worker and voice agent for Vyas Ji. Architecture and decisions: [
 
 ## Run locally
 ```sh
-cp .env.example .env          # add ANTHROPIC_API_KEY, SARVAM_API_KEY, LIVEKIT_*, WhatsApp keys
-docker compose up --build     # postgres, minio, migrations, api (:8000), worker, agent
+docker compose up --build     # no .env needed: postgres, livekit, migrations, api (:8000), worker, agent, whatsapp (:3100)
 open http://localhost:8000/docs
+open "http://localhost:3100/qr?token=dev-sidecar-token"   # link Vyas ji's WhatsApp (Hooly's number)
 ```
-Without provider keys, the API, scheduling and memories all work; anything that speaks or sends fails in its job and is retried.
+With no keys, `GET /v1/status` reports what's missing and everything else runs. Add `ANTHROPIC_API_KEY` and `SARVAM_API_KEY` (see `.env.example`) for real calls and voice notes.
 
 ## Develop
 ```sh

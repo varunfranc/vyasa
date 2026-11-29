@@ -17,6 +17,8 @@ os.environ.update(
     LIVEKIT_API_KEY="lk-key",
     LIVEKIT_API_SECRET="lk-secret-lk-secret-lk-secret-lk-secret",
     ANTHROPIC_API_KEY="test",
+    VYASA_WA_PROVIDER="cloud",  # the Baileys path is switched on per test (test_baileys.py)
+    VYASA_WA_SIDECAR_TOKEN="sidecar-token",
 )
 
 import pytest  # noqa: E402

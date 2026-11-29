@@ -20,6 +20,8 @@ WINDOW = timedelta(hours=23, minutes=30)
 
 
 def window_open(user: User, now: datetime) -> bool:
+    if whatsapp.baileys():
+        return True  # a linked number has no service window
     return user.wa_last_inbound_at is not None and now - user.wa_last_inbound_at < WINDOW
 
 

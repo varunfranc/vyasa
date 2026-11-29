@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -41,6 +41,22 @@ async def public_blessing(slug: str, session: AsyncSession = Depends(db)) -> Pub
         language=b.language, audio_url=storage.presigned_url(b.audio_key, expires_s=6 * 3600),
         audio_seconds=b.audio_seconds, trial_days=get_settings().trial_days,
     )
+
+
+MEDIA_TYPES = {".mp3": "audio/mpeg", ".ogg": "audio/ogg"}
+
+
+@router.get("/media/{key:path}", include_in_schema=False)
+async def media(key: str, exp: int, sig: str) -> Response:
+    """Local storage backend: serves blessing audio and notes behind an expiring signed link."""
+    if not storage.verify(key, exp, sig):
+        raise HTTPException(403, "link expired")
+    try:
+        data = await storage.get(key)
+    except storage.StorageError as exc:
+        raise HTTPException(404, "not found") from exc
+    media_type = MEDIA_TYPES.get(key[key.rfind("."):], "application/octet-stream")
+    return Response(data, media_type=media_type, headers={"Cache-Control": "private, max-age=3600"})
 
 
 @router.post("/gifts", response_model=GiftOut)

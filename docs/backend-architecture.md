@@ -12,7 +12,7 @@ What the backend does for each screen in `.mockups/project`, how a morning call 
                                               ▲                │  WhatsApp, FCM push,
                                               │                │  Sarvam TTS, Claude
  LiveKit Cloud (India) ◀──── agent (Vyas Ji) ─┘                ▼
-   ▲   ▲  WebRTC (app)                                     S3 (voice notes, blessings)
+   ▲   ▲  WebRTC (app)                                     media volume / S3 (voice notes, blessings)
    │   └─ SIP trunk (phone calls, Exotel/Plivo/Vobiz)
 ```
 
@@ -67,7 +67,8 @@ Full schema at `/docs` on any non-prod API.
 | **Sarvam** for speech (`saaras` STT, `bulbul` TTS) | Built for Indian languages and Hindi-English code-mixing; Indian data residency. The voice is one setting (`VYASA_SARVAM_TTS_SPEAKER`). |
 | **Claude Opus 5.5** for every model call | Live turns run at `effort: low` for latency; extraction at `medium`. Server-side refusal fallback is on (`fallbacks: "default"`), so a safety decline is answered by a fallback model instead of silence. The model is one env var (`VYASA_CLAUDE_MODEL`). |
 | **Postgres as the queue** | Fewer moving parts. `SKIP LOCKED` claims, exponential backoff, dead letters, dedupe keys for webhooks and dispatches. |
-| **WhatsApp Cloud API directly** | No BSP margin. Respects the 24-hour window: outside it, a voice note waits behind an approved "Suniye" template and is delivered on the reply. |
+| **WhatsApp through Hooly's linked number (Baileys)** for the demo | Decided with Varun: Vyas ji takes over Hooly's number. A small Node sidecar (`whatsapp/`, ported from `~/Work/ferry`) keeps the session and talks to the backend over HTTP. No templates and no 24-hour window. It refuses to run as any number outside `VYASA_WA_ALLOWED_NUMBERS` (Hooly's lesson). Risk: unofficial, so a linked number can be banned for cold outbound; gifts are consent-gated and rate-limited. Production path: set `VYASA_WA_PROVIDER=cloud` (official API, templates in `infra/README.md`). |
+| **Demo deployment: docker compose** (one command, no keys) | Postgres, a local LiveKit server, api, worker, agent, the WhatsApp sidecar; media on a shared volume behind signed links. Runs on the Hetzner box. The AWS Terraform in `infra/` is the production plan, not used for the demo. |
 | **AWS Mumbai (ap-south-1), ECS Fargate, RDS, S3** | Latency to users and DPDP data residency. Fargate means no servers to patch. |
 | **Panchang computed locally** (pyephem) | No third-party API to fail at 6:30 am. Tithi at sunrise and rahu kaal by weekday; verified against known Purnima and Amavasya dates. |
 

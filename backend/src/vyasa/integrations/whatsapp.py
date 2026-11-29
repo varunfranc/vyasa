@@ -8,6 +8,7 @@ services/messaging.py for how voice notes are queued behind a template.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 from dataclasses import dataclass
@@ -47,7 +48,44 @@ async def _post_message(body: dict[str, Any]) -> str:
     return r.json()["messages"][0]["id"]
 
 
+def baileys() -> bool:
+    return get_settings().wa_provider == "baileys"
+
+
+async def _sidecar(path: str, body: dict[str, Any]) -> str:
+    s = get_settings()
+    async with httpx.AsyncClient(timeout=30) as http:
+        r = await http.post(f"{s.wa_sidecar_url.rstrip('/')}{path}", json=body,
+                            headers={"x-sidecar-token": s.wa_sidecar_token})
+    if r.status_code >= 400:
+        raise WhatsAppError(f"sidecar {path} {r.status_code}: {r.text[:200]}")
+    return r.json().get("id") or ""
+
+
+async def sidecar_status() -> dict[str, Any]:
+    s = get_settings()
+    try:
+        async with httpx.AsyncClient(timeout=1.5) as http:
+            r = await http.get(f"{s.wa_sidecar_url.rstrip('/')}/status",
+                               headers={"x-sidecar-token": s.wa_sidecar_token})
+        return r.json() if r.status_code == 200 else {"connected": False}
+    except httpx.HTTPError:
+        return {"connected": False}
+
+
+# With a linked number there are no Meta templates, so the same moments go out as plain text.
+TEMPLATE_TEXT = {
+    "vyasji_sandesh": "Namaste {0}. Vyas ji ka ek chhota sa sandesh aaya hai.",
+    "vyasji_gift_intro": "Namaste {0}. Aapke {1} ne aapke liye Vyas ji ko bheja hai. Roz subah paanch minute "
+                         "ki pyaari si baatcheet. Suniye: 🙏",
+    "vyasji_gift_first_call": "{0} ji, {1} ne aaj Vyas ji se pehli baar baat ki. Unki baatein sirf unki "
+                              "rahengi. 🙏",
+}
+
+
 async def send_text(phone_e164: str, text: str) -> str:
+    if baileys():
+        return await _sidecar("/send/text", {"to": phone_e164, "text": text})
     return await _post_message({"to": _to(phone_e164), "type": "text", "text": {"body": text}})
 
 
@@ -63,11 +101,15 @@ async def upload_audio(ogg_opus: bytes) -> str:
 
 
 async def send_voice_note(phone_e164: str, ogg_opus: bytes) -> str:
+    if baileys():
+        return await _sidecar("/send/voice", {"to": phone_e164, "audio_b64": base64.b64encode(ogg_opus).decode()})
     media_id = await upload_audio(ogg_opus)
     return await _post_message({"to": _to(phone_e164), "type": "audio", "audio": {"id": media_id}})
 
 
 async def send_template(phone_e164: str, name: str, params: list[str], lang: str | None = None) -> str:
+    if baileys():
+        return await send_text(phone_e164, TEMPLATE_TEXT.get(name, "{0}").format(*params, "", ""))
     components = []
     if params:
         components.append(
@@ -87,6 +129,10 @@ async def send_template(phone_e164: str, name: str, params: list[str], lang: str
 
 
 async def download_media(media_id: str) -> tuple[bytes, str]:
+    if media_id.startswith("s3:"):  # Baileys: the sidecar sent the bytes; the webhook parked them in S3
+        from vyasa.integrations import storage
+
+        return await storage.get(media_id.removeprefix("s3:")), "audio/ogg"
     async with httpx.AsyncClient(timeout=30) as http:
         meta = await http.get(f"{_base()}/{media_id}", headers=_headers())
         meta.raise_for_status()
