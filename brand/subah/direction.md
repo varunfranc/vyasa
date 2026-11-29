@@ -3,10 +3,10 @@
 **Source mood:** the terracotta sun with an ink branch, the haloed figure on textured paper, the golden lotus rays, the pale lotus pond. Hand-painted, mineral pigments, paper grain, one calm focal point and a lot of quiet space.
 
 ## The idea
-Every screen is one painted morning: a single round sun (the halo), one hand-drawn branch or leaf, a lot of unpainted paper. Vyas Ji himself is the hero illustration: a sage seated under a peepal tree, tanpura resting on his knee, eyes soft, mid-music. When you open the app he is already playing. He looks up when you arrive.
+Every screen is one painted morning: a single round sun (the halo), one hand-drawn branch or leaf, a lot of unpainted paper. Vyasa Ji himself is the hero illustration: a sage seated under a peepal tree, tanpura resting on his knee, eyes soft, mid-music. When you open the app he is already playing. He looks up when you arrive.
 
-## Vyas Ji, the illustration (art brief)
-- **Who:** a Vedic rishi in his late 60s. White hair and beard, kind lined face, a plain saffron-ochre dhoti and shawl, rudraksha mala, a simple tilak. *Not* the Buddha iconography in the references (ushnisha curls, monk's robe, mudra): Vyas Ji is a Hindu sage and must read as one.
+## Vyasa Ji, the illustration (art brief)
+- **Who:** a Vedic rishi in his late 60s. White hair and beard, kind lined face, a plain saffron-ochre dhoti and shawl, rudraksha mala, a simple tilak. *Not* the Buddha iconography in the references (ushnisha curls, monk's robe, mudra): Vyasa Ji is a Hindu sage and must read as one.
 - **Instrument:** tanpura or veena resting across his lap, drawn with real proportions. The instrument is the mood: he is making music, not waiting for you.
 - **Pose:** seated, relaxed, slight smile, eyes half-closed. Never staring into the camera.
 - **Halo:** a soft sun disc behind the head in gold/terracotta. It doubles as the brand mark and the "call in progress" indicator.
@@ -40,7 +40,7 @@ Rules: one sun per screen. Text is always ink or sun on paper/sand. Gold and lot
 - Sound cues: soft tanpura drone as the app's only sound, plus a single bell for the sign-off.
 
 ## The app is a phone call, so the app is a waiting room
-- **Home:** the painted morning, Vyas Ji playing. One large button: **"Abhi baat kijiye"**. Under it, the quiet line "Kal subah 6:30 par milte hain".
+- **Home:** the painted morning, Vyasa Ji playing. One large button: **"Abhi baat kijiye"**. Under it, the quiet line "Kal subah 6:30 par milte hain".
 - **During a call:** halo breathes with the voice. No buttons except one big "Samaapt".
 - **After the call:** the thought of the day on paper, and the one-tap "Aashirvaad bhejiye" (share blessing as a WhatsApp voice note).
 - **Blessing-share landing:** a single painted card, the voice note plays on open. No home screen.

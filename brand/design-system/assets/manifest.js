@@ -5,7 +5,7 @@ window.VJ_MANIFEST = {
  "assets": [
   {
    "id": "A01",
-   "name": "Vyas Ji, full figure",
+   "name": "Vyasa Ji, full figure",
    "use": "Home, onboarding, deck cover",
    "size": "1200x1500",
    "default": "defaults/A01.svg",
@@ -14,7 +14,7 @@ window.VJ_MANIFEST = {
   },
   {
    "id": "A02",
-   "name": "Vyas Ji, portrait",
+   "name": "Vyasa Ji, portrait",
    "use": "Call screen, avatar, WhatsApp profile",
    "size": "1024x1024",
    "default": "defaults/A02.svg",
@@ -23,7 +23,7 @@ window.VJ_MANIFEST = {
   },
   {
    "id": "A03",
-   "name": "Vyas Ji, mark",
+   "name": "Vyasa Ji, mark",
    "use": "Logo mark, favicon, notifications",
    "size": "512x512",
    "default": "defaults/A03.svg",
@@ -42,7 +42,7 @@ window.VJ_MANIFEST = {
   {
    "id": "B02",
    "name": "Lotus",
-   "use": "Blessings, festival notices, behind Vyas Ji",
+   "use": "Blessings, festival notices, behind Vyasa Ji",
    "size": "520x540",
    "default": "defaults/B02.svg",
    "final": null,

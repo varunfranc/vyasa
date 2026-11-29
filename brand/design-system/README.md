@@ -1,4 +1,4 @@
-# Vyas Ji design system v2.2
+# Vyasa Ji design system v2.2
 
 Minimal and calm: warm white by day, deep navy by evening, one sindoor accent, one typeface, one character. Built for Indians over forty on low-cost Android phones.
 
@@ -9,7 +9,7 @@ Minimal and calm: warm white by day, deep navy by evening, one sindoor accent, o
 |---|---|
 | `tokens/tokens.json` | Source of truth: colour, type, space, radius, motion, budgets. `python3 tokens/build.py` builds `dist/` and fails if any text pair is under its contrast minimum |
 | `components/components.css` | Screen, buttons, cards, notice, lists, switches, days, breathing dot. Nothing overlaps text; rows never squash; tested at 320, 360, 412 px |
-| `character/vyasji.js` | Vyas Ji as live SVG: 4 outfits (sindoor, bhagwa, shwet, sardi) and 5 states (resting, greeting, listening, speaking, thinking) with blinking, nodding and a mouth driven by voice level. Also draws the logo mark |
+| `character/vyasji.js` | Vyasa Ji as live SVG: 4 outfits (sindoor, bhagwa, shwet, sardi) and 5 states (resting, greeting, listening, speaking, thinking) with blinking, nodding and a mouth driven by voice level. Also draws the logo mark |
 | `assets/` | 8 image slots with drawn defaults in `defaults/`. Drop a final file named by slot ID in `final/`, run `python3 assets/sync.py` |
 | `references/` | Two generated paintings used only as a style reference for the illustration. Not product art; do not ship |
 | `showcase/index.html` | Living reference: a working prototype of every screen in the backend, the character, logo, user journey, voice and WhatsApp copy with persona notes, colour, a live font switcher, call states, components, assets |

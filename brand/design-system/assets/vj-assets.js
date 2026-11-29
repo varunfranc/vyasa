@@ -1,4 +1,4 @@
-/* Vyas Ji asset resolver.
+/* Vyasa Ji asset resolver.
    Mark any element with data-vj="<slot id>" (an <img>, or any element for a background image).
    VJAssets.bind() fills it with the final art if the manifest has it, otherwise the default drawn art.
    VJAssets.bind({ probe: true }) also looks in final/ for <ID>.webp|png|jpg|svg directly, so a

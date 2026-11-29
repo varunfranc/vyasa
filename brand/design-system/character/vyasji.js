@@ -1,4 +1,4 @@
-/* Vyas Ji, the character, as a live SVG.
+/* Vyasa Ji, the character, as a live SVG.
  *
  *   VyasJi.svg({ outfit: 'sindoor', view: 'full' | 'portrait', state: 'resting' }) -> SVG string
  *   VyasJi.mount(el, opts)            renders into el and returns a controller
@@ -168,7 +168,7 @@
     portrait: { box: '176 92 248 248', bg: true, clip: true }
   };
 
-  /* The lotus: translucent coral petals that deepen where they overlap. Used behind Vyas Ji and for blessings. */
+  /* The lotus: translucent coral petals that deepen where they overlap. Used behind Vyasa Ji and for blessings. */
   function lotus(o) {
     o = Object.assign({ x: 120, y: 200, scale: .4, colour: '#EC7468', fid: 'l' }, o || {});
     const P = [[0, 470, 92], [-24, 420, 100], [24, 420, 100], [-46, 350, 106], [46, 350, 106], [-68, 290, 112], [68, 290, 112], [-84, 250, 118], [84, 250, 118]];
@@ -244,7 +244,7 @@
       const open = ['listening', 'speaking', 'greeting'].includes(state);
       out = out.replace(open ? /<g class="vj-eyes-closed">.*?<\/g>/ : /<g class="vj-eyes-open">(?:<g class="vj-eye".*?<\/g>)+<\/g>/, '');
     }
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.box}" class="vj-char is-${state}" role="img" aria-label="Vyas Ji"${opts.static ? ` width="${v.box.split(' ')[2]}" height="${v.box.split(' ')[3]}"` : ''}>${opts.static ? '' : STYLE}${out}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.box}" class="vj-char is-${state}" role="img" aria-label="Vyasa Ji"${opts.static ? ` width="${v.box.split(' ')[2]}" height="${v.box.split(' ')[3]}"` : ''}>${opts.static ? '' : STYLE}${out}</svg>`;
   }
 
   function mount(el, opts) {
@@ -260,13 +260,13 @@
     };
   }
 
-  /* The mark: Vyas Ji's head in one line weight, inside the sindoor sun. */
+  /* The mark: Vyasa Ji's head in one line weight, inside the sindoor sun. */
   function mark(opts) {
     opts = Object.assign({ bg: '#9A3B1C', fg: '#FBF8F3', line: '#9A3B1C', size: 240, round: true, id: 'm' }, opts || {});
     const { bg, fg, line } = opts, cid = 'vjm-' + opts.id;
     const shape = opts.round ? `<circle cx="120" cy="120" r="120" fill="${bg}"/>` : `<rect width="240" height="240" rx="54" fill="${bg}"/>`;
     const clip = opts.round ? `<circle cx="120" cy="120" r="120"/>` : `<rect width="240" height="240" rx="54"/>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="${opts.size}" height="${opts.size}" role="img" aria-label="Vyas Ji"><defs><clipPath id="${cid}">${clip}</clipPath></defs>${shape}
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="${opts.size}" height="${opts.size}" role="img" aria-label="Vyasa Ji"><defs><clipPath id="${cid}">${clip}</clipPath></defs>${shape}
 <g clip-path="url(#${cid})">
 <path d="M18 252 C24 206 66 182 120 182 C174 182 216 206 222 252 Z" fill="${fg}" opacity=".9"/>
 <g fill="${fg}">

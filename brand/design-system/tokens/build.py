@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Vyas Ji design tokens.
+"""Build Vyasa Ji design tokens.
 
 Reads tokens.json and writes:
   dist/tokens.css        CSS custom properties (--vj-*), day theme on :root, dusk on [data-theme="sandhya"]

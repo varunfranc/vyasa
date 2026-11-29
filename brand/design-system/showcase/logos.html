@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vyas Ji · Logo review · v2.2</title>
+<title>Vyasa Ji · Logo review · v2.2</title>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../tokens/dist/tokens.css">
@@ -52,10 +52,10 @@
 <header>
   <a href="index.html">← Design system v2.2</a>
   <h1>Logo review</h1>
-  <p class="lead">Six directions for the Vyas Ji mark, each tested the way it will actually be used: big, at 48 and 24 px, on the day and evening grounds, as an app icon, and with the wordmark.</p>
+  <p class="lead">Six directions for the Vyasa Ji mark, each tested the way it will actually be used: big, at 48 and 24 px, on the day and evening grounds, as an app icon, and with the wordmark.</p>
   <div class="criteria"><span>Reads at 24 px</span><span>One colour</span><span>Ownable, not generic wellness</span><span>Says voice or elder</span><span>Works on WhatsApp avatar</span></div>
 </header>
-<section class="picks"><h2>Your picks</h2><p class="lead">व with the sun as the app icon; voice petals with a tika at the centre as the voice mark. Wordmarks set in your new fonts, Clash Display and Boska.</p><div class="pgrid" id="picks"></div></section>
+<section class="picks"><h2>Your picks</h2><p class="lead">व with the sun as the app icon; the tika tree as the voice mark. Wordmarks set in your new fonts, Clash Display and Boska.</p><div class="pgrid" id="picks"></div></section>
 <main id="rows"></main>
 <footer>Drawn in code (character/vyasji.js and this page). Pick one; the chosen mark replaces slot A03 and the app icons.</footer>
 </div>
@@ -64,7 +64,7 @@ const SIN = '#9A3B1C', PAPER = '#FBF8F3', NAVY = '#0D1526', GOLD = '#D9A441', CO
 
 /* each mark: (fg, bg, id) -> inner SVG content on a 240 x 240 canvas */
 const MARKS = [
-  { name: 'Face in the sun', tag: 'current', note: 'Vyas Ji\'s top-knot, closed eyes and beard cut out of a sindoor disc. Most personal; the face carries the trust.',
+  { name: 'Face in the sun', tag: 'current', note: 'Vyasa Ji\'s top-knot, closed eyes and beard cut out of a sindoor disc. Most personal; the face carries the trust.',
     score: [['24 px', 'Good: the head shape holds'], ['Ownable', 'High: nobody else has him'], ['Risk', 'Detail is lost under 20 px']], rec: true,
     svg: (fg, bg, id) => VyasJi.mark({ bg: fg, fg: bg, line: fg, id }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') },
   { name: 'Morning sun', tag: 'minimal', note: 'A sun rising over one line: the call is the start of the day. Calm and universal, close to the Subah roots.',
@@ -86,14 +86,17 @@ const MARKS = [
 
 const svg = (inner, size) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="${size}" height="${size}">${inner}</svg>`;
 /* tika: a tilak that rises like a tree trunk; the voice arcs are its crown */
+/* tree: a tika is the trunk (round top, falling to a point); the crown is three soft circles of voice */
 const TIKA = (tika, bg, arcs) => `<circle cx="120" cy="120" r="116" fill="${bg}"/>
-  <path d="M102 108 A18 18 0 0 1 138 108 C138 134 128 162 120 202 C112 162 102 134 102 108 Z" fill="${tika}"/>
-  ` + [44, 68, 92].map((r, i) => `<path d="M${120 - r} 104 A${r} ${r} 0 0 1 ${120 + r} 104" fill="none" stroke="${arcs[i]}" stroke-width="12" stroke-linecap="round"/>`).join('');
+  <g fill="${arcs[2]}"><circle cx="66" cy="100" r="32"/><circle cx="174" cy="100" r="32"/><circle cx="96" cy="72" r="38"/><circle cx="144" cy="72" r="38"/><circle cx="120" cy="96" r="40"/></g>
+  <g fill="none" stroke="${arcs[0]}" stroke-width="7" stroke-linecap="round"><path d="M88 96 A32 32 0 0 1 152 96"/><path d="M68 96 A52 52 0 0 1 172 96" opacity=".7"/><path d="M104 96 A16 16 0 0 1 136 96" /></g>
+  <path d="M120 118 L96 92 M120 132 L148 102" stroke="${tika}" stroke-width="7" stroke-linecap="round"/>
+  <path d="M104 116 A16 16 0 0 1 136 116 C136 146 128 176 120 214 C112 176 104 146 104 116 Z" fill="${tika}"/>`;
 const PINK = ['#E39A8E', '#EDB6AC', '#F5D3CC'], PINK_N = ['#F2A99E', '#D88C85', '#A86E72'];
 const VA = (fg, bg) => `<circle cx="120" cy="120" r="116" fill="${bg}"/><text x="114" y="172" text-anchor="middle" font-family="Mukta, Noto Sans Devanagari, sans-serif" font-weight="800" font-size="160" fill="${fg}">व</text><circle cx="174" cy="56" r="17" fill="${fg}"/>`;
 const PICKS = [
   { t: 'App icon · व with the sun', n: 'The first Hindi letter of his name, with the morning sun as its dot. Instantly Hindi, bold at 24 px, unique in a row of app icons.', m: VA },
-  { t: 'Voice mark · petals with a tika', n: 'A sindoor tika, round at the top and falling to a point like a drop, with soft pink voice arcs rising around it: he is thinking, and his voice is reaching you. For the call state, voice notes and the WhatsApp avatar.', m: (fg, bg) => bg === NAVY ? TIKA('#F2A66E', NAVY, PINK_N) : bg === SIN ? TIKA(PAPER, SIN, ['#F5D3CC', '#E9A99E', '#C9705F']) : TIKA(SIN, bg, PINK), tile: '#F6E1DC' }
+  { t: 'Voice mark · the tika tree', n: 'A sindoor tika becomes the trunk, round at the top and falling to a point; its crown is soft pink circles carrying arcs of voice. A tree, a tilak and a voice at once. For the call state, voice notes and the WhatsApp avatar.', m: (fg, bg) => bg === NAVY ? TIKA('#F2A66E', NAVY, PINK_N) : bg === SIN ? TIKA(PAPER, SIN, ['#F5D3CC', '#E9A99E', '#C9705F']) : TIKA(SIN, bg, PINK), tile: '#F6E1DC' }
 ];
 const FONTSET = [['Clash Display 600', "'Clash Display'", 600, 0], ['Boska 700', "'Boska'", 700, 0], ['Boska italic', "'Boska'", 400, 1], ['Mukta 800', "'Mukta'", 800, 0]];
 document.getElementById('picks').innerHTML = PICKS.map((p, i) => {
@@ -101,7 +104,7 @@ document.getElementById('picks').innerHTML = PICKS.map((p, i) => {
   const tile = p.tile ? svg(`<rect width="240" height="240" rx="54" fill="${p.tile}"/>` + p.m(SIN, p.tile).replace(/<circle cx="120" cy="120" r="116" fill="[^"]+"\/>/, ''), 96) : svg(`<rect width="240" height="240" rx="54" fill="${SIN}"/>` + p.m(PAPER, SIN).replace(/<circle cx="120" cy="120" r="116" fill="[^"]+"\/>/, ''), 96);
   return `<div class="pcard"><div><h3>${p.t}</h3><p>${p.n}</p></div>
     <div class="strip">${d(120)}${d(48)}${d(24)}<div class="night">${n(64)}${n(28)}</div>${tile}</div>
-    <div class="locks">${FONTSET.map(([lbl, fam, w, it]) => `<div><small>${lbl}</small>${d(44)}<span style="font-family:${fam};font-weight:${w};${it ? 'font-style:italic;' : ''}font-size:40px;letter-spacing:-.01em">Vyas Ji</span><span style="font-family:Mukta;font-weight:800;font-size:34px;margin-left:6px">व्यास जी</span></div>`).join('')}</div></div>`;
+    <div class="locks">${FONTSET.map(([lbl, fam, w, it]) => `<div><small>${lbl}</small>${d(44)}<span style="font-family:${fam};font-weight:${w};${it ? 'font-style:italic;' : ''}font-size:40px;letter-spacing:-.01em">Vyasa Ji</span><span style="font-family:Mukta;font-weight:800;font-size:34px;margin-left:6px">व्यास जी</span></div>`).join('')}</div></div>`;
 }).join('');
 
 document.getElementById('rows').innerHTML = MARKS.map((m, i) => {
@@ -115,7 +118,7 @@ document.getElementById('rows').innerHTML = MARKS.map((m, i) => {
       <div class="t day">${day(128)}${day(48)}${day(24)}</div>
       <div class="t night">${night(96)}${night(32)}</div>
       <div class="t icon"><div class="tile">${icon}</div></div>
-      <div class="t lock"><span class="lk" style="font-size:38px">${day(52)}Vyas Ji</span><span class="lk" style="font-size:38px">${day(52)}व्यास जी</span></div>
+      <div class="t lock"><span class="lk" style="font-size:38px">${day(52)}Vyasa Ji</span><span class="lk" style="font-size:38px">${day(52)}व्यास जी</span></div>
     </div></section>`;
 }).join('');
 </script>

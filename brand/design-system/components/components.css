@@ -1,4 +1,4 @@
-/* Vyas Ji components v2 (minimal). Requires ../tokens/dist/tokens.css.
+/* Vyasa Ji components v2 (minimal). Requires ../tokens/dist/tokens.css.
    Rules: one accent, hairlines instead of shadows, one type family.
    Robustness: nothing is absolutely positioned over text; every container has min-width: 0;
    long words wrap; buttons grow in height instead of clipping. Tested at 320, 360 and 412 px. */
@@ -69,7 +69,7 @@ img.vj-sun { background: none; object-fit: contain; }
 .vj-card { background: var(--vj-bg-raised); border: var(--vj-border-thin) solid var(--vj-border-subtle); border-radius: var(--vj-radius-md); padding: var(--vj-space-2) var(--vj-space-3); }
 .vj-card--quiet { background: var(--vj-bg-surface); border-color: transparent; }
 
-/* Notice: Vyas Ji tells you something changed */
+/* Notice: Vyasa Ji tells you something changed */
 .vj-notice { background: var(--vj-accent-tint); border-radius: var(--vj-radius-md); padding: var(--vj-space-2) var(--vj-space-3); }
 
 /* List of label / value rows (today, memories, settings) */
