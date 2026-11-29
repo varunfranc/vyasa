@@ -1,0 +1,63 @@
+name: backend-ci
+
+on:
+  pull_request:
+    paths: ["backend/**", "infra/**", ".github/workflows/**"]
+  push:
+    branches: [main]
+    paths: ["backend/**", "infra/**", ".github/workflows/**"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: vyasa, POSTGRES_PASSWORD: vyasa, POSTGRES_DB: vyasa_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U vyasa" --health-interval 2s --health-retries 30
+    env:
+      VYASA_TEST_DATABASE_URL: postgresql+asyncpg://vyasa:vyasa@localhost:5432/vyasa_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.19"
+      - run: uv sync --frozen
+      - run: uv run ruff check src tests
+      - run: uv run pytest -q
+      - name: migrations match models
+        env:
+          VYASA_DATABASE_URL: postgresql+asyncpg://vyasa:vyasa@localhost:5432/vyasa_test
+        run: |
+          psql postgresql://vyasa:vyasa@localhost:5432/vyasa_test -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
+          uv run alembic upgrade head
+          uv run alembic check
+          uv run alembic downgrade base
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: false
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate

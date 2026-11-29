@@ -1,0 +1,79 @@
+name: backend-deploy
+
+# Staging deploys on every push to main; prod is a manual run with the same image SHA.
+# GitHub environments "staging" and "prod" each need the variable AWS_DEPLOY_ROLE_ARN
+# (terraform output deploy_role_arn). Add required reviewers on "prod".
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**"]
+  workflow_dispatch:
+    inputs:
+      env:
+        description: staging | prod
+        required: true
+        default: staging
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.event.inputs.env || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.env || 'staging' }}
+    env:
+      ENV: ${{ github.event.inputs.env || 'staging' }}
+      AWS_REGION: ap-south-1
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: build and push
+        run: |
+          REPO=${{ steps.ecr.outputs.registry }}/vyasa-$ENV-backend
+          if ! aws ecr describe-images --repository-name vyasa-$ENV-backend --image-ids imageTag=$TAG >/dev/null 2>&1; then
+            docker build -t $REPO:$TAG backend
+            docker push $REPO:$TAG
+          fi
+          echo "IMAGE=$REPO:$TAG" >> $GITHUB_ENV
+
+      - name: register task definitions with the new image
+        run: |
+          for svc in api worker agent migrate; do
+            aws ecs describe-task-definition --task-definition vyasa-$ENV-$svc --query taskDefinition \
+              | jq --arg img "$IMAGE" '.containerDefinitions[0].image = $img
+                  | del(.taskDefinitionArn,.revision,.status,.requiresAttributes,.compatibilities,.registeredAt,.registeredBy)' \
+              > td-$svc.json
+            aws ecs register-task-definition --cli-input-json file://td-$svc.json \
+              --query taskDefinition.taskDefinitionArn --output text > arn-$svc.txt
+          done
+
+      - name: run migrations (one-off task, must succeed before services roll)
+        run: |
+          NET=$(aws ecs describe-services --cluster vyasa-$ENV --services api \
+            --query 'services[0].networkConfiguration' --output json)
+          TASK=$(aws ecs run-task --cluster vyasa-$ENV --launch-type FARGATE \
+            --task-definition $(cat arn-migrate.txt) --network-configuration "$NET" \
+            --query 'tasks[0].taskArn' --output text)
+          aws ecs wait tasks-stopped --cluster vyasa-$ENV --tasks $TASK
+          CODE=$(aws ecs describe-tasks --cluster vyasa-$ENV --tasks $TASK \
+            --query 'tasks[0].containers[0].exitCode' --output text)
+          test "$CODE" = "0" || { echo "migration failed ($CODE)"; exit 1; }
+
+      - name: roll services
+        run: |
+          for svc in api worker agent; do
+            aws ecs update-service --cluster vyasa-$ENV --service $svc \
+              --task-definition $(cat arn-$svc.txt) >/dev/null
+          done
+          aws ecs wait services-stable --cluster vyasa-$ENV --services api worker agent
