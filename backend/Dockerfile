@@ -19,7 +19,8 @@ RUN uv sync --frozen --no-dev
 # Silero VAD weights are downloaded at build time so agent cold starts stay fast.
 RUN uv run --no-sync python -c "from livekit.plugins import silero; silero.VAD.load()" || true
 
-RUN useradd --uid 10001 --create-home vyasa && chown -R vyasa /app
+# Code stays root-owned and read-only to the app user (a recursive chown would duplicate the venv layer).
+RUN useradd --uid 10001 --create-home vyasa
 USER vyasa
 ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000 8081
