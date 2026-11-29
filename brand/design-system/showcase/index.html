@@ -222,7 +222,7 @@ document.getElementById('cov').textContent = `0 of ${total}`;
 function setTheme(t){ if (t==='subah') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
   document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.themeSet===t)); renderRoles(t); }
 document.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>setTheme(b.dataset.themeSet));
-setTheme('subah');
+setTheme(new URLSearchParams(location.search).get('theme') === 'sandhya' ? 'sandhya' : 'subah');
 VJAssets.bind({ probe: true });
 </script>
 </body>
