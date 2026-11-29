@@ -10,7 +10,8 @@ Minimal and calm: warm white by day, deep navy by evening, one sindoor accent, o
 | `tokens/tokens.json` | Source of truth: colour, type, space, radius, motion, budgets. `python3 tokens/build.py` builds `dist/` and fails if any text pair is under its contrast minimum |
 | `components/components.css` | Screen, buttons, cards, notice, lists, switches, days, breathing dot. Nothing overlaps text; rows never squash; tested at 320, 360, 412 px |
 | `character/vyasji.js` | Vyas Ji as live SVG: 4 outfits (sindoor, bhagwa, shwet, sardi) and 5 states (resting, greeting, listening, speaking, thinking) with blinking, nodding and a mouth driven by voice level. Also draws the logo mark |
-| `assets/` | 9 image slots. `final/` holds the painted heroes (A01, A04); `defaults/` holds drawn fallbacks. Drop a file named by slot ID in `final/`, run `python3 assets/sync.py` |
+| `assets/` | 8 image slots with drawn defaults in `defaults/`. Drop a final file named by slot ID in `final/`, run `python3 assets/sync.py` |
+| `references/` | Two generated paintings used only as a style reference for the illustration. Not product art; do not ship |
 | `showcase/index.html` | Living reference: a working prototype of every screen in the backend, the character, logo, user journey, voice and WhatsApp copy with persona notes, colour, a live font switcher, call states, components, assets |
 
 ## Principles
@@ -21,8 +22,8 @@ Minimal and calm: warm white by day, deep navy by evening, one sindoor accent, o
 5. Light on cheap phones: 80 KB per image, motion off with reduced motion.
 
 ## Character
-- **Painted** art (A01, A04) for Home, onboarding, the deck and campaigns.
-- **Live** SVG for the incoming and in-call screens, where he must listen and speak.
+- One illustration, drawn in code. The full scene (cream paper, peepal branch, gold lotus petals, terracotta sun, rug) follows the painting references in `references/`.
+- Full scene on Home and onboarding; portrait on the incoming and in-call screens, where he listens and speaks.
 - `VyasJi.mount(el, { outfit, view: 'full' | 'portrait', state })` returns `setState`, `setOutfit`, `setLevel(0..1)`. Hook `setLevel` to the agent's audio level for lip movement.
 
 ## Journey (from the backend)
@@ -34,4 +35,4 @@ Token today: Mukta. Recommended to test next: Anek Devanagari (matched Latin, va
 ## Open
 - Day-21 message and pricing.
 - Final call on the typeface after testing with users.
-- Painted art for the other outfits, if we keep the outfit switch in the product.
+- Pick one outfit as the default (the switcher is a design tool).

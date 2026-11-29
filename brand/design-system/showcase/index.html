@@ -81,8 +81,8 @@
 
   .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: var(--vj-text-secondary); }
   .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--vj-accent); }
-  .hero-art { aspect-ratio: 16 / 11; border-radius: var(--vj-radius-lg); background: var(--vj-bg-surface); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; flex: none; }
-  .hero-art > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; }
+  .hero-art { aspect-ratio: 552 / 596; border-radius: var(--vj-radius-lg); background: var(--vj-bg-surface); display: flex; align-items: flex-start; justify-content: center; overflow: hidden; flex: none; }
+  .hero-art > div, .hero-art svg { display: block; width: 100%; height: 100%; }
   .hero-art svg, .stagebox svg { display: block; width: 100%; height: 100%; }
   .icon { width: 24px; height: 24px; flex: none; }
   .call-head { text-align: center; display: grid; gap: 4px; }
@@ -128,6 +128,7 @@
   .outfit:hover { transform: translateY(-2px); }
   .outfit[aria-pressed=true] { border-color: var(--vj-accent); box-shadow: 0 0 0 1px var(--vj-accent); }
   .outfit div { aspect-ratio: 1; overflow: hidden; border-radius: 10px; background: var(--vj-bg-surface); }
+  .outfit div svg, .stagebox svg, .face svg { display: block; width: 100%; height: 100%; }
   .note { font-size: 17px; color: var(--vj-text-secondary); min-height: 26px; }
   .spec { list-style: none; padding: 0; border-top: 1px solid var(--vj-border-subtle); margin-top: 22px; }
   .spec li { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--vj-border-subtle); font-size: 17px; }
@@ -271,7 +272,7 @@
       <div class="view on" data-view="home"><div class="vj-screen">
         <div class="vj-row" style="justify-content:space-between"><div class="pill"><i></i>Din 4 / 21</div><img data-vj="A03" alt="" width="36" height="36"></div>
         <h2 class="vj-h1" style="font-size:28px">Suprabhat, Sunita ji</h2>
-        <div class="hero-art"><img data-vj="A01" alt="Vyas Ji playing the veena"></div>
+        <div class="hero-art"><div data-char="home"></div></div>
         <div class="vj-notice" id="homeNotice">Aapne teen din rahu kaal poochha. Ab se roz bataunga.</div>
         <div class="vj-list" aria-label="Aaj">
           <div class="vj-item"><span class="vj-item__label">Tithi</span><span class="vj-item__value">Panchami</span></div>
@@ -354,12 +355,11 @@
   <div>
     <div class="kicker">Character</div>
     <h2 class="sec">Vyas Ji is the only illustration, and he is alive.</h2>
-    <p class="lead">Ink line, flat warm colour, a brush-petal halo. He breathes, blinks, listens with his eyes open, and speaks with the voice.</p>
+    <p class="lead">Ink line on cream paper, a terracotta sun ringed by gold lotus petals, a peepal branch, a rug. He breathes, blinks, listens with his eyes open, and speaks with the voice.</p>
     <div class="ctrl"><b>Outfit</b><div class="outfits" id="outfits"></div><div class="note" id="outfitNote"></div></div>
     <div class="ctrl"><b>State</b><div class="chips" id="statePick"></div></div>
-    <div class="ctrl"><b>Painted art (final, in slots A01 and A04)</b><div class="chips" style="gap:12px"><img data-vj="A01" alt="" width="110" style="border-radius:14px"><img data-vj="A04" alt="" width="110" style="border-radius:14px"></div></div>
-    <ul class="spec">
-      <li><b>Painted</b><span>Home, onboarding, deck, campaigns</span></li>
+        <ul class="spec">
+      <li><b>Full scene</b><span>Home, onboarding, deck: paper, peepal, lotus halo, sun, rug</span></li>
       <li><b>Live</b><span>Incoming and live call: he listens, speaks, thinks</span></li>
             <li><b>Never</b><span>Over text, cropped at the face, or beside a second figure</span></li>
     </ul>
@@ -514,7 +514,7 @@ let outfit = params.get('outfit') || 'sindoor';
 const chars = {};
 document.querySelectorAll('[data-char]').forEach(el => {
   const k = el.dataset.char, portrait = ['incoming', 'call'].includes(k);
-  chars[k] = VyasJi.mount(el, { outfit, view: portrait ? 'portrait' : 'full', state: k === 'hero' ? 'greeting' : 'resting', id: k });
+  chars[k] = VyasJi.mount(el, { outfit, view: portrait ? 'portrait' : (k === 'home' ? 'scene' : 'full'), state: k === 'hero' ? 'greeting' : 'resting', id: k });
 });
 function setOutfit(o) {
   outfit = o; Object.values(chars).forEach(c => c.setOutfit(o)); Object.values(stateChars).forEach(c => c.setOutfit(o));
@@ -522,7 +522,7 @@ function setOutfit(o) {
   document.getElementById('outfitNote').textContent = VyasJi.OUTFITS[o].note;
 }
 document.getElementById('outfits').innerHTML = Object.entries(VyasJi.OUTFITS).map(([k, v]) => `<button class="outfit" data-o="${k}" aria-pressed="false"><div data-thumb="${k}"></div>${v.label}</button>`).join('');
-document.querySelectorAll('[data-thumb]').forEach(el => { el.innerHTML = VyasJi.svg({ outfit: el.dataset.thumb, view: 'portrait', state: 'resting', static: true, id: 't' + el.dataset.thumb }); });
+document.querySelectorAll('[data-thumb]').forEach(el => { el.innerHTML = VyasJi.svg({ outfit: el.dataset.thumb, view: 'scene', state: 'resting', static: true, id: 't' + el.dataset.thumb }); });
 document.querySelectorAll('.outfit').forEach(b => b.onclick = () => setOutfit(b.dataset.o));
 const STATE_LABEL = { resting: 'Resting', greeting: 'Greeting', listening: 'Listening', speaking: 'Speaking', thinking: 'Thinking' };
 document.getElementById('statePick').innerHTML = Object.entries(STATE_LABEL).map(([k, v]) => `<button class="chip" data-s="${k}" aria-pressed="${k === 'greeting'}">${v}</button>`).join('');

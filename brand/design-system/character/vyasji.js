@@ -164,38 +164,55 @@
 
   const VIEWS = {
     full: { box: '0 70 600 680', bg: true },
+    scene: { box: '24 150 552 596', bg: true },
     portrait: { box: '176 92 248 248', bg: true, clip: true }
   };
 
   function svg(opts) {
     opts = opts || {};
     const o = OUTFITS[opts.outfit] || OUTFITS.sindoor, v = VIEWS[opts.view] || VIEWS.full, state = opts.state || 'resting';
-    const SUN = '#D8735A', GOLD = '#D9A441';
-    let halo = `<circle cx="300" cy="236" r="${v.clip ? 150 : 150}" fill="${SUN}" opacity="${v.clip ? .9 : .85}"/>`;
+    const SUN = '#D46F55', GOLD = '#DDA53C', GOLD2 = '#F0CB78', PAPER = '#F7F0E3', RUG = '#A8432A', RUG2 = '#8C3420';
+    const fid = opts.id || 'x';
+    const defs = `<defs>
+      <filter id="vjBrush-${fid}" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+      <filter id="vjDry-${fid}" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9 .12" numOctaves="2" seed="4" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="9" result="n2"/><feDisplacementMap in="d" in2="n2" scale="5"/></filter>
+      <filter id="vjSun-${fid}" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="12"/></filter>
+      <filter id="vjGrain-${fid}"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .14 0"/></filter>
+    </defs>`;
+    let halo = `<circle cx="300" cy="236" r="150" fill="${SUN}" opacity=".9"/>`;
     if (!v.clip) {
-      // gold lotus-outline petals behind the sun, like a brush-drawn mandala
-      let petals = '';
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * 360;
-        petals += `<path d="M300 236 C262 180 270 96 300 56 C330 96 338 180 300 236 Z" transform="rotate(${a} 300 236)" fill="none" stroke="${GOLD}" stroke-width="7" stroke-linejoin="round" opacity=".9"/>`;
-      }
-      halo = petals + halo;
-      // ink peepal branch, top left
-      let br = `<path d="M10 150 C60 120 110 108 170 70 M70 124 C90 100 100 92 112 74 M120 100 C140 96 150 88 160 82" fill="none" stroke="${LINE}" stroke-width="4" stroke-linecap="round"/>`;
-      [[60, 112, -30], [104, 70, -10], [150, 92, 30], [168, 64, 10], [36, 132, -50]].forEach(([x, y, r]) => {
-        br += `<path d="M0 0 C-14 -10 -16 -30 0 -44 C16 -30 14 -10 0 0 Z M0 -4 L0 -40" transform="translate(${x} ${y}) rotate(${r})" fill="#FBF8F3" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/>`;
-      });
-      halo = br + halo;
-      halo += `<path d="M70 712 C150 696 230 702 300 698 C380 702 460 694 530 712 C450 724 150 726 70 712 Z" fill="${LINE}" opacity=".85"/>`;
+      let bg = `<rect x="0" y="70" width="600" height="680" fill="${PAPER}"/><rect x="0" y="70" width="600" height="680" filter="url(#vjGrain-${fid})"/>`;
+      // two rings of lotus-outline petals in dry gold brush
+      const HY = 362;
+      const petal = (tip, w) => `M300 ${HY} C${300 - w} ${HY - tip * .5} ${300 - w * .5} ${HY - tip * .86} 300 ${HY - tip} C${300 + w * .5} ${HY - tip * .86} ${300 + w} ${HY - tip * .5} 300 ${HY} Z`;
+      let petals = `<g filter="url(#vjDry-${fid})" fill="none" stroke-linejoin="round" stroke-linecap="round">`;
+      for (let k = 0; k < 12; k++) petals += `<path d="${petal(236, 78)}" transform="rotate(${k * 30} 300 ${HY})" stroke="${GOLD}" stroke-width="12"/>`;
+      for (let k = 0; k < 12; k++) petals += `<path d="${petal(190, 60)}" transform="rotate(${k * 30 + 15} 300 ${HY})" stroke="${GOLD}" stroke-width="10"/>`;
+      for (let k = 0; k < 12; k++) petals += `<path d="${petal(212, 52)}" transform="rotate(${k * 30} 300 ${HY})" stroke="${GOLD2}" stroke-width="3" opacity=".7"/>`;
+      petals += `</g>`;
+      // brushy terracotta sun
+      const sun = `<g filter="url(#vjSun-${fid})"><circle cx="300" cy="${HY}" r="122" fill="${SUN}"/><circle cx="288" cy="${HY - 12}" r="92" fill="#DC7C60" opacity=".45"/></g>`;
+      // ink peepal branch, veined heart-shaped leaves
+      const leaf = (x, y, r, sc, dark) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${sc})"><path d="M0 0 C-4 -6 -22 -14 -24 -32 C-26 -48 -12 -56 0 -46 C12 -56 26 -48 24 -32 C22 -14 4 -6 0 0 Z M0 -46 C0 -54 2 -60 6 -66" fill="${dark ? LINE : PAPER}" stroke="${LINE}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>${dark ? '' : `<path d="M0 -4 L0 -42 M0 -14 L-12 -24 M0 -14 L12 -24 M0 -26 L-14 -36 M0 -26 L14 -36" fill="none" stroke="${LINE}" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>`}</g>`;
+      let branch = `<g filter="url(#vjBrush-${fid})"><path d="M-6 222 C40 196 84 170 132 140 C164 120 190 104 222 92 M84 170 C92 150 96 136 104 116 M140 136 C150 152 166 160 186 166 M170 114 C176 98 186 88 200 80" fill="none" stroke="${LINE}" stroke-width="5" stroke-linecap="round"/></g>`;
+      branch += leaf(40, 214, 200, .9) + leaf(70, 186, 160, .85) + leaf(104, 118, 0, .8) + leaf(120, 152, 200, .75, true) + leaf(186, 168, 220, .8) + leaf(200, 80, 20, .75) + leaf(226, 94, 70, .7) + leaf(160, 128, -30, .7);
+      // rug with gold border and fringe
+      let rug = `<path d="M120 680 L480 680 L520 738 L80 738 Z" fill="${RUG}" stroke="${LINE}" stroke-width="3" stroke-linejoin="round"/><path d="M138 688 L462 688 L494 730 L106 730 Z" fill="none" stroke="${GOLD}" stroke-width="3"/>`;
+      for (let k = 0; k < 9; k++) { const y = 684 + k * 6.2; rug += `<path d="M${f(120 - (y - 680) * .69)} ${f(y)} l-16 2 M${f(480 + (y - 680) * .69)} ${f(y)} l16 2" stroke="${LINE}" stroke-width="2.4" stroke-linecap="round"/>`; }
+      rug += `<ellipse cx="300" cy="712" rx="160" ry="14" fill="${RUG2}" opacity=".8"/>`;
+      halo = defs + bg + petals + sun + branch + rug;
+    } else {
+      halo = defs + `<rect x="150" y="70" width="300" height="300" fill="${PAPER}"/><g filter="url(#vjSun-${fid})"><circle cx="300" cy="236" r="150" fill="${SUN}"/></g>`;
     }
-    const inner = `${halo}<g class="vj-breath">${body(o)}${v.clip ? '' : tanpura()}${arms(o)}${head()}</g>`;
+    const fig = `<g class="vj-breath">${body(o)}${v.clip ? '' : tanpura()}${arms(o)}${head()}</g>`;
+    const inner = halo + (v.clip ? fig : `<g transform="translate(84 202) scale(.72)">${fig}</g>`);
     const clip = v.clip ? `<defs><clipPath id="vjc-${opts.id || 'p'}"><circle cx="300" cy="216" r="124"/></clipPath></defs><g clip-path="url(#vjc-${opts.id || 'p'})">${inner}</g>` : inner;
     let out = clip;
     if (opts.static) {
       const open = ['listening', 'speaking', 'greeting'].includes(state);
       out = out.replace(open ? /<g class="vj-eyes-closed">.*?<\/g>/ : /<g class="vj-eyes-open">(?:<g class="vj-eye".*?<\/g>)+<\/g>/, '');
     }
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.box}" class="vj-char is-${state}" role="img" aria-label="Vyas Ji"${opts.width ? ` width="${opts.width}"` : ''}>${opts.static ? '' : STYLE}${out}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.box}" class="vj-char is-${state}" role="img" aria-label="Vyas Ji"${opts.static ? ` width="${v.box.split(' ')[2]}" height="${v.box.split(' ')[3]}"` : ''}>${opts.static ? '' : STYLE}${out}</svg>`;
   }
 
   function mount(el, opts) {

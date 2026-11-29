@@ -9,8 +9,8 @@ window.VJ_MANIFEST = {
    "use": "Home, onboarding, deck cover",
    "size": "1200x1500",
    "default": "defaults/A01.svg",
-   "final": "final/A01.jpg",
-   "status": "final"
+   "final": null,
+   "status": "default"
   },
   {
    "id": "A02",
@@ -29,15 +29,6 @@ window.VJ_MANIFEST = {
    "default": "defaults/A03.svg",
    "final": null,
    "status": "default"
-  },
-  {
-   "id": "A04",
-   "name": "Vyas Ji, bare-chest variant",
-   "use": "Alternate hero, campaigns",
-   "size": "1856x2304",
-   "default": "defaults/A01.svg",
-   "final": "final/A04.jpg",
-   "status": "final"
   },
   {
    "id": "B01",
