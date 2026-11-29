@@ -7,6 +7,7 @@
 <meta name="description" content="The design language for Vyas Ji, a morning voice companion for Indians over forty.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&family=Anek+Devanagari:wght@400;600;700;800&family=Hind:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Baloo+2:wght@400;600;700;800&family=Gotu&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../tokens/dist/tokens.css">
 <link rel="stylesheet" href="../components/components.css">
 <script src="../tokens/dist/tokens.global.js"></script>
@@ -552,9 +553,11 @@ const FONTS = [
   ['Hind', "'Hind'", 'Indian Type Foundry. Devanagari scaled to the Latin cap height.'],
   ['Noto Sans Devanagari', "'Noto Sans Devanagari'", 'Google. Widest glyph coverage; the safe fallback.'],
   ['Baloo 2', "'Baloo 2'", 'Ek Type. Rounder and warmer; friendlier, less formal.'],
-  ['Gotu', "'Gotu'", 'Ek Type. Calligraphic contrast. Display only: the thought of the day.']
+  ['Gotu', "'Gotu'", 'Ek Type. Calligraphic contrast. Display only: the thought of the day.'],
+  ['Clash Display', "'Clash Display'", 'Fontshare (ITF). Latin only, Devanagari falls back. Display: wordmark and headings.'],
+  ['Boska', "'Boska'", 'Fontshare (ITF). Latin serif, Devanagari falls back. Display: the thought of the day.']
 ];
-document.getElementById('fonts').innerHTML = FONTS.map(([n, fam, d], i) => `<button class="font" data-f="${i}" aria-pressed="${i === 0}"><span class="s1" style="font-family:${fam};font-weight:${n === 'Gotu' ? 400 : 800}">व्यास जी · Suprabhat</span><span class="s2" style="font-family:${fam};font-weight:${n === 'Gotu' ? 400 : 600}">आज पंचमी है। Rahu kaal 1:30 se 3:00</span><small>${n} · ${d}</small></button>`).join('');
+document.getElementById('fonts').innerHTML = FONTS.map(([n, fam, d], i) => `<button class="font" data-f="${i}" aria-pressed="${i === 0}"><span class="s1" style="font-family:${fam};font-weight:${n === 'Gotu' ? 400 : n === 'Boska' ? 700 : n === 'Clash Display' ? 600 : 800}">व्यास जी · Suprabhat</span><span class="s2" style="font-family:${fam};font-weight:${n === 'Gotu' ? 400 : 600}">आज पंचमी है। Rahu kaal 1:30 se 3:00</span><small>${n} · ${d}</small></button>`).join('');
 function setFont(i) {
   const fam = FONTS[i][1] + ", 'Noto Sans Devanagari', system-ui, sans-serif";
   document.getElementById('phone').style.setProperty('--vj-font-family-ui', fam);
