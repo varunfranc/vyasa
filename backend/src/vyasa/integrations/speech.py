@@ -1,0 +1,85 @@
+"""Speech for voice notes (outside live calls): Sarvam text-to-speech and speech-to-text over REST,
+plus conversion to the OGG/Opus format WhatsApp plays as a voice note. Live calls use the LiveKit
+Sarvam plugin instead (agent/main.py)."""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+
+import httpx
+
+from vyasa.config import get_settings
+from vyasa.models import Language
+
+TTS_URL = "https://api.sarvam.ai/text-to-speech"
+STT_URL = "https://api.sarvam.ai/speech-to-text"
+
+LANGUAGE_CODES = {Language.HINGLISH: "hi-IN", Language.HINDI: "hi-IN", Language.EN: "en-IN"}
+
+
+class SpeechError(RuntimeError):
+    pass
+
+
+async def synthesize_mp3(text: str, language: Language) -> bytes:
+    s = get_settings()
+    payload = {
+        "text": text,
+        "target_language_code": LANGUAGE_CODES[language],
+        "speaker": s.sarvam_tts_speaker,
+        "model": s.sarvam_tts_model,
+        "pace": s.sarvam_tts_pace,
+        "speech_sample_rate": 24000,
+        "output_audio_codec": "mp3",
+    }
+    async with httpx.AsyncClient(timeout=30) as http:
+        r = await http.post(TTS_URL, json=payload, headers={"api-subscription-key": s.sarvam_api_key})
+    if r.status_code >= 400:
+        raise SpeechError(f"tts failed {r.status_code}: {r.text[:200]}")
+    audios = r.json().get("audios") or []
+    if not audios:
+        raise SpeechError("tts returned no audio")
+    return b"".join(base64.b64decode(a) for a in audios)
+
+
+async def transcribe(audio: bytes, mime: str, language: Language) -> str:
+    """Inbound WhatsApp voice notes (OGG/Opus). Converted to WAV first for the REST endpoint."""
+    s = get_settings()
+    wav = await _ffmpeg(audio, ["-f", "wav", "-ar", "16000", "-ac", "1"])
+    files = {"file": ("note.wav", wav, "audio/wav")}
+    data = {"model": s.sarvam_stt_model, "language_code": LANGUAGE_CODES[language], "mode": "transcribe"}
+    async with httpx.AsyncClient(timeout=60) as http:
+        r = await http.post(
+            STT_URL, files=files, data=data, headers={"api-subscription-key": s.sarvam_api_key}
+        )
+    if r.status_code >= 400:
+        raise SpeechError(f"stt failed {r.status_code}: {r.text[:200]}")
+    return (r.json().get("transcript") or "").strip()
+
+
+async def to_ogg_opus(audio: bytes) -> bytes:
+    return await _ffmpeg(audio, ["-c:a", "libopus", "-b:a", "32k", "-ac", "1", "-f", "ogg"])
+
+
+async def audio_seconds(audio: bytes) -> float | None:
+    proc = await asyncio.create_subprocess_exec(
+        "ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", "-i", "pipe:0",
+        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+    )  # fmt: skip
+    out, _ = await proc.communicate(audio)
+    try:
+        return round(float(out.decode().strip()), 1)
+    except ValueError:
+        return None
+
+
+async def _ffmpeg(audio: bytes, out_args: list[str]) -> bytes:
+    proc = await asyncio.create_subprocess_exec(
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-i", "pipe:0", *out_args, "pipe:1",
+        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+    )  # fmt: skip
+    out, err = await proc.communicate(audio)
+    if proc.returncode != 0:
+        raise SpeechError(f"ffmpeg failed: {err.decode()[:200]}")
+    return out

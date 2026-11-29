@@ -1,0 +1,10 @@
+env                 = "prod"
+domain_name         = "api.example.in" # TODO: real domain
+acm_certificate_arn = "arn:aws:acm:ap-south-1:000000000000:certificate/TODO"
+db_instance_class   = "db.t4g.medium"
+db_multi_az         = true
+api_desired         = 2
+worker_desired      = 2
+agent_desired       = 2
+agent_max           = 12
+single_nat_gateway  = false
