@@ -108,7 +108,8 @@ export const api = {
   authPoll: (code: string, poll_secret: string) =>
     call<AuthPoll>('POST', '/auth/poll', { code, poll_secret }, { status: 'pending' }),
   /** Demo sign-in for when WhatsApp is not linked (judges with no keys). */
-  authDemo: () => call<{ token: string; needs_onboarding: boolean }>('POST', '/auth/demo', {}, { token: 'demo-token', needs_onboarding: true }),
+  authDemo: () =>
+    call<AuthPoll>('POST', '/auth/demo', undefined, { status: 'verified', token: 'demo-token', phone_masked: 'Demo', needs_onboarding: true }),
   logout: () => call<void>('POST', '/auth/logout', undefined, undefined as void),
 
   onboarding: (o: Onboarding) => call<Me>('POST', '/me/onboarding', o, { ...demoMe, display_name: o.name, call_time: o.call_time }),

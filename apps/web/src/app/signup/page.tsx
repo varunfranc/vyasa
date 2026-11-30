@@ -35,7 +35,8 @@ function Signup() {
     if (timer.current) clearInterval(timer.current)
     try {
       const d = await api.authDemo()
-      finish(d.token, '+91 98390 12xxx', null, d.needs_onboarding)
+      if (!d.token) throw new Error('no token')
+      finish(d.token, d.phone_masked ?? 'Demo', d.vyas_ji_number ?? null, d.needs_onboarding ?? true)
     } catch {
       setError('Demo abhi chal nahi paaya.')
     }
