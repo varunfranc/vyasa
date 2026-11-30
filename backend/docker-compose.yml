@@ -36,7 +36,7 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment: { POSTGRES_USER: vyasa, POSTGRES_PASSWORD: vyasa, POSTGRES_DB: vyasa }
-    ports: ["55432:5432"]
+    ports: ["127.0.0.1:55432:5432"]  # loopback only: never expose the database
     volumes: [pg:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "vyasa"]
@@ -47,7 +47,7 @@ services:
     image: livekit/livekit-server:v1.8.4
     restart: unless-stopped
     command: --dev --bind 0.0.0.0 --node-ip 127.0.0.1
-    ports: ["7880:7880", "7881:7881", "7882:7882/udp"]
+    ports: ["127.0.0.1:7880:7880", "127.0.0.1:7881:7881", "127.0.0.1:7882:7882/udp"]
 
   migrate:
     build: .
@@ -60,7 +60,7 @@ services:
   api:
     <<: *backend
     command: ["vyasa-api"]
-    ports: ["8000:8000"]
+    ports: ["127.0.0.1:8000:8000"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
       interval: 5s
@@ -90,7 +90,7 @@ services:
       API_URL: http://api:8000
       VYASA_WA_SIDECAR_TOKEN: ${VYASA_WA_SIDECAR_TOKEN:-dev-sidecar-token}
       VYASA_WA_ALLOWED_NUMBERS: ${VYASA_WA_ALLOWED_NUMBERS:-+917892249654}
-    ports: ["3100:3100"]
+    ports: ["127.0.0.1:3100:3100"]  # QR page: reach it locally or over an SSH tunnel
     volumes: [wa-auth:/data]
 
 volumes:
