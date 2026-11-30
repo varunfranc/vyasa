@@ -55,8 +55,8 @@ class Settings(BaseSettings):
     livekit_agent_name: str = "vyas-ji"
     agent_idle_processes: int = 1
     # Tanpura under calls (0 turns it off); ducked to call_music_duck while Vyasa Ji speaks.
-    call_music_level: float = 0.12
-    call_music_duck: float = 0.05
+    call_music_level: float = 0.06  # halved after the first calls (Varun, 30 Nov): it should sit far behind his voice
+    call_music_duck: float = 0.025
     livekit_sip_trunk_id: str = ""  # outbound trunk for PSTN calls (Exotel/Plivo/Vobiz)
 
     # WhatsApp. "baileys" (default): Hooly's linked number through the whatsapp/ sidecar; no
