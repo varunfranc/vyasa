@@ -5,7 +5,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api } from '@/lib/api'
-import { speakLine, stopVoice } from '@/lib/voice'
+import { prefetchLines, speakLine, stopVoice } from '@/lib/voice'
 import { useT } from '@/lib/i18n'
 import type { Language, Onboarding } from '@/lib/types'
 import { Art, MicIcon } from '@/components/ui'
@@ -121,6 +121,15 @@ export default function OnboardingPage() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [answers.length])
+
+  // While a question is on screen, warm Vyas's reply + next question for each option,
+  // so whichever one is tapped plays without the 2-4 s first-render wait.
+  useEffect(() => {
+    if (finished) return
+    const nextQ = QUESTIONS[step + 1]
+    const after = nextQ ? nextQ.q[lang] : t('thanksKnow')
+    prefetchLines(q.opts.map((o) => `${o.reply[lang]} ${after}`), lang)
+  }, [step, lang, finished, q, t])
 
   // First question is spoken on arrival; later ones are spoken from the answer tap.
   useEffect(() => {
