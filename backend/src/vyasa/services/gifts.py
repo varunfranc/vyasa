@@ -1,4 +1,4 @@
-"""Gift Vyas Ji to parents. The recipient is called on their phone (they may not have the app).
+"""Gift Vyasa Ji to parents. The recipient is called on their phone (they may not have the app).
 Privacy promise on the Gift screen: the giver never sees the conversations, only that the first
 call happened."""
 

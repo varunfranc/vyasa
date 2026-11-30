@@ -1,5 +1,5 @@
 """FCM HTTP v1: a high-priority data message wakes the Android app into the full-screen
-"Vyas ji call kar rahe hain" screen. The push carries only ids; the app fetches the room token
+"Vyasa Ji call kar rahe hain" screen. The push carries only ids; the app fetches the room token
 from the API when the person taps "Uthaiye"."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Outbound WhatsApp in Vyas Ji's voice, respecting the 24-hour service window."""
+"""Outbound WhatsApp in Vyasa Ji's voice, respecting the 24-hour service window."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ async def render_voice_note(text: str, language: Language) -> tuple[bytes, float
 async def send_voice_note(session: AsyncSession, user: User, text: str, now: datetime,
                           caption: str | None = None, ogg: bytes | None = None) -> None:
     """Speak `text` to the person on WhatsApp. If the window is closed, queue the note and send
-    the approved "Vyas ji ka sandesh aaya hai" template; the reply delivers it."""
+    the approved "Vyasa Ji ka sandesh aaya hai" template; the reply delivers it."""
     if ogg is None:
         ogg, _ = await render_voice_note(text, user.language)
     if window_open(user, now):

@@ -16,7 +16,7 @@ from vyasa.integrations import whatsapp
 def create_app() -> FastAPI:
     settings = get_settings()
     logging.basicConfig(level=settings.log_level, format="%(asctime)s %(levelname)s %(name)s %(message)s")
-    app = FastAPI(title="Vyas Ji API", version="0.1.0",
+    app = FastAPI(title="Vyasa Ji API", version="0.1.0",
                   docs_url="/docs" if settings.env != "prod" else None, redoc_url=None)
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
     for r in (auth.router, me.router, home.router, calls.router, sharing.router, webhooks.router):

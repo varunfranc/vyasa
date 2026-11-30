@@ -8,7 +8,7 @@ third-party panchang API to depend on.
 
 These match published panchangs to within a minute or two for rahu kaal. Tithi can differ from a
 printed panchang on days when a tithi changes within minutes of sunrise; that is acceptable for a
-conversational mention, not for muhurat advice (which Vyas Ji does not give).
+conversational mention, not for muhurat advice (which Vyasa Ji does not give).
 """
 
 from __future__ import annotations

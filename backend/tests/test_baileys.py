@@ -57,7 +57,7 @@ async def test_reminder_goes_straight_out_as_a_voice_note(client, sidecar):
 
 async def test_template_becomes_plain_text(sidecar):
     await whatsapp.send_template(PHONE, "vyasji_gift_first_call", ["Rahul", "Kamla ji"])
-    assert sidecar == [("/send/text", {"to": PHONE, "text": "Rahul ji, Kamla ji ne aaj Vyas ji se pehli baar "
+    assert sidecar == [("/send/text", {"to": PHONE, "text": "Rahul ji, Kamla ji ne aaj Vyasa Ji se pehli baar "
                                                          "baat ki. Unki baatein sirf unki rahengi. 🙏"})]
 
 

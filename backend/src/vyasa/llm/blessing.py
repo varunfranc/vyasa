@@ -7,7 +7,7 @@ from vyasa.llm.persona import CORE, LANGUAGE_RULES
 from vyasa.models import Language
 
 BLESSING_TASK = """\
-Write a short blessing (aashirvaad) that Vyas Ji will speak in a WhatsApp voice note, sent on \
+Write a short blessing (aashirvaad) that Vyasa Ji will speak in a WhatsApp voice note, sent on \
 behalf of {sender} to {recipient}{occasion}.
 
 Rules: address {recipient} by name. Two or three short sentences, under 25 seconds when spoken. \

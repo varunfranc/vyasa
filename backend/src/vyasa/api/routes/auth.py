@@ -32,7 +32,7 @@ async def start(body: AuthStartIn, session: AsyncSession = Depends(db)) -> AuthS
         if not exists:
             break
     session.add(LinkCode(code=code, poll_secret_hash=hash_token(secret), referral_slug=body.ref, expires_at=expires))
-    text = quote(f"Namaste Vyas ji {code}")
+    text = quote(f"Namaste Vyasa Ji {code}")
     number = s.wa_business_number.lstrip("+")
     return AuthStartOut(code=code, poll_secret=secret, wa_link=f"https://wa.me/{number}?text={text}",
                         expires_at=expires)

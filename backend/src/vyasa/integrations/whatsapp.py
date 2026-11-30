@@ -1,4 +1,4 @@
-"""WhatsApp Cloud API (Meta Graph). Only what Vyas Ji needs: text, voice notes, templates,
+"""WhatsApp Cloud API (Meta Graph). Only what Vyasa Ji needs: text, voice notes, templates,
 media download, and webhook parsing/verification.
 
 Policy reminder: free-form messages (text, audio) are allowed only within 24 hours of the person's
@@ -79,10 +79,10 @@ async def sidecar_status() -> dict[str, Any]:
 
 # With a linked number there are no Meta templates, so the same moments go out as plain text.
 TEMPLATE_TEXT = {
-    "vyasji_sandesh": "Namaste {0}. Vyas ji ka ek chhota sa sandesh aaya hai.",
-    "vyasji_gift_intro": "Namaste {0}. Aapke {1} ne aapke liye Vyas ji ko bheja hai. Roz subah paanch minute "
+    "vyasji_sandesh": "Namaste {0}. Vyasa Ji ka ek chhota sa sandesh aaya hai.",
+    "vyasji_gift_intro": "Namaste {0}. Aapke {1} ne aapke liye Vyasa Ji ko bheja hai. Roz subah paanch minute "
                          "ki pyaari si baatcheet. Suniye: 🙏",
-    "vyasji_gift_first_call": "{0} ji, {1} ne aaj Vyas ji se pehli baar baat ki. Unki baatein sirf unki "
+    "vyasji_gift_first_call": "{0} ji, {1} ne aaj Vyasa Ji se pehli baar baat ki. Unki baatein sirf unki "
                               "rahengi. 🙏",
 }
 

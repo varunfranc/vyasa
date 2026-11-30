@@ -1,5 +1,5 @@
 /**
- * Vyas ji on WhatsApp: a single linked number over Baileys (ported from Hooly, ~/Work/ferry).
+ * Vyasa Ji on WhatsApp: a single linked number over Baileys (ported from Hooly, ~/Work/ferry).
  *
  * The Python backend owns all logic. This process only:
  *   - keeps the WhatsApp Web session alive (login stored in AUTH_DIR, a Docker volume)
@@ -28,7 +28,7 @@ const PORT = Number(process.env.PORT ?? 3100)
 const AUTH_DIR = process.env.AUTH_DIR ?? '/data/auth'
 const API_URL = (process.env.API_URL ?? 'http://api:8000').replace(/\/$/, '')
 const TOKEN = process.env.VYASA_WA_SIDECAR_TOKEN ?? ''
-// Hooly's number by default: Vyas ji takes over the number Hooly was linked to.
+// Hooly's number by default: Vyasa Ji takes over the number Hooly was linked to.
 const ALLOWED = new Set(
     (process.env.VYASA_WA_ALLOWED_NUMBERS ?? '+917892249654')
         .split(',')
@@ -71,7 +71,7 @@ async function connect(): Promise<void> {
     sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr: code }) => {
         if (code) {
             qr = code
-            log('qr_ready', { hint: `open /qr?token=... on port ${PORT} and scan with the Vyas ji phone` })
+            log('qr_ready', { hint: `open /qr?token=... on port ${PORT} and scan with the Vyasa Ji phone` })
         }
         if (connection === 'open') {
             ownNumber = sock?.user?.id ? digits(sock.user.id) : null
@@ -194,7 +194,7 @@ createServer(async (req, res) => {
             if (!qr) return send(res, 200, '<p>Starting... refresh in a few seconds.</p>', 'text/html')
             const img = await QRCode.toDataURL(qr, { width: 360 })
             return send(res, 200,
-                `<meta http-equiv="refresh" content="20"><h2>Scan with the Vyas ji phone</h2>` +
+                `<meta http-equiv="refresh" content="20"><h2>Scan with the Vyasa Ji phone</h2>` +
                 `<p>WhatsApp &rarr; Linked devices &rarr; Link a device</p><img src="${img}">`, 'text/html')
         }
         if (req.method === 'POST' && url.pathname === '/send/text') {

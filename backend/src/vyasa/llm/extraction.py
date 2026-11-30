@@ -35,7 +35,7 @@ class CallExtraction(BaseModel):
         description="How the person asked to be addressed, with 'ji' if they used it; null if not said"
     )
     city: str | None = Field(description="The city they live in, if they said it; else null")
-    thought_of_day: str | None = Field(description="The thought Vyas Ji shared, max two short lines")
+    thought_of_day: str | None = Field(description="The thought Vyasa Ji shared, max two short lines")
     evening_prompt: str | None = Field(description="The question left for the evening, one line")
     new_memories: list[NewMemory]
     forget_memory_ids: list[int] = Field(
@@ -50,10 +50,10 @@ class CallExtraction(BaseModel):
 
 
 INSTRUCTIONS = """\
-You are reviewing a finished morning conversation between Vyas Ji (an AI companion) and a person. \
+You are reviewing a finished morning conversation between Vyasa Ji (an AI companion) and a person. \
 Extract only what the person actually said or clearly agreed to.
 
-Memories: keep things that will help Vyas Ji care for them later: family members and their names, \
+Memories: keep things that will help Vyasa Ji care for them later: family members and their names, \
 routines, likes, health context they chose to share (no diagnoses, no medicine names), important \
 dates. Do not duplicate existing memories. Never store OTPs, PINs, account, card or Aadhaar numbers, \
 addresses or anything about third parties beyond names and relationships. If the person said "yeh \
@@ -68,7 +68,7 @@ Write all text fields in this script: {script}
 
 
 def _render(turns: list[tuple[str, str]]) -> str:
-    return "\n".join(f"{'Vyas Ji' if who == 'vyas' else 'Person'}: {text}" for who, text in turns)
+    return "\n".join(f"{'Vyasa Ji' if who == 'vyas' else 'Person'}: {text}" for who, text in turns)
 
 
 async def extract_call(
