@@ -12,7 +12,8 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }
   const auth = req.headers.get('authorization')
   if (auth) headers.set('authorization', auth)
   // x-real-ip / x-forwarded-for: nginx sets the visitor's IP; the backend rate-limits per visitor on it.
-  for (const h of ['content-type', 'range', 'if-none-match', 'if-modified-since', 'x-real-ip', 'x-forwarded-for']) {
+  // x-relay-key: judges' copies relay their WhatsApp welcome through here (backend routes/relay.py).
+  for (const h of ['content-type', 'range', 'if-none-match', 'if-modified-since', 'x-real-ip', 'x-forwarded-for', 'x-relay-key']) {
     const v = req.headers.get(h)
     if (v) headers.set(h, v)
   }
