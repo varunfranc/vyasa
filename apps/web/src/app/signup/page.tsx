@@ -4,7 +4,7 @@
 // (opens /judiye/[token]) or reply "Haan", and we poll until the backend has seen it.
 // Secondary: send "Namaste Vyasa Ji CODE" yourself (wa.me link). Demo when WhatsApp is not linked.
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { ApiError, api, isDemo, setToken } from '@/lib/api'
 import { useT } from '@/lib/i18n'
@@ -16,6 +16,7 @@ type Step = 'start' | 'sent' | 'waiting' | 'done'
 function Signup() {
   const { t } = useT()
   const params = useSearchParams()
+  const router = useRouter()
   const ref = params.get('ref') ?? undefined
   const nextPath = params.get('next')
   const [step, setStep] = useState<Step>('start')
@@ -58,9 +59,16 @@ function Signup() {
     setBusy(true)
     try {
       const r = await api.authPhone(`+91${digits}`, ref)
+      if (r.status === 'verified' && r.token) {
+        // New number: straight into onboarding, no message to tap first.
+        setToken(r.token)
+        router.push(nextPath ?? (r.needs_onboarding === false ? '/home' : '/onboarding'))
+        return
+      }
+      // Existing account: confirm on WhatsApp first.
       setSentTo(r.phone_masked)
       setStep('sent')
-      poll(r.code, r.poll_secret)
+      if (r.code && r.poll_secret) poll(r.code, r.poll_secret)
     } catch (e) {
       const code = e instanceof ApiError ? e.message : ''
       if (code === 'invalid_phone') setError(t('phoneInvalid'))

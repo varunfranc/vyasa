@@ -8,6 +8,7 @@ import { useT } from '@/lib/i18n'
 import { prefetchLines, speakLine, stopVoice } from '@/lib/voice'
 import { VyasaJi } from '@/components/VyasaJi'
 import { TopBar } from '@/components/ui'
+import { VoiceHelp } from '@/components/VoiceHelp'
 
 export default function Intro() {
   const { t, lang } = useT()
@@ -52,6 +53,7 @@ export default function Intro() {
             </button>
           )}
         </div>
+        <VoiceHelp onListen={again} />
         <div className="vj-stack" aria-live="polite">
           {lines.slice(0, n + 1).map((l, i) => (
             <p

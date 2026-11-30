@@ -17,6 +17,12 @@ const dict = {
   hearAgain: { hinglish: 'Phir se suniye', hindi: 'फिर से सुनिए', en: 'Hear it again' },
   youSpeaking: { hinglish: 'Aap boliye… Vyasa Ji sun rahe hain', hindi: 'आप बोलिए… व्यास जी सुन रहे हैं', en: 'Go on… Vyasa Ji is listening' },
   yourTurn: { hinglish: 'Boliye, Vyasa Ji sun rahe hain', hindi: 'बोलिए, व्यास जी सुन रहे हैं', en: 'Speak, Vyasa Ji is listening' },
+  tapToListen: { hinglish: 'Suniye: Vyasa Ji ki awaaz', hindi: 'सुनिए: व्यास जी की आवाज़', en: 'Listen to Vyasa Ji' },
+  openInBrowser: {
+    hinglish: 'WhatsApp ke andar awaaz aur mic theek se nahi chalte. Upar ⋯ dabakar "Safari mein kholiye" chuniye.',
+    hindi: 'WhatsApp के अंदर आवाज़ और माइक ठीक से नहीं चलते। ऊपर ⋯ दबाकर "Safari में खोलिए" चुनिए।',
+    en: 'Sound and mic do not work well inside WhatsApp. Tap ⋯ at the top and choose "Open in Safari".',
+  },
   turnOnSound: { hinglish: 'Awaaz chalu kijiye', hindi: 'आवाज़ चालू कीजिए', en: 'Turn on sound' },
   vyasSpeaking: { hinglish: 'Vyasa Ji bol rahe hain', hindi: 'व्यास जी बोल रहे हैं', en: 'Vyasa Ji is speaking' },
   waitingForYou: { hinglish: 'Aapke jawaab ka intezaar', hindi: 'आपके जवाब का इंतज़ार', en: 'Waiting for you' },
@@ -137,6 +143,13 @@ const dict = {
   stage_shaam: { hinglish: 'Aaj shaam ke liye', hindi: 'आज शाम के लिए', en: 'For this evening' },
   stage_closing: { hinglish: 'Vidaai', hindi: 'विदाई', en: 'Goodbye' },
 
+  callEnded: { hinglish: 'Aaj ki baat poori hui', hindi: 'आज की बात पूरी हुई', en: 'Today\'s talk is done' },
+  closingLine: {
+    hinglish: 'Achha laga aapse baat karke. Kal subah phir milenge.',
+    hindi: 'अच्छा लगा आपसे बात करके। कल सुबह फिर मिलेंगे।',
+    en: 'It was good to talk with you. We will meet again tomorrow morning.',
+  },
+  goHome: { hinglish: 'Ghar jaiye', hindi: 'घर जाइए', en: 'Go home' },
   thoughtTitle: { hinglish: 'Aaj ka vichaar', hindi: 'आज का विचार', en: "Today's thought" },
   twoLines: { hinglish: 'Do panktiyan', hindi: 'दो पंक्तियाँ', en: 'Two lines' },
   forEvening: { hinglish: 'Aaj shaam ke liye', hindi: 'आज शाम के लिए', en: 'For this evening' },

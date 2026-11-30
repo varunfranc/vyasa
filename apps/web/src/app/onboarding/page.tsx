@@ -11,6 +11,7 @@ import { prefetchLines, speakLine, stopVoice } from '@/lib/voice'
 import { useT } from '@/lib/i18n'
 import type { Language, Onboarding } from '@/lib/types'
 import { Art, MicIcon } from '@/components/ui'
+import { VoiceHelp } from '@/components/VoiceHelp'
 
 type Field = 'name' | 'city' | 'household' | 'morning' | 'on_mind' | 'call_time' | 'wants_panchang'
 type L3 = Record<Language, string>
@@ -19,7 +20,9 @@ type Q = { field: Field; q: L3; opts: Opt[]; free?: (a: string) => L3; placehold
 
 const o = (value: string, label: L3, reply: L3): Opt => ({ value, label, reply })
 const same = (s: string): L3 => ({ hinglish: s, hindi: s, en: s })
-const withJi = (n: string) => (/\bji$|जी$/i.test(n.trim()) ? n.trim() : `${n.trim()} ji`)
+// Speech often ends with a full stop ("Varun."); never let it into the name.
+const clean = (s: string) => s.replace(/[\s.,!?।|]+$/u, '').trim()
+const withJi = (n: string) => (/\bji$|जी$/i.test(clean(n)) ? clean(n) : `${clean(n)} ji`)
 
 // Vyasa's voice: calm, unhurried, warm without being chatty. He reflects one
 // small thing back, then moves on. Never "great!", never exclamation marks.
@@ -127,7 +130,8 @@ export default function OnboardingPage() {
     if (!finished) prefetchLines(q.opts.map((x) => x.reply[lang]), lang)
   }, [step, lang, finished, q])
 
-  function answer(value: string, label: string) {
+  function answer(value: string, rawLabel: string) {
+    const label = clean(rawLabel)
     cap.current?.cancel()
     const opt = q.opts.find((x) => x.value === value)
     const reply = opt ? opt.reply[lang] : q.free ? q.free(label)[lang] : ''
@@ -232,6 +236,7 @@ export default function OnboardingPage() {
       </div>
 
       <div className="vj-actions">
+        <VoiceHelp onListen={() => speakLine(finished ? t('thanksKnow') : q.q[lang], lang)} />
         {!asking && (
           <p className="vj-caption vj-center" style={{ minHeight: 72, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{t('vyasaSpeakingWait')}</p>
         )}
