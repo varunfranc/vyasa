@@ -12,7 +12,9 @@ services:
       context: .
       dockerfile: apps/web/Dockerfile
     ports:
-      - "127.0.0.1:3000:3000"  # loopback only: on a server, nginx is the public door
+      # Open on every interface (http://<host>:3000), as the hackathon asks. Our own server sets
+      # WEB_HOST=127.0.0.1 in its .env so only nginx can reach it; WEB_PORT only if 3000 is taken.
+      - "${WEB_HOST:-0.0.0.0}:${WEB_PORT:-3000}:3000"
     environment:
       API_URL: ${API_URL:-http://api:8000}
     restart: unless-stopped
