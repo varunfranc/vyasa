@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-import re
 from array import array
 from typing import Any
 
@@ -12,43 +11,65 @@ from vyasa.llm.persona import STAGES
 CALL_CONNECTED = "[Call connected. The person has picked up and is listening. Begin.]"
 SILENCE = "[The person stayed silent.]"
 
-_TAG = re.compile(r"\[\[\s*([a-z]+)\s*\]\]")
+_MAX_TAG = 600  # a [[ ... ]] longer than this is not a tag; speak it rather than swallow speech
 
 
 class StageFilter:
-    """Strips the leading [[stage]] tag from a streamed turn before it reaches TTS and records the
-    stage. Tags can arrive split across chunks, so the start of the turn is buffered briefly."""
+    """Strips every [[...]] tag from a streamed turn before it reaches TTS. Records the first stage
+    tag ([[vichaar]]) and the hidden control tag ([[ctl ...]]) that ends each reply. Tags can be
+    split across chunks, so text from a "[" onwards is held back until the tag closes."""
 
     def __init__(self) -> None:
         self.stage: str | None = None
+        self.control: str | None = None
         self._buf = ""
-        self._resolved = False
+        self._spoken = False  # anything emitted yet (leading whitespace after a tag is dropped)
+        self._stage_seen = False
+
+    def _tag(self, body: str) -> None:
+        body = body.strip()
+        if body.lower().startswith("ctl"):
+            self.control = body[3:].strip()
+        elif body in STAGES and not self._stage_seen:
+            self.stage, self._stage_seen = body, True
+
+    def _emit(self, text: str) -> str:
+        if not self._spoken:
+            text = text.lstrip()
+        if text:
+            self._spoken = True
+        return text
 
     def feed(self, chunk: str) -> str:
-        if self._resolved:
-            return _TAG.sub("", chunk)
         self._buf += chunk
-        head = self._buf.lstrip()
-        if head.startswith("[[") or (head and "[[".startswith(head)):
-            m = _TAG.match(head)
-            if m is None and len(head) < 24:
-                return ""  # wait for the rest of the tag
-            if m is not None and m.group(1) in STAGES:
-                self.stage = m.group(1)
-            rest = head[m.end():].lstrip() if m else head
-            self._resolved = True
-            return _TAG.sub("", rest)
-        self._resolved = True
-        return _TAG.sub("", self._buf)
+        out = []
+        while True:
+            start = self._buf.find("[[")
+            if start == -1:
+                if self._buf.endswith("["):  # could be the first half of "[["
+                    out.append(self._buf[:-1])
+                    self._buf = "["
+                else:
+                    out.append(self._buf)
+                    self._buf = ""
+                break
+            out.append(self._buf[:start])
+            end = self._buf.find("]]", start)
+            if end == -1:
+                if len(self._buf) - start > _MAX_TAG:
+                    out.append(self._buf[start:])
+                    self._buf = ""
+                else:
+                    self._buf = self._buf[start:]
+                break
+            self._tag(self._buf[start + 2 : end])
+            self._buf = self._buf[end + 2 :]
+        return self._emit("".join(out))
 
     def flush(self) -> str:
-        """End of stream: anything still buffered (a turn that was only a partial tag) is dropped
-        if it looks like a tag, else spoken."""
-        if self._resolved:
-            return ""
-        self._resolved = True
-        head = self._buf.strip()
-        return "" if head.startswith("[") else head
+        """End of stream: an unfinished tag is dropped, anything else is spoken."""
+        rest, self._buf = self._buf, ""
+        return "" if rest.lstrip().startswith("[") else self._emit(rest)
 
 
 def to_claude_messages(items: list[tuple[str, str]], pacing_note: str | None = None) -> list[dict[str, Any]]:

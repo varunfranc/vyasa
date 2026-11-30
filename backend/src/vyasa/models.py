@@ -121,6 +121,8 @@ class User(Base):
     include_rahu_kaal: Mapped[bool] = mapped_column(Boolean, default=False)
     include_reminders: Mapped[bool] = mapped_column(Boolean, default=True)
     include_food: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Devotional [D] lines and the faith questions (C9) are for faith opt-in users only.
+    faith_opt_in: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     rahu_kaal_asks: Mapped[int] = mapped_column(SmallInteger, default=0)  # 3 asks -> switch on
 
     # Lifecycle
@@ -304,6 +306,42 @@ class Festival(Base):
     on_date: Mapped[date] = mapped_column(Date, unique=True)
     name: Mapped[str] = mapped_column(String(80))  # Roman Hindi, e.g. "Diwali"
     blessing_nudge: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class WisdomEvent(Base):
+    """One problem worked through in one conversation (wisdom repository, INDEX.md). Drives the
+    14-day no-repeat window, "raised 3 times in 7 days becomes L2", the L2 voice note and the next
+    call's status check."""
+
+    __tablename__ = "wisdom_events"
+    __table_args__ = (Index("ix_wisdom_events_user_created", "user_id", "created_at"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    call_id: Mapped[int | None] = mapped_column(ForeignKey("calls.id", ondelete="SET NULL"))
+    code: Mapped[str] = mapped_column(String(8))  # "C1.1"
+    slots: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    permission: Mapped[str] = mapped_column(String(8), default="none")
+    line_id: Mapped[str | None] = mapped_column(String(40))  # shared on the call
+    katha_id: Mapped[str | None] = mapped_column(String(40))  # told in the L2 voice note
+    l2_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    status_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=_now())
+
+
+class SafetyEvent(Base):
+    """An L3 safety override, logged for human review."""
+
+    __tablename__ = "safety_events"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    call_id: Mapped[int | None] = mapped_column(ForeignKey("calls.id", ondelete="SET NULL"))
+    kind: Mapped[str] = mapped_column(String(16))  # self_harm | abuse | medical | scam
+    source: Mapped[str] = mapped_column(String(16))  # phrase | model
+    excerpt: Mapped[str] = mapped_column(String(300))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=_now())
 
 
 class ProcessedWebhook(Base):

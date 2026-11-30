@@ -199,3 +199,18 @@ class TestStageFilter:
 
     def test_bare_partial_tag_is_dropped(self):
         assert self.run(["[[saa"]) == ("", [])
+
+    def test_control_tag_at_the_end_is_captured_not_spoken(self):
+        from vyasa.agent.convo import StageFilter
+
+        f = StageFilter()
+        chunks = ["[[baatcheet]] Ghar khaali lagta hai. ", "Kis ki kami? [", "[ctl c=C1.1; who=", "beta; asked=1]]"]
+        spoken = "".join(f.feed(c) for c in chunks) + f.flush()
+        assert spoken == "Ghar khaali lagta hai. Kis ki kami? "
+        assert f.stage == "baatcheet" and f.control == "c=C1.1; who=beta; asked=1"
+
+    def test_a_lone_bracket_in_speech_is_kept(self):
+        from vyasa.agent.convo import StageFilter
+
+        f = StageFilter()
+        assert "".join(f.feed(c) for c in ["Aaj [shayad] ", "dhoop hai."]) + f.flush() == "Aaj [shayad] dhoop hai."

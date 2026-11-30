@@ -31,6 +31,7 @@ def me_out(user: User) -> MeOut:
         days=schedule.days_from_mask(user.call_days_mask), call_channel=user.call_channel.value,
         include_tithi=user.include_tithi, include_rahu_kaal=user.include_rahu_kaal,
         include_reminders=user.include_reminders, include_food=user.include_food,
+        include_faith=user.faith_opt_in,
         onboarded=user.onboarded_at is not None, next_call_at=user.next_call_at,
         day_number=schedule.trial_day(user.trial_started_at, user.timezone, utcnow()),
         trial_days=get_settings().trial_days,
@@ -65,6 +66,8 @@ async def update_settings(body: SettingsIn, user: User = Depends(current_user)) 
         value = getattr(body, field)
         if value is not None:
             setattr(user, field, value)
+    if body.include_faith is not None:
+        user.faith_opt_in = body.include_faith
     if body.city is not None or body.lat is not None:
         users.set_city(user, body.city or user.city, body.lat, body.lon)
     users.refresh_next_call(user, utcnow())
