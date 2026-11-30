@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from vyasa.config import get_settings
 from vyasa.integrations import whatsapp
 from vyasa.llm.claude import client, request_defaults
-from vyasa.models import Memory, User
+from vyasa.models import Memory, User, WisdomEvent
 from vyasa.wisdom.catalog import Line, catalog
 from vyasa.wisdom.engine import pick_line
 
@@ -82,4 +82,7 @@ async def send_welcome(session: AsyncSession, user: User) -> str:
         line = pick_line(sub, catalog(), user.faith_opt_in, set(), set(), get_settings().wisdom_include_unverified)
     text = compose(name, user.call_time, reading.summary if reading else None, line)
     await whatsapp.send_text(user.phone_e164, text)
+    if reading and reading.code:
+        # Remember what is on their mind: the first call's thought fits it, and this tip is not repeated.
+        session.add(WisdomEvent(user_id=user.id, code=reading.code, slots={}, line_id=line.id if line else None))
     return text
