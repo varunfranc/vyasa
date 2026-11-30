@@ -49,7 +49,8 @@ const QUESTIONS: Q[] = [
     }),
   },
   {
-    // A mix of good and hard (Varun, 30 Nov): asking only about worries felt like an intake form.
+    // Two good, two hard (Varun, 30 Nov): asking only about worries felt like an intake form, and
+    // four options keep every question's answers to two rows, so the mic never moves.
     field: 'on_mind',
     q: { hinglish: 'Aajkal din kaise beet rahe hain?', hindi: 'आजकल दिन कैसे बीत रहे हैं?', en: 'How have your days been lately?' },
     opts: [
@@ -59,16 +60,8 @@ const QUESTIONS: Q[] = [
       o('family', { hinglish: 'Parivar ke saath', hindi: 'परिवार के साथ', en: 'Time with family' },
         { hinglish: 'Parivar hi asli dhan hai.', hindi: 'परिवार ही असली धन है।', en: 'Family is the real wealth.' },
         ['parivar', 'pote', 'naati', 'family', 'परिवार']),
-      o('learning', { hinglish: 'Kuch naya seekhna', hindi: 'कुछ नया सीखना', en: 'Learning new things' },
-        { hinglish: 'Seekhne ki koi umar nahi hoti. Bahut achha.', hindi: 'सीखने की कोई उम्र नहीं होती। बहुत अच्छा।', en: 'There is no age for learning. Wonderful.' },
-        ['seekh', 'learn', 'सीख']),
-      o('faith', { hinglish: 'Pooja-paath', hindi: 'पूजा-पाठ', en: 'Prayer' },
-        { hinglish: 'Bhakti se man ko sahara milta hai.', hindi: 'भक्ति से मन को सहारा मिलता है।', en: 'Devotion gives the heart support.' },
-        ['pooja', 'puja', 'bhakti', 'prayer', 'पूजा']),
       o('lonely', { hinglish: 'Thoda akelapan', hindi: 'थोड़ा अकेलापन', en: 'A little lonely' }, GENTLE, ['akel', 'lonely', 'अकेल']),
       o('health', { hinglish: 'Sehat ki fikr', hindi: 'सेहत की फ़िक्र', en: 'Health worries' }, GENTLE, ['sehat', 'health', 'सेहत']),
-      o('children', { hinglish: 'Bachchon ki chinta', hindi: 'बच्चों की चिंता', en: 'Worry about children' }, GENTLE, ['bachch', 'children', 'बच्च']),
-      o('sleep', { hinglish: 'Neend kam aati hai', hindi: 'नींद कम आती है', en: 'Poor sleep' }, GENTLE, ['neend', 'sleep', 'नींद']),
     ],
     free: () => GENTLE,
     grid: true,
@@ -263,10 +256,9 @@ export default function OnboardingPage() {
     setSaved(true)
   }
 
-  const micLabel = mic === 'listening' ? t('listening') : mic === 'missed' ? t('didntCatch') : t('pressAndSpeak')
+  const micLabel = !asking ? t('vyasaSpeakingWait') : mic === 'listening' ? t('listening') : mic === 'missed' ? t('didntCatch') : t('pressAndSpeak')
   const free = q.opts.length === 0
   const showInput = free && (typing || !canListen)
-  const micSize = showInput ? 64 : 96
 
   return (
     <main className="vj-screen vj-fit" style={{ gap: 12 }}>
@@ -299,59 +291,59 @@ export default function OnboardingPage() {
         {asking && !finished && <p key={step} className="vj-bubble-vyas vj-bubble-vyas--now vj-fade-in">{q.q[lang]}</p>}
         {asking && finished && <p className="vj-bubble-vyas vj-bubble-vyas--now vj-fade-in">{t('thanksKnow')}</p>}
         {mic === 'listening' && heard && <p className="vj-bubble-user" style={{ opacity: 0.7 }}>{heard}…</p>}
+        {/* "Tap to hear" lives with the conversation, so it can never push the mic around. */}
+        <VoiceHelp onListen={() => speakLine(!introDone ? intro[introN] : finished ? t('thanksKnow') : q.q[lang], lang)} />
         <div ref={endRef} />
       </div>
 
+      {/* Fixed layout (Varun, 30 Nov): the mic sits in the same place, at the same size, on every step
+          (dimmed while Vyasa talks), and every question's answers fit one fixed-height area under it. */}
       <div className="vj-actions" style={{ alignItems: 'center' }}>
-        <VoiceHelp onListen={() => speakLine(!introDone ? intro[introN] : finished ? t('thanksKnow') : q.q[lang], lang)} />
-        {!asking && (
-          <p className="vj-caption vj-center" style={{ minHeight: 96, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{t('vyasaSpeakingWait')}</p>
-        )}
-
-        {asking && !finished && (
+        {!finished ? (
           <>
             {canListen && (
               <div className="vj-mic-center">
-                <div className="vj-mic-big" style={{ width: micSize, height: micSize }}>
-                  <span aria-hidden="true" className={mic === 'listening' ? 'vj-mic-halo vj-mic-halo--live' : 'vj-mic-halo'}
-                    style={mic === 'listening' ? { transform: `scale(${1 + level * 0.35})` } : undefined} />
-                  <button onClick={tapMic} aria-label={mic === 'listening' ? t('doneSpeaking') : t('pressAndSpeak')}>
-                    {mic === 'listening' ? t('doneSpeaking') : <MicIcon size={showInput ? 26 : 38} />}
+                <div className={`vj-mic-big${asking ? '' : ' vj-mic-big--wait'}`} style={{ width: 96, height: 96 }}>
+                  {asking && (
+                    <span aria-hidden="true" className={mic === 'listening' ? 'vj-mic-halo vj-mic-halo--live' : 'vj-mic-halo'}
+                      style={mic === 'listening' ? { transform: `scale(${1 + level * 0.35})` } : undefined} />
+                  )}
+                  <button onClick={tapMic} disabled={!asking} aria-label={mic === 'listening' ? t('doneSpeaking') : t('pressAndSpeak')}>
+                    {mic === 'listening' ? t('doneSpeaking') : <MicIcon size={38} />}
                   </button>
                 </div>
-                <span className="vj-mic-label">{showInput ? t('orSpeak') : micLabel}</span>
-                {mic === 'listening' && <span className="vj-caption">{t('micHint')}</span>}
+                <span className="vj-mic-label">{micLabel}</span>
               </div>
             )}
-
-            {q.opts.length > 0 && (
-              <>
-                <span className="vj-caption">{t('orChoose')}</span>
-                <div style={q.grid ? { display: 'grid', gridTemplateColumns: `repeat(${q.cols ?? 2}, minmax(0, 1fr))`, gap: 8, width: '100%' } : { display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
-                  {q.opts.map((x) => (
-                    <button key={x.value} className="vj-chip" onClick={() => answer(x.value, x.label[lang])}>{x.label[lang]}</button>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {free && !showInput && (
-              <button className="vj-link-btn" onClick={() => { stopVoice(); setTyping(true) }}>⌨ {t('typeInstead')}</button>
-            )}
-            {showInput && (
-              <form onSubmit={(e) => { e.preventDefault(); if (typed.trim()) answer(typed.trim(), typed.trim()) }} style={{ display: 'flex', gap: 8, width: '100%' }}>
-                <input className="vj-input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={q.placeholder?.[lang]} aria-label={q.q[lang]} autoFocus={typing} />
-                <button className="vj-chip" type="submit" style={{ flexShrink: 0 }}>{t('next')}</button>
-              </form>
-            )}
+            <div className="vj-answer-area">
+              {asking && q.opts.length > 0 && (
+                <>
+                  <span className="vj-caption">{t('orChoose')}</span>
+                  <div style={{ display: 'grid', gridTemplateColumns: `repeat(${q.cols ?? 2}, minmax(0, 1fr))`, gap: 8, width: '100%' }}>
+                    {q.opts.map((x) => (
+                      <button key={x.value} className="vj-chip" onClick={() => answer(x.value, x.label[lang])}>{x.label[lang]}</button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {asking && free && !showInput && (
+                <button className="vj-link-btn" onClick={() => { stopVoice(); setTyping(true) }}>⌨ {t('typeInstead')}</button>
+              )}
+              {asking && showInput && (
+                <form onSubmit={(e) => { e.preventDefault(); if (typed.trim()) answer(typed.trim(), typed.trim()) }} style={{ display: 'flex', gap: 8, width: '100%' }}>
+                  <input className="vj-input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={q.placeholder?.[lang]} aria-label={q.q[lang]} autoFocus={typing} />
+                  <button className="vj-chip" type="submit" style={{ flexShrink: 0 }}>{t('next')}</button>
+                </form>
+              )}
+            </div>
           </>
-        )}
-
-        {asking && finished && (
+        ) : asking ? (
           <>
             <Link href="/call" className="vj-btn" aria-disabled={!saved} style={{ width: '100%' }}>{t('talkToVyasa')}</Link>
             <Link href="/home" className="vj-btn vj-btn--quiet" style={{ width: '100%' }}>{t('startTomorrow')}</Link>
           </>
+        ) : (
+          <p className="vj-caption vj-center" style={{ minHeight: 128, display: 'flex', alignItems: 'center' }}>{t('vyasaSpeakingWait')}</p>
         )}
       </div>
     </main>
