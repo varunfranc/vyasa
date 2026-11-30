@@ -1,5 +1,5 @@
 'use client'
-// Gift Vyas ji to a parent. The giver signs in with WhatsApp first; consent is
+// Gift Vyasa Ji to a parent. The giver signs in with WhatsApp first; consent is
 // required (backend answers 422 without it and 429 above five a day).
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -47,7 +47,7 @@ export default function Gift() {
   if (done) {
     return (
       <main className="vj-screen" style={{ alignItems: 'center', textAlign: 'center', justifyContent: 'center' }}>
-        <Art id="A05" alt="" style={{ width: 160 }} />
+        <Art id="B02" alt="" style={{ width: 140 }} />
         <h1 className="vj-title">{t('giftDone')}</h1>
         <div className="vj-panel vj-panel--raised"><p>&ldquo;{done}&rdquo;</p></div>
         <p className="vj-secondary">{t('giftDoneBody')}</p>

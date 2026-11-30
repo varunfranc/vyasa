@@ -6,7 +6,7 @@ import { use, useEffect, useRef, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/i18n'
 import type { Language, PublicBlessing } from '@/lib/types'
-import { Art, StatusChips } from '@/components/ui'
+import { Art, StatusChips, Wordmark } from '@/components/ui'
 
 export default function BlessingPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params)
@@ -41,15 +41,15 @@ export default function BlessingPage({ params }: { params: Promise<{ slug: strin
   return (
     <main className="vj-screen">
       <div className="vj-row-between" style={{ minHeight: 48 }}>
-        <span className="vj-wordmark">{t('wordmark')}</span>
+        <Wordmark size={32} />
         <div style={{ display: 'flex', gap: 2, background: 'var(--vj-bg-sunken)', borderRadius: 999, padding: 4 }}>
           {([['hinglish', 'Hinglish'], ['hindi', 'हिंदी'], ['en', 'EN']] as [Language, string][]).map(([id, label]) => (
-            <button key={id} onClick={() => setLang(id)} aria-pressed={lang === id} style={{ minWidth: 44, height: 40, borderRadius: 999, border: 0, padding: '0 10px', fontWeight: 800, fontSize: 'var(--vj-font-size-caption)', cursor: 'pointer', background: lang === id ? 'var(--vj-text-primary)' : 'transparent', color: lang === id ? 'var(--vj-bg-page)' : 'var(--vj-text-primary)' }}>{label}</button>
+            <button key={id} onClick={() => setLang(id)} aria-pressed={lang === id} style={{ minWidth: 44, height: 40, borderRadius: 999, border: 0, padding: '0 10px', whiteSpace: 'nowrap', fontWeight: 800, fontSize: 'var(--vj-font-size-caption)', cursor: 'pointer', background: lang === id ? 'var(--vj-text-primary)' : 'transparent', color: lang === id ? 'var(--vj-bg-page)' : 'var(--vj-text-primary)' }}>{label}</button>
           ))}
         </div>
       </div>
 
-      <Art id="A05" alt="Vyas ji" style={{ width: 'min(36%, 150px)', margin: '0 auto' }} />
+      <Art id="B02" alt="" style={{ width: 'min(34%, 140px)', margin: '0 auto' }} />
       <p className="vj-label vj-center">{b ? `${b.recipient_name}, ${t('blessingFor')}` : ''}</p>
       <h1 className="vj-title vj-center" style={{ fontSize: 30 }}>{b ? `${b.sender_name} ${t('blessingSent')}` : ''}</h1>
 

@@ -1,5 +1,5 @@
 'use client'
-// What Vyas ji understands about the person (never called "memory" to users),
+// What Vyasa Ji understands about the person (never called "memory" to users),
 // with "Bhool jaiye" on each item and "Sab bhool jaiye" for everything.
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
@@ -34,7 +34,7 @@ export default function About() {
           <section key={g.category} className="vj-stack-1">
             <span className="vj-label">{g.title}</span>
             {g.items.map((it) => (
-              <div key={it.id} className="vj-row" style={{ justifyContent: 'space-between' }}>
+              <div key={it.id} className="vj-tap" style={{ justifyContent: 'space-between' }}>
                 <span style={{ fontWeight: 700, fontSize: 'var(--vj-font-size-body)', minWidth: 0 }}>{it.text}</span>
                 <button className="vj-chip" style={{ minHeight: 48, flexShrink: 0, fontSize: 'var(--vj-font-size-caption)' }} onClick={() => forget(it.id)}>{t('forget')}</button>
               </div>

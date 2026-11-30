@@ -70,7 +70,7 @@ export const demoBlessing: PublicBlessing = {
   trial_days: 21,
 }
 
-// The scripted demo call: what Vyas ji says at each stage when no live voice is available.
+// The scripted demo call: what Vyasa Ji says at each stage when no live voice is available.
 export const demoScript: { stage: 'saans' | 'vichaar' | 'baatcheet' | 'aaj' | 'shaam' | 'closing'; vyas: string; user?: string; chips?: string[] }[] = [
   { stage: 'saans', vyas: 'Suprabhat Sunita ji. Aaiye, teen lambi saans lete hain. Andar… aur dheere se bahar.' },
   { stage: 'vichaar', vyas: 'Purani aadatein ghar ki neev hoti hain. Aapki koi aadat jo barson se chali aa rahi hai?' },

@@ -1,7 +1,7 @@
 // Copies Ashrut's design system (brand/design-system) into the web app so the
 // brand folder stays the single source of truth. Runs before dev and build.
-// Final art in assets/final/ wins over placeholders, slot by slot.
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+// Final art in assets/final/ wins over the drawn defaults, slot by slot.
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -16,12 +16,14 @@ if (!existsSync(ds)) {
 
 const styles = join(app, 'src/styles/brand')
 const art = join(app, 'public/art')
-mkdirSync(styles, { recursive: true })
-mkdirSync(art, { recursive: true })
+const vendor = join(app, 'src/lib/vendor')
+rmSync(art, { recursive: true, force: true }) // drop slots the design system no longer has
+for (const d of [styles, art, vendor]) mkdirSync(d, { recursive: true })
 
 cpSync(join(ds, 'tokens/dist/tokens.css'), join(styles, 'tokens.css'))
-// components.css expects tokens.css next to it via a comment only, so a plain copy works.
 cpSync(join(ds, 'components/components.css'), join(styles, 'components.css'))
+// The live Vyasa Ji character (UMD: module.exports in a bundler, window.VyasJi in a page).
+cpSync(join(ds, 'character/vyasji.js'), join(vendor, 'vyasji.js'))
 
 const manifest = JSON.parse(readFileSync(join(ds, 'assets/manifest.json'), 'utf8'))
 const finals = existsSync(join(ds, 'assets/final'))
@@ -30,10 +32,11 @@ const finals = existsSync(join(ds, 'assets/final'))
 const slots = {}
 for (const a of manifest.assets) {
   const final = finals.find((f) => f.split('.')[0] === a.id)
-  const src = final ? join(ds, 'assets/final', final) : join(ds, 'assets', a.placeholder)
+  const fallback = a.default ?? a.placeholder // v2 calls it "default", v1 "placeholder"
+  const src = final ? join(ds, 'assets/final', final) : join(ds, 'assets', fallback)
   const ext = src.split('.').pop()
   cpSync(src, join(art, `${a.id}.${ext}`))
   slots[a.id] = { src: `/art/${a.id}.${ext}`, final: Boolean(final), name: a.name }
 }
 writeFileSync(join(app, 'src/lib/art-slots.json'), JSON.stringify(slots, null, 2) + '\n')
-console.log(`[sync-brand] tokens, components and ${manifest.assets.length} art slots copied (${finals.length} final)`)
+console.log(`[sync-brand] tokens, components, character and ${manifest.assets.length} art slots copied (${finals.length} final)`)

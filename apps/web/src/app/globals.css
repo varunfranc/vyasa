@@ -1,94 +1,92 @@
 @import '../styles/brand/tokens.css';
 @import '../styles/brand/components.css';
 
-/* next/font serves Mukta and Tiro under hashed names; point the brand font tokens at them. */
+/* Fonts: Anek Devanagari (body/UI) comes from next/font; Clash Display (headings, wordmark)
+   from the Fontshare CSS API in layout.tsx. Clash has no Devanagari, so Hindi falls back to Anek. */
 :root {
-  --vj-font-family-ui: var(--font-mukta), 'Hind', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --vj-font-family-display: var(--font-tiro), 'Martel', 'Noto Serif Devanagari', serif;
+  --vj-font-family-ui: var(--font-anek), 'Mukta', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --vj-font-family-heading: 'Clash Display', var(--font-anek), 'Noto Sans Devanagari', system-ui, sans-serif;
+  --vj-font-family-display: var(--vj-font-family-heading);
   color-scheme: light;
 }
 [data-theme='sandhya'] { color-scheme: dark; }
 
-*, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body { min-height: 100dvh; background: var(--vj-bg-page); }
 button { font: inherit; color: inherit; }
 img { max-width: 100%; display: block; }
 a { color: inherit; }
-h1, h2, h3, p { margin: 0; }
 
-/* One phone-width column, centred on larger screens. Design target 360 px. */
-.vj-screen {
-  width: 100%;
-  max-width: 480px;
-  min-height: 100dvh;
-  margin: 0 auto;
-  padding: var(--vj-space-3);
-  padding-bottom: max(var(--vj-space-3), env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  gap: var(--vj-space-2);
-}
-.vj-screen--flush { padding: 0; gap: 0; }
+/* Screen: v2's single column, full height, safe area at the bottom. */
+.vj-screen { min-height: 100dvh; gap: var(--vj-space-2); padding-bottom: max(var(--vj-space-3), env(safe-area-inset-bottom)); }
 .vj-grow { flex: 1 1 auto; }
 .vj-center { text-align: center; }
 .vj-stack { display: flex; flex-direction: column; gap: var(--vj-space-2); }
 .vj-stack-1 { display: flex; flex-direction: column; gap: var(--vj-space-1); }
 .vj-row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--vj-space-2); }
 
-/* Links styled as buttons: no underline except the quiet text button, which also
-   steps down from key size so a secondary action never competes with the primary. */
-.vj-btn { font-size: min(var(--vj-font-size-key), 6.2vw); line-height: 1.15; text-align: center; }
-a.vj-btn { text-decoration: none; }
-a.vj-btn--quiet { text-decoration: underline; }
-.vj-btn--quiet { font-size: var(--vj-font-size-body-lg); min-height: var(--vj-size-tap-min); }
-
-.vj-wordmark { font-family: var(--vj-font-family-display); font-size: 28px; line-height: 1; font-weight: 400; }
-.vj-h1 { font-size: var(--vj-font-size-key); font-weight: var(--vj-font-weight-heavy); line-height: var(--vj-font-line-height-tight); }
+/* Type, on v2 tokens */
+.vj-wordmark { font-family: var(--vj-font-family-heading); font-weight: 600; font-size: 26px; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
+/* v2 lets long words break anywhere; short labels (chips, toggles, the name) must stay whole. */
+.vj-nowrap { white-space: nowrap; overflow-wrap: normal; }
+.vj-title { font-family: var(--vj-font-family-heading); font-size: var(--vj-font-size-title); font-weight: 600; line-height: var(--vj-font-line-height-display); letter-spacing: -.01em; }
+.vj-label { font-size: var(--vj-font-size-label); font-weight: var(--vj-font-weight-strong); color: var(--vj-text-label); }
+.vj-secondary { color: var(--vj-text-secondary); }
+.vj-key { font-size: var(--vj-font-size-key); font-weight: var(--vj-font-weight-heavy); line-height: var(--vj-font-line-height-tight); }
 .vj-body-lg { font-size: var(--vj-font-size-body-lg); }
 .vj-caption { font-size: var(--vj-font-size-caption); color: var(--vj-text-secondary); font-weight: var(--vj-font-weight-strong); }
+
+/* Panels map onto v2 cards: hairline border, no shadow. */
+.vj-panel { background: var(--vj-bg-raised); border: var(--vj-border-thin) solid var(--vj-border-subtle); border-radius: var(--vj-radius-md); padding: var(--vj-space-2) var(--vj-space-3); }
+.vj-panel--raised { background: var(--vj-bg-raised); }
+.vj-panel--sunken { background: var(--vj-bg-surface); border-color: transparent; }
+
+.vj-next-call { display: flex; align-items: center; justify-content: center; gap: var(--vj-space-1); color: var(--vj-text-secondary); font-size: var(--vj-font-size-label); font-weight: var(--vj-font-weight-strong); }
+
+/* A whole-row tap target (memories, festival nudge) */
+.vj-tap { display: flex; align-items: center; gap: var(--vj-space-2); min-height: var(--vj-size-tap-min); padding: 10px var(--vj-space-2); border-radius: var(--vj-radius-md); background: var(--vj-bg-raised); border: var(--vj-border-thin) solid var(--vj-border-subtle); color: inherit; text-decoration: none; font-size: var(--vj-font-size-body); }
+
+.vj-img { width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
 
 .vj-iconbtn {
   width: var(--vj-size-tap-min); height: var(--vj-size-tap-min); flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
-  border-radius: var(--vj-radius-pill); border: 0; background: var(--vj-bg-sunken); color: var(--vj-text-primary);
+  border-radius: var(--vj-radius-pill); border: var(--vj-border-thin) solid var(--vj-border-subtle); background: var(--vj-bg-raised); color: var(--vj-text-primary);
   cursor: pointer; text-decoration: none;
 }
 .vj-iconbtn:focus-visible { outline: var(--vj-border-thick) solid var(--vj-focus); outline-offset: 3px; }
 
 .vj-chip {
-  min-height: var(--vj-size-tap-min); padding: 0 var(--vj-space-2);
+  min-height: var(--vj-size-tap-min); padding: 0 12px; white-space: nowrap; overflow-wrap: normal;
   border-radius: var(--vj-radius-md); border: var(--vj-border-thin) solid var(--vj-border-strong);
-  background: transparent; color: var(--vj-text-primary);
+  background: var(--vj-bg-raised); color: var(--vj-text-primary);
   font-size: var(--vj-font-size-label); font-weight: var(--vj-font-weight-heavy); cursor: pointer;
 }
-.vj-chip[aria-pressed='true'] { background: var(--vj-text-primary); color: var(--vj-bg-page); }
+.vj-chip[aria-pressed='true'] { background: var(--vj-accent); border-color: var(--vj-accent); color: var(--vj-on-accent); }
 .vj-chip:focus-visible { outline: var(--vj-border-thick) solid var(--vj-focus); outline-offset: 3px; }
-
-.vj-art { width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
 
 .vj-bubble-vyas {
   align-self: flex-start; max-width: 88%;
   background: var(--vj-bg-raised); border: var(--vj-border-thin) solid var(--vj-border-subtle);
-  border-radius: 6px var(--vj-radius-md) var(--vj-radius-md) var(--vj-radius-md);
-  padding: var(--vj-space-2); font-size: var(--vj-font-size-body); line-height: 1.5;
+  border-radius: 4px var(--vj-radius-md) var(--vj-radius-md) var(--vj-radius-md);
+  padding: 12px var(--vj-space-2); font-size: var(--vj-font-size-body); line-height: 1.5;
 }
 .vj-bubble-vyas--now { font-size: var(--vj-font-size-body-lg); font-weight: var(--vj-font-weight-heavy); }
 .vj-bubble-user {
   align-self: flex-end; max-width: 80%;
-  background: var(--vj-text-primary); color: var(--vj-bg-page);
-  border-radius: var(--vj-radius-md) 6px var(--vj-radius-md) var(--vj-radius-md);
-  padding: 12px var(--vj-space-2); font-size: var(--vj-font-size-label); font-weight: var(--vj-font-weight-heavy);
+  background: var(--vj-accent-tint); color: var(--vj-text-primary);
+  border-radius: var(--vj-radius-md) 4px var(--vj-radius-md) var(--vj-radius-md);
+  padding: 10px var(--vj-space-2); font-size: var(--vj-font-size-label); font-weight: var(--vj-font-weight-heavy);
 }
 
-.vj-toggle { width: 60px; height: 34px; border-radius: 999px; padding: 4px; display: flex; flex-shrink: 0; background: var(--vj-bg-sunken); transition: background var(--vj-motion-duration-tap); }
-.vj-toggle > span { width: 26px; height: 26px; border-radius: 999px; background: var(--vj-bg-raised); transition: transform var(--vj-motion-duration-tap); }
-.vj-toggle[data-on='true'] { background: var(--vj-text-primary); }
-.vj-toggle[data-on='true'] > span { transform: translateX(26px); }
+.vj-toggle { width: 56px; height: 32px; border-radius: 999px; padding: 4px; display: flex; flex-shrink: 0; background: var(--vj-border-subtle); transition: background var(--vj-motion-duration-tap); }
+.vj-toggle > span { width: 24px; height: 24px; border-radius: 999px; background: var(--vj-bg-raised); transition: transform var(--vj-motion-duration-tap); }
+.vj-toggle[data-on='true'] { background: var(--vj-accent); }
+.vj-toggle[data-on='true'] > span { transform: translateX(24px); }
 
 .vj-input {
   width: 100%; min-height: var(--vj-size-tap-min); padding: 0 var(--vj-space-2);
-  border-radius: var(--vj-radius-sm); border: var(--vj-border-thin) solid var(--vj-border-subtle);
+  border-radius: var(--vj-radius-sm); border: var(--vj-border-thin) solid var(--vj-border-strong);
   background: var(--vj-bg-raised); color: var(--vj-text-primary);
   font: var(--vj-font-weight-strong) var(--vj-font-size-body)/1.2 var(--vj-font-family-ui);
 }
@@ -100,8 +98,6 @@ a.vj-btn--quiet { text-decoration: underline; }
 @keyframes vj-fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .vj-fade-in { animation: vj-fade-in var(--vj-motion-duration-fade) var(--vj-motion-easing-calm) both; }
 @keyframes vj-rise { from { transform: translateY(70px); } to { transform: none; } }
-@keyframes vj-ring { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes vj-ring { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.5); opacity: 0; } }
 @keyframes vj-talk { 0%, 100% { transform: scaleY(.4); } 50% { transform: scaleY(1); } }
-@media (prefers-reduced-motion: reduce) {
-  .vj-fade-in, .vj-halo { animation: none !important; }
-}
+@media (prefers-reduced-motion: reduce) { .vj-fade-in { animation: none !important; } }

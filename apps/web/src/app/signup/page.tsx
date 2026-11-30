@@ -95,7 +95,8 @@ function Signup() {
           <h1 className="vj-h1">{t('signupWaiting')}</h1>
           <p className="vj-secondary">{t('signupWaitingBody')}</p>
           <div className="vj-panel vj-panel--raised" style={{ alignSelf: 'flex-end', padding: '12px 16px', fontSize: 'var(--vj-font-size-body-lg)', fontWeight: 800 }}>
-            Namaste Vyas ji {auth.code}
+            {/* Show exactly what the backend's WhatsApp link pre-fills (it parses that text). */}
+            {new URL(auth.wa_link).searchParams.get('text') ?? auth.code}
           </div>
           <a href={auth.wa_link} target="_blank" rel="noopener" className="vj-btn vj-btn--secondary">{t('openWhatsAppAgain')}</a>
           {(!waLinked || isDemo()) && (

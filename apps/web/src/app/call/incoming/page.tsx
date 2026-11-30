@@ -1,12 +1,13 @@
 'use client'
-// "Vyas ji calling". On Android the call_id arrives in the FCM push (?id=...);
+// "Vyasa Ji calling". On Android the call_id arrives in the FCM push (?id=...);
 // from the web we start a fresh call when the person picks up.
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/i18n'
-import { Art } from '@/components/ui'
+import { VyasaJi } from '@/components/VyasaJi'
+
 
 function Incoming() {
   const { t } = useT()
@@ -20,8 +21,8 @@ function Incoming() {
     <main className="vj-screen" style={{ alignItems: 'center', textAlign: 'center' }}>
       <p className="vj-label" style={{ marginTop: 16 }}>{t('morningTalk')}</p>
       <div style={{ position: 'relative', width: 'min(72%, 280px)', marginTop: 24 }}>
-        <span aria-hidden="true" style={{ position: 'absolute', inset: '8% 12%', borderRadius: '50%', background: 'var(--vj-halo)', animation: 'vj-ring 2.4s ease-out infinite' }} />
-        <Art id="A01" alt="Vyas ji" style={{ position: 'relative' }} />
+        <span aria-hidden="true" style={{ position: 'absolute', inset: '8% 12%', borderRadius: '50%', background: 'var(--vj-accent-tint)', animation: 'vj-ring 2.4s ease-out infinite' }} />
+        <div style={{ position: 'relative' }}><VyasaJi view="portrait" state="greeting" /></div>
       </div>
       <h1 style={{ fontFamily: 'var(--vj-font-family-display)', fontWeight: 400, fontSize: 'var(--vj-font-size-display)', lineHeight: 1, marginTop: 16 }}>{t('wordmark')}</h1>
       <p className="vj-secondary vj-body-lg" style={{ fontWeight: 700 }}>{t('calling')}</p>
