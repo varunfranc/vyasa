@@ -2,15 +2,22 @@
 // Vyas introduces himself, one line at a time. He leads with listening;
 // the daily call is only mentioned later, once he knows the person a little.
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useT } from '@/lib/i18n'
+import { speakLine, stopVoice } from '@/lib/voice'
 import { Art, TopBar } from '@/components/ui'
 
 export default function Intro() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const lines = t('introLines')
   const [n, setN] = useState(0)
   const done = n >= lines.length - 1
+
+  // Vyas says each line as it appears (the tap that brought us here, or "Aage suniye", unlocks audio).
+  useEffect(() => {
+    speakLine(lines[n], lang)
+  }, [n, lang, lines])
+  useEffect(() => stopVoice, [])
 
   return (
     <main className="vj-screen">
@@ -23,6 +30,9 @@ export default function Intro() {
         {!done && <Bars />}
         {done ? t('waitingForYou') : t('vyasSpeaking')}
       </div>
+      <button className="vj-btn vj-btn--quiet" style={{ alignSelf: 'center', width: 'auto', fontSize: 'var(--vj-font-size-label)' }} onClick={() => speakLine(lines[n], lang)}>
+        {t('hearAgain')}
+      </button>
       <div className="vj-grow" style={{ minHeight: 24 }} />
       <div className="vj-stack" aria-live="polite">
         {lines.slice(0, n + 1).map((l, i) => i < n - 1 ? null : (

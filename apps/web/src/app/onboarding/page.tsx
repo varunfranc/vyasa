@@ -5,6 +5,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api } from '@/lib/api'
+import { speakLine, stopVoice } from '@/lib/voice'
 import { useT } from '@/lib/i18n'
 import type { Language, Onboarding } from '@/lib/types'
 import { Art, MicIcon } from '@/components/ui'
@@ -121,6 +122,13 @@ export default function OnboardingPage() {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [answers.length])
 
+  // First question is spoken on arrival; later ones are spoken from the answer tap.
+  useEffect(() => {
+    speakLine(QUESTIONS[0].q[lang], lang)
+    return stopVoice
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   function answer(value: string, label: string) {
     const opt = q.opts.find((x) => x.value === value)
     const reply = opt ? opt.reply[lang] : q.free ? q.free(label)[lang] : ''
@@ -128,6 +136,9 @@ export default function OnboardingPage() {
     setAnswers(next)
     setTyped('')
     setListening(false)
+    // Vyas answers, then asks the next question (spoken inside this tap, so audio is allowed).
+    const nextQ = QUESTIONS[next.length]
+    speakLine([reply, nextQ ? nextQ.q[lang] : t('thanksKnow')].filter(Boolean).join(' '), lang)
     if (next.length === QUESTIONS.length) save(next)
   }
 
@@ -144,6 +155,7 @@ export default function OnboardingPage() {
   }
 
   function tapMic() {
+    stopVoice() // don't let Vyas talk over the person
     if (listening) {
       rec.current?.stop()
       return

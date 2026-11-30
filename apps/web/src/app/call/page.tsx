@@ -9,23 +9,10 @@ import { useT, type Key } from '@/lib/i18n'
 import { demoScript } from '@/lib/mock'
 import type { CallJoin, Stage } from '@/lib/types'
 import { useLiveCall } from '@/lib/useLiveCall'
+import { speakLine, stopVoice } from '@/lib/voice'
 import { Art } from '@/components/ui'
 
 const STAGES: Stage[] = ['saans', 'vichaar', 'baatcheet', 'aaj', 'shaam']
-
-function speak(text: string, lang: string) {
-  try {
-    const u = new SpeechSynthesisUtterance(text)
-    u.lang = lang === 'en' ? 'en-IN' : 'hi-IN'
-    u.rate = 0.85
-    const v = speechSynthesis.getVoices().find((x) => x.lang === u.lang)
-    if (v) u.voice = v
-    speechSynthesis.cancel()
-    speechSynthesis.speak(u)
-  } catch {
-    /* no speech engine: captions still show */
-  }
-}
 
 function Call() {
   const { t, lang } = useT()
@@ -64,7 +51,7 @@ function Call() {
   useEffect(() => {
     if (mode !== 'demo') return
     const line = demoScript[demoIdx]
-    speak(line.vyas, lang)
+    speakLine(line.vyas, lang)
     const next = setTimeout(() => {
       if (demoIdx < demoScript.length - 1) setDemoIdx(demoIdx + 1)
       else end()
@@ -78,7 +65,7 @@ function Call() {
   }, [live.state, mode, router])
 
   async function end() {
-    try { speechSynthesis.cancel() } catch { /* ignore */ }
+    stopVoice()
     if (mode === 'live') await live.hangUp()
     router.replace('/call/done')
   }
@@ -135,6 +122,9 @@ function Call() {
             <button className="vj-btn vj-btn--quiet" style={{ minHeight: 44, fontSize: 'var(--vj-font-size-label)', width: 'auto', padding: 0, flexShrink: 0 }} onClick={() => setDemoIdx(demoIdx + 1)}>{t('nextPart')} ›</button>
           )}
         </div>
+      )}
+      {mode === 'live' && live.needsTap && (
+        <button className="vj-btn" onClick={live.unlockAudio}>{t('turnOnSound')}</button>
       )}
       <p className="vj-caption">{t('keepTalking')}</p>
       <button className="vj-btn vj-btn--secondary" onClick={end}>{t('endCall')}</button>
