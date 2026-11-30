@@ -32,10 +32,18 @@ class PhoneStartIn(BaseModel):
 
 
 class PhoneStartOut(BaseModel):
-    code: str
-    poll_secret: str  # poll /v1/auth/poll with this, exactly as for /start
-    expires_at: str
+    """status "verified": a new number, signed in now (token) -> go to onboarding.
+    status "pending": the number already has an account; Vyasa Ji messaged a tap-to-join link ->
+    poll /v1/auth/poll with code + poll_secret, exactly as for /start."""
+
+    status: str
     phone_masked: str
+    token: str | None = None
+    needs_onboarding: bool | None = None
+    vyas_ji_number: str | None = None
+    code: str | None = None
+    poll_secret: str | None = None
+    expires_at: str | None = None
 
 
 class ConfirmIn(BaseModel):
@@ -52,10 +60,15 @@ async def start_with_phone(body: PhoneStartIn, request: Request,
     except InvalidPhone as exc:
         raise HTTPException(422, "invalid_phone") from exc
     try:
+        opened = await signin.open_new_account(session, phone, body.ref, client_ip(request), utcnow())
+        if opened is not None:  # new number: straight into onboarding, the welcome comes after it
+            user, token = opened
+            return PhoneStartOut(status="verified", token=token, needs_onboarding=user.onboarded_at is None,
+                                 vyas_ji_number=(await business_number()) or None, phone_masked=mask_phone(phone))
         code, secret, expires = await signin.start_with_phone(session, phone, body.ref, client_ip(request), utcnow())
     except signin.SignInError as exc:
         raise HTTPException(PHONE_ERRORS.get(str(exc), 400), str(exc)) from exc
-    return PhoneStartOut(code=code, poll_secret=secret, expires_at=expires.isoformat(),
+    return PhoneStartOut(status="pending", code=code, poll_secret=secret, expires_at=expires.isoformat(),
                          phone_masked=mask_phone(phone))
 
 

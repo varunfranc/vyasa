@@ -126,6 +126,13 @@ def fx(monkeypatch):
     monkeypatch.setattr(speech, "synthesize_mp3", synth)
     monkeypatch.setattr(speech, "audio_seconds", seconds)
     monkeypatch.setattr(speech, "to_ogg_opus", to_ogg)
+
+    from vyasa.services import welcome
+
+    async def no_reading(*a):
+        return None  # the welcome's Claude step; tests that need it patch their own
+
+    monkeypatch.setattr(welcome, "read_onboarding", no_reading)
     return r
 
 

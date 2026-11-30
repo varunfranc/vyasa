@@ -72,7 +72,7 @@ async def apply_onboarding(
     language: Language | None,
     now: datetime,
 ) -> None:
-    user.display_name = name.strip()[:80]
+    user.display_name = name.strip().strip(".,!?।").strip()[:80]  # STT returns "Varun." for a spoken name
     set_city(user, city)
     user.call_time = call_time
     user.include_tithi = wants_panchang
