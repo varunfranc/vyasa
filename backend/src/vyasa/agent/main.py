@@ -323,20 +323,28 @@ async def entrypoint(ctx: JobContext) -> None:
         finished.set()  # absolute cap
 
     await session.start(agent=agent, room=ctx.room)
-    publish_stage("saans")  # the dots light up at once; the breath comes first on every call
+    publish_stage("saans")  # the dots light up at once; the breath (after the first-call welcome) comes first
     guard = asyncio.create_task(time_guard())
 
     # Opening (Varun, 30 Nov): value before questions. 1) a counted, guided breath, scripted and
     # played by us with real silence; 2) today's thought, one real repository line; 3) only then
     # a question about their day.
+    # First call: a scripted welcome (who he is, thanks, a blessing, how calls go) before the breath.
+    # Nothing interrupts the welcome or the breath: the mic is not listened to while they play, and
+    # anything said meanwhile (people count along) is dropped instead of being answered afterwards.
     rounds = 1 if person.call_kind == "on_demand" else 2
+    first = person.first_call
+    session.input.set_audio_enabled(False)
     try:
-        pcm = await breath.render(language, rounds, person.name)
-        handle = session.say(breath.transcript(language, rounds, person.name), audio=_pcm_frames(pcm),
+        pcm = await breath.render(language, rounds, person.name, first)
+        handle = session.say(breath.transcript(language, rounds, person.name, first), audio=_pcm_frames(pcm),
                              allow_interruptions=False, add_to_chat_ctx=True)
         await handle.wait_for_playout()
     except Exception:
         log.exception("breath could not be played; going straight to today's thought")
+    finally:
+        session.clear_user_turn()
+        session.input.set_audio_enabled(True)
     daily = pick_daily_line(catalog(), memory.focus_code, memory.faith, memory.recent_ids,
                             get_settings().wisdom_include_unverified)
     agent.opening_line = daily.id if daily else None

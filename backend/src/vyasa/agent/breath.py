@@ -35,6 +35,29 @@ PHRASES = {
     "again": {"hi": "एक बार और।", "en": "Once more."},
 }
 
+# First call only (Varun, 30 Nov): before the breath, Vyasa Ji introduces himself, thanks them, blesses
+# them and says how the calls will go. Scripted, so every new person hears the same welcome.
+WELCOME = {
+    "hi": [
+        "मैं व्यास हूँ।",
+        "आज आपसे पहली बार बात हो रही है। समय निकालने के लिए, दिल से धन्यवाद।",
+        "आपका हर दिन सुख, सेहत और शांति से भरा रहे।",
+        "अब बताता हूँ, हमारी बातचीत कैसी होगी। हर सुबह, मैं आपको कुछ मिनट के लिए फ़ोन करूँगा।",
+        "पहले, साथ में थोड़ी साँस लेंगे। फिर, पुराने ग्रंथों से एक अच्छी बात। फिर, आपके दिन की बात।",
+        "आप जो चाहें बताइए। और जब मन हो, बात वहीं रोक सकते हैं।",
+    ],
+    "en": [
+        "I am Vyasa.",
+        "This is the first time we are speaking. Thank you, truly, for making the time.",
+        "May every day of yours be full of health, ease and peace.",
+        "Let me tell you how our talks will go. Every morning, I will call you for a few minutes.",
+        "First, we breathe together a little. Then, one good thought from the old books. Then, your day.",
+        "Tell me whatever you like. And whenever you wish, we can stop right there.",
+    ],
+}
+BEGIN = {"hi": "तो चलिए, शुरू करते हैं। आराम से बैठिए, आँखें चाहें तो बंद कर लीजिए।",
+         "en": "So, let us begin. Sit comfortably, and close your eyes if you like."}
+
 
 def greeting(name: str | None, language: Language) -> str:
     if language == Language.EN:
@@ -42,11 +65,18 @@ def greeting(name: str | None, language: Language) -> str:
     return f"नमस्ते {name}।" if name else "नमस्ते।"
 
 
-def script(language: Language, rounds: int, name: str | None = None) -> list[tuple[str, float]]:
-    """(text, beat seconds). Each count fills COUNT_BEAT; each instruction is followed by PAUSE."""
+def script(language: Language, rounds: int, name: str | None = None,
+           first_call: bool = False) -> list[tuple[str, float]]:
+    """(text, beat seconds). Each count fills COUNT_BEAT; each instruction is followed by PAUSE.
+    On the first call the welcome comes between the greeting and the breath."""
     lang = "en" if language == Language.EN else "hi"
     counts = COUNTS[language]
-    segs: list[tuple[str, float]] = [(greeting(name, language), PAUSE), (PHRASES["intro"][lang], 1.2)]
+    segs: list[tuple[str, float]] = [(greeting(name, language), PAUSE)]
+    if first_call:
+        segs += [(line, PAUSE) for line in WELCOME[lang]]
+        segs.append((BEGIN[lang], 1.2))
+    else:
+        segs.append((PHRASES["intro"][lang], 1.2))
     for r in range(rounds):
         if r:
             segs.append((PHRASES["again"][lang], PAUSE))
@@ -60,10 +90,11 @@ def script(language: Language, rounds: int, name: str | None = None) -> list[tup
     return segs
 
 
-def transcript(language: Language, rounds: int, name: str | None = None) -> str:
+def transcript(language: Language, rounds: int, name: str | None = None, first_call: bool = False) -> str:
     """What goes into the conversation record, so Vyasa Ji knows the greeting and breath are done."""
     lang = "en" if language == Language.EN else "hi"
-    return (f"{greeting(name, language)} {PHRASES['intro'][lang]} ({rounds} round(s) of guided breathing: "
+    opening = " ".join([*WELCOME[lang], BEGIN[lang]]) if first_call else PHRASES["intro"][lang]
+    return (f"{greeting(name, language)} {opening} ({rounds} round(s) of guided breathing: "
             f"in {INHALE}, hold {HOLD}, out {EXHALE})")
 
 
@@ -98,9 +129,9 @@ def fit(pcm: bytes, beat: float, is_count: bool) -> bytes:
     return pcm + _silence(beat)
 
 
-async def render(language: Language, rounds: int, name: str | None = None) -> bytes:
-    """The whole breath as one PCM buffer (16-bit mono, 24 kHz)."""
-    segs = script(language, rounds, name)
+async def render(language: Language, rounds: int, name: str | None = None, first_call: bool = False) -> bytes:
+    """The whole opening (welcome on a first call, then the breath) as one PCM buffer (16-bit mono)."""
+    segs = script(language, rounds, name, first_call)
     texts = sorted({t for t, _ in segs if t})
     audio = dict(zip(texts, await asyncio.gather(*(_pcm(t, language) for t in texts)), strict=True))
     counts = set(COUNTS[language])

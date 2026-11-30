@@ -36,6 +36,25 @@ class TestBreathScript:
         texts = [t for t, _ in breath.script(Language.EN, 1, "Varun")]
         assert texts[0] == "Namaste Varun." and "one" in texts and "एक" not in texts
 
+    def test_first_call_welcomes_before_the_breath(self):
+        texts = [t for t, _ in breath.script(Language.HINGLISH, 2, "Varun जी", first_call=True)]
+        assert texts[0] == "नमस्ते Varun जी।" and texts[1] == "मैं व्यास हूँ।"
+        welcome_end = texts.index(breath.BEGIN["hi"])
+        assert any("धन्यवाद" in t for t in texts[:welcome_end])  # thanks
+        assert any("शांति" in t for t in texts[:welcome_end])  # a blessing
+        assert any("हर सुबह" in t for t in texts[:welcome_end])  # how the calls go
+        assert welcome_end < texts.index("साँस अंदर लीजिए।")  # then the breath
+        assert breath.PHRASES["intro"]["hi"] not in texts  # no second "let us breathe" intro
+
+    def test_later_calls_have_no_welcome(self):
+        texts = [t for t, _ in breath.script(Language.HINGLISH, 2, "Varun जी")]
+        assert "मैं व्यास हूँ।" not in texts and breath.BEGIN["hi"] not in texts
+
+    def test_first_call_transcript_records_the_welcome(self):
+        t = breath.transcript(Language.EN, 2, "Varun", first_call=True)
+        assert t.startswith("Namaste Varun. I am Vyasa.") and "how our talks will go" in t
+        assert "I am Vyasa" not in breath.transcript(Language.EN, 2, "Varun")
+
     def test_a_count_fills_exactly_its_beat(self):
         second = breath.RATE * 2  # bytes in one second of 16-bit mono
         assert len(breath.fit(b"\x01\x00" * 100, 1.0, is_count=True)) == second  # padded

@@ -187,8 +187,9 @@ def person_block(ctx: PersonContext) -> str:
     )
     if ctx.first_call:
         lines.append(
-            "- This is your very first conversation. After today's thought, say once, briefly and "
-            "warmly, that you will talk with them every morning and that they can ask you to forget "
+            "- This is your very first conversation. The scripted welcome before the breath already "
+            "introduced you, thanked them, blessed them and explained how the calls go: do not repeat "
+            "any of it. After today's thought, mention once, briefly, that they can ask you to forget "
             "anything. Do not mention being an AI. Then continue normally."
         )
     if ctx.call_kind == "on_demand":
