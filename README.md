@@ -19,6 +19,10 @@ No keys and no `.env` are needed. Without keys the app runs end to end: sign up 
 number, onboarding, and a scripted demo morning call. `GET /api/status` shows which features have
 a key (`"llm": false` means "key not set").
 
+WhatsApp needs nothing either: when onboarding is done, a welcome message arrives on the number you
+signed up with, from Vyasa Ji's own WhatsApp number (+91 78922 49654). Your copy asks the live server
+at vyasaji.com to send it; that is the only message relayed.
+
 To turn on the real voice and conversation, copy `.env.example` to `.env` and add what you have:
 `ANTHROPIC_API_KEY` (Claude), `SARVAM_API_KEY` (Hindi voice and speech-to-text), and optionally
 LiveKit Cloud and a linked WhatsApp number. Every variable is listed and explained there.

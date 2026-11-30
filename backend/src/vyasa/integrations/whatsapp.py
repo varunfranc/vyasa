@@ -56,6 +56,26 @@ def baileys() -> bool:
     return get_settings().wa_provider == "baileys"
 
 
+def relay() -> bool:
+    """A copy with no linked number (a judge's `docker compose up`): the live server sends its
+    welcome (api/routes/relay.py); every other message is skipped."""
+    return get_settings().wa_provider == "relay"
+
+
+async def relay_welcome(phone_e164: str, name: str, call_time: Any, language: str | None) -> str:
+    """Ask the live server to send its welcome from Vyasa Ji's number. Returns a short note."""
+    if _demo(phone_e164):
+        return ""
+    s = get_settings()
+    body = {"phone": phone_e164, "name": name, "language": language,
+            "call_time": call_time.strftime("%H:%M") if call_time else None}
+    async with httpx.AsyncClient(timeout=30) as http:
+        r = await http.post(s.wa_relay_url, json=body, headers={"x-relay-key": s.wa_relay_key})
+    if r.status_code >= 400:
+        raise WhatsAppError(f"relay {r.status_code}: {r.text[:200]}")
+    return f"relayed: {r.json().get('status', '')}"
+
+
 async def _sidecar(path: str, body: dict[str, Any]) -> str:
     s = get_settings()
     async with httpx.AsyncClient(timeout=30) as http:
@@ -108,8 +128,15 @@ def _demo(phone_e164: str) -> bool:
     return False
 
 
+def _relay_skip(what: str) -> bool:
+    if relay():
+        log.info("relay mode: %s not sent (only the welcome goes through the live server)", what)
+        return True
+    return False
+
+
 async def send_text(phone_e164: str, text: str) -> str:
-    if _demo(phone_e164):
+    if _demo(phone_e164) or _relay_skip("text"):
         return ""
     if baileys():
         return await _sidecar("/send/text", {"to": phone_e164, "text": text})
@@ -128,7 +155,7 @@ async def upload_audio(ogg_opus: bytes) -> str:
 
 
 async def send_voice_note(phone_e164: str, ogg_opus: bytes) -> str:
-    if _demo(phone_e164):
+    if _demo(phone_e164) or _relay_skip("voice note"):
         return ""
     if baileys():
         return await _sidecar("/send/voice", {"to": phone_e164, "audio_b64": base64.b64encode(ogg_opus).decode()})
@@ -137,7 +164,7 @@ async def send_voice_note(phone_e164: str, ogg_opus: bytes) -> str:
 
 
 async def send_template(phone_e164: str, name: str, params: list[str], lang: str | None = None) -> str:
-    if _demo(phone_e164):
+    if _demo(phone_e164) or _relay_skip(name):
         return ""
     if baileys():
         return await send_text(phone_e164, TEMPLATE_TEXT.get(name, "{0}").format(*params, "", ""))

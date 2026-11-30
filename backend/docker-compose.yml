@@ -13,7 +13,10 @@ x-backend-env: &backend-env
   LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
   LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-secret}
   VYASA_LIVEKIT_PUBLIC_URL: ${VYASA_LIVEKIT_PUBLIC_URL:-ws://localhost:7880}
-  VYASA_WA_PROVIDER: baileys
+  # relay (default): no number to link; the welcome goes out from Vyasa Ji's number via the live
+  # server. baileys: link your own number at http://localhost:3100/qr (the live server does this).
+  VYASA_WA_PROVIDER: ${VYASA_WA_PROVIDER:-relay}
+  VYASA_WA_RELAY_URL: ${VYASA_WA_RELAY_URL:-https://vyasaji.com/api/relay/welcome}
   VYASA_WA_SIDECAR_URL: http://whatsapp:3100
   VYASA_WA_SIDECAR_TOKEN: ${VYASA_WA_SIDECAR_TOKEN:-dev-sidecar-token}
   VYASA_WA_BUSINESS_NUMBER: ${VYASA_WA_BUSINESS_NUMBER:-}  # optional: defaults to the number linked in the sidecar
