@@ -27,6 +27,15 @@ export default function Intro() {
     end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [n, lang, lines])
   useEffect(() => stopVoice, [])
+  // Heard to the end: onboarding then opens with one line instead of repeating the introduction.
+  useEffect(() => {
+    if (!done) return
+    try {
+      sessionStorage.setItem('vj.introHeard', '1')
+    } catch {
+      /* private mode */
+    }
+  }, [done])
 
   function next() {
     setSpeaking(true)

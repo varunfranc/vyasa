@@ -102,6 +102,10 @@ def to_claude_messages(items: list[tuple[str, str]], pacing_note: str | None = N
     return msgs
 
 
+MUTED_NUDGE = (
+    "The person has muted their microphone in the app, so you cannot hear them. In one short, warm "
+    "sentence, tell them their mic is off and to tap the mic button when they want to speak. Then wait."
+)
 SILENCE_NUDGE = (
     "The person has been quiet for a few seconds. Do not repeat your question. In one short, warm "
     "sentence, make it easy: offer a simpler prompt or say there is no hurry."

@@ -1,10 +1,12 @@
 'use client'
-// Splash: the sun rises over the horizon, the wordmark fades in, then we move on
-// (to Home if this phone is already signed in, else to Vyasa Ji's introduction).
+// Splash: Vyasa Ji's scene (the same one as Home and the film) rises into view, the wordmark fades
+// in, then we move on (to Home if this phone is already signed in, else to his introduction).
+// Tapping anywhere also moves on; there is no "tap anywhere" text (Varun, 30 Nov).
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect } from 'react'
 import { getToken } from '@/lib/api'
 import { useT } from '@/lib/i18n'
+import { VyasaJi } from '@/components/VyasaJi'
 
 
 export default function Splash() {
@@ -24,15 +26,9 @@ export default function Splash() {
       style={{ border: 0, background: 'var(--vj-bg-page)', cursor: 'pointer', alignItems: 'center', position: 'relative', overflow: 'hidden' }}
     >
       <div className="vj-grow" />
-      <div style={{ width: 240, height: 150, overflow: 'hidden', position: 'relative' }}>
-        <span
-          style={{
-            position: 'absolute', left: 25, top: 0, width: 190, height: 190, borderRadius: '50%',
-            background: 'var(--vj-sun)', animation: 'vj-rise 2.4s var(--vj-motion-easing-calm) both',
-          }}
-        />
+      <div style={{ width: 'min(64%, 250px)', animation: 'vj-rise-in 2.4s var(--vj-motion-easing-calm) both' }}>
+        <VyasaJi view="full" state="resting" />
       </div>
-      <div style={{ width: 280, height: 2, background: 'var(--vj-text-primary)' }} />
       <h1 className="vj-fade-in" style={{ marginTop: 32, fontFamily: 'var(--vj-font-family-display)', fontWeight: 400, fontSize: 'var(--vj-font-size-hero)', lineHeight: 1, animationDelay: '.9s' }}>
         {t('wordmark')}
       </h1>
@@ -40,7 +36,6 @@ export default function Splash() {
         {t('splashLine')}
       </p>
       <div className="vj-grow" />
-      <p className="vj-caption vj-fade-in" style={{ animationDelay: '2s' }}>{t('tapAnywhere')}</p>
     </button>
   )
 }

@@ -77,7 +77,7 @@ async def test_tap_the_link_signs_in_both_devices(client, wa):
     s = start.json()
     assert s["status"] == "pending" and s["phone_masked"] == "+91 98111 00xxx"
     to, text = sent[-1]
-    assert to == JUDGE and "https://vyasji.test/judiye/" in text and "Main Vyasa hoon" in text
+    assert to == JUDGE and "https://vyasji.test/judiye/" in text and "main Vyasa" in text
 
     poll = {"code": s["code"], "poll_secret": s["poll_secret"]}
     assert (await client.post("/v1/auth/poll", json=poll)).json()["status"] == "pending"
@@ -151,13 +151,16 @@ async def test_welcome_after_onboarding_has_summary_time_and_a_repository_tip(cl
     token = (await client.post("/v1/auth/phone", json={"phone": JUDGE, "instant": True})).json()["token"]
     h = {"Authorization": f"Bearer {token}"}
     r = await client.post("/v1/me/onboarding", headers=h, json={
-        "name": "Varun.", "on_mind": "Bachchon ki chinta", "call_time": "06:30", "wants_panchang": False})
+        "name": "Varun.", "on_mind": "Bachchon ki chinta", "comfort": "Subah ki sair", "call_time": "06:30",
+        "wants_panchang": False})
     assert r.json()["display_name"] == "Varun"  # "Varun." from speech-to-text, trimmed
     assert sent == []  # nothing before onboarding is done
     await run_jobs("welcome_whatsapp")
     to, text = sent[-1]
-    assert to == JUDGE and text.startswith("Namaste Varun. Main Vyasa hoon.")
-    assert "bachchon ki fikar" in text and "subah 6:30 baje" in text and "BAND" in text
+    assert to == JUDGE and text.startswith("Namaste Varun 🙏 Main Vyasa.")
+    assert "subah 6:30 baje" in text
+    # Gentler (Varun, 30 Nov): what they shared is not repeated back, and no opt-out in the first hello.
+    assert "bachchon ki fikar" not in text and "BAND" not in text
     assert "Aapka haq sirf karm par hai" in text  # BG_2_47: the first allowed line for C3.5 without faith
     await client.post("/v1/me/onboarding", headers=h, json={"name": "Varun", "call_time": "07:00"})
     await run_jobs("welcome_whatsapp")
@@ -200,12 +203,29 @@ async def test_no_ring_channel_means_a_whatsapp_nudge_at_call_time(client, wa):
     await run_jobs("dispatch_call")
     to, text = sent[-1]
     assert to == JUDGE and "Baat karne ka samay ho gaya" in text and "https://vyasji.test/home" in text
+    assert "BAND" in text  # the first nudge says how to stop
     async with session_scope() as s:
         c = (await s.execute(select(Call))).scalar_one()
         assert c.status == CallStatus.CANCELLED and c.end_reason == "whatsapp_nudge"
+        u = (await s.execute(select(User))).scalar_one()
+        u.next_call_at = datetime.now(UTC) + timedelta(minutes=1)
+        await calls.schedule_due(s, datetime.now(UTC))
+    await run_jobs("dispatch_call")
+    assert "Baat karne ka samay ho gaya" in sent[-1][1] and "BAND" not in sent[-1][1]  # only once
 
 
 async def test_older_clients_without_instant_keep_the_message_flow(client, wa):
     sent, _ = wa
     r = (await client.post("/v1/auth/phone", json={"phone": JUDGE})).json()
     assert r["status"] == "pending" and r["code"] and r["poll_secret"] and len(sent) == 1
+
+
+async def test_onboarding_keeps_days_and_comfort_as_memories(client, wa):
+    from vyasa.models import Memory
+
+    token = (await client.post("/v1/auth/phone", json={"phone": JUDGE, "instant": True})).json()["token"]
+    await client.post("/v1/me/onboarding", headers={"Authorization": f"Bearer {token}"}, json={
+        "name": "Varun", "on_mind": "Achhe beet rahe hain", "comfort": "Bhajan, sangeet", "call_time": "06:30"})
+    async with session_scope() as s:
+        texts = set((await s.execute(select(Memory.text))).scalars())
+    assert {"Aajkal din: Achhe beet rahe hain", "Sukoon milta hai: Bhajan, sangeet"} <= texts

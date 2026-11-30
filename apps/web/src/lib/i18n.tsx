@@ -8,6 +8,35 @@ import type { Language } from './types'
 const dict = {
   wordmark: { hinglish: 'Vyasa Ji', hindi: 'व्यास जी', en: 'Vyasa Ji' },
   splashLine: { hinglish: 'Yeh subah aapke liye rakhi hai', hindi: 'यह सुबह आपके लिए रखी है', en: 'This morning was kept for you' },
+  // Onboarding opens with Vyasa introducing himself and what he does (Varun, 30 Nov), then asks.
+  onboardIntro: {
+    hinglish: [
+      'Namaste. Main Vyasa hoon.',
+      'Roz subah main aapko phone karunga. Kuch minute ki baat: thodi saans, ek achhi baat, aur aapke din ki baat.',
+      'Din mein kuch yaad rakhna ho, to main WhatsApp par yaad dila dunga. Aur aap mere zariye apno ko aashirvaad bhi bhej sakte hain.',
+      'Pehle, aapse chaar chhoti baatein jaan loon.',
+    ],
+    hindi: [
+      'नमस्ते। मैं व्यास हूँ।',
+      'रोज़ सुबह मैं आपको फ़ोन करूँगा। कुछ मिनट की बात: थोड़ी साँस, एक अच्छी बात, और आपके दिन की बात।',
+      'दिन में कुछ याद रखना हो, तो मैं WhatsApp पर याद दिला दूँगा। और आप मेरे ज़रिए अपनों को आशीर्वाद भी भेज सकते हैं।',
+      'पहले, आपसे चार छोटी बातें जान लूँ।',
+    ],
+    en: [
+      'Namaste. I am Vyasa.',
+      'Every morning I will call you. A few minutes: a few breaths, one good thought, and your day.',
+      'If you need to remember something, I will remind you on WhatsApp. And you can send blessings to your loved ones through me.',
+      'First, let me learn four small things about you.',
+    ],
+  },
+  // When they already heard the intro screen, onboarding opens with only this.
+  onboardIntroShort: { hinglish: 'Chaliye, chaar chhoti baatein.', hindi: 'चलिए, चार छोटी बातें।', en: 'Let us begin: four small things.' },
+  typeInstead: { hinglish: 'Likhkar bataiye', hindi: 'लिखकर बताइए', en: 'Type instead' },
+  orSpeak: { hinglish: 'Ya boliye', hindi: 'या बोलिए', en: 'Or speak' },
+  micOn: { hinglish: 'Mic chalu hai', hindi: 'माइक चालू है', en: 'Mic is on' },
+  micOffWarn: { hinglish: 'Mic band hai. Vyasa Ji aapko sun nahi sakte.', hindi: 'माइक बंद है। व्यास जी आपको सुन नहीं सकते।', en: 'Mic is off. Vyasa Ji cannot hear you.' },
+  muteMic: { hinglish: 'Mic band kijiye', hindi: 'माइक बंद कीजिए', en: 'Mute mic' },
+  unmuteMic: { hinglish: 'Mic chalu kijiye', hindi: 'माइक चालू कीजिए', en: 'Unmute mic' },
   tapAnywhere: { hinglish: 'Kahin bhi chhuiye', hindi: 'कहीं भी छुइए', en: 'Tap anywhere' },
   skip: { hinglish: 'Chhod dijiye', hindi: 'छोड़ दीजिए', en: 'Skip' },
   back: { hinglish: 'Wapas', hindi: 'वापस', en: 'Back' },
@@ -35,7 +64,7 @@ const dict = {
       'Din mein jo kaam yaad rakhna ho, main WhatsApp par yaad dila dunga.',
       'Aap jo bataenge, main yaad rakhunga. Agli subah wahin se baat aage badhegi.',
       'Aur jab man ho, aap mere zariye apno ko aashirvaad bhej sakte hain.',
-      'Pehle, aapse teen chhoti baatein jaan loon?',
+      'Pehle, aapse chaar chhoti baatein jaan loon?',
     ],
     hindi: [
       'नमस्ते। मैं व्यास हूँ।',
@@ -43,7 +72,7 @@ const dict = {
       'दिन में जो काम याद रखना हो, मैं WhatsApp पर याद दिला दूँगा।',
       'आप जो बताएँगे, मैं याद रखूँगा। अगली सुबह वहीं से बात आगे बढ़ेगी।',
       'और जब मन हो, आप मेरे ज़रिए अपनों को आशीर्वाद भेज सकते हैं।',
-      'पहले, आपसे तीन छोटी बातें जान लूँ?',
+      'पहले, आपसे चार छोटी बातें जान लूँ?',
     ],
     en: [
       'Namaste. I am Vyasa.',
@@ -51,7 +80,7 @@ const dict = {
       'Anything you need to remember during the day, I will remind you on WhatsApp.',
       'What you tell me, I will remember. The next morning we carry on from there.',
       'And whenever you wish, you can send blessings to your loved ones through me.',
-      'First, may I learn three small things about you?',
+      'First, may I learn four small things about you?',
     ],
   },
 

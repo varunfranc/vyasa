@@ -57,15 +57,13 @@ async def read_onboarding(name: str, shared: list[str], faith: bool) -> Reading 
 
 
 def compose(name: str, call_time: time | None, summary: str | None, line: Line | None) -> str:
-    parts = [f"Namaste {name}. Main Vyasa hoon. Aapse milkar achha laga."]
-    if summary:
-        parts.append(summary.strip())
-    parts.append(f"Roz {_clock(call_time)} main aapse baat karne aaunga. WhatsApp par ek link bhejunga, "
-                 "use tap kijiyega aur baat shuru ho jaayegi. Bas paanch minute.")
+    """Short and warm (Varun, 30 Nov: the old one felt intrusive). It no longer repeats back what they
+    shared (`summary` is kept for the record, not sent); the BAND opt-out goes in the first morning nudge."""
+    parts = [f"Namaste {name} 🙏 Main Vyasa.",
+             f"Kal {_clock(call_time)} milte hain. Main yahin ek link bhejunga, bas use dabaiye."]
     if line is not None:
-        parts.append(f"Aaj ke liye ek baat:\n{line.meaning}\n({line.source} {line.ref})")
-    parts.append("Jab mann ho, yahin likh dijiye ya voice note bhejiye. Roz ki baat nahi chahiye, to "
-                 "\"BAND\" likh dijiye. 🙏")
+        parts.append(f"Aaj ke liye ek achhi baat:\n{line.meaning}")
+    parts.append("Kabhi kuch kehna ho, yahin likhiye ya voice note bhejiye.")
     return "\n\n".join(parts)
 
 

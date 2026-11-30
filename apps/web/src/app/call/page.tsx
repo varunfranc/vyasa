@@ -11,6 +11,7 @@ import type { CallJoin, Stage } from '@/lib/types'
 import { useLiveCall } from '@/lib/useLiveCall'
 import { speakLine, stopVoice } from '@/lib/voice'
 import { VoiceRings, type Talker } from '@/components/VoiceRings'
+import { MicIcon, MicOffIcon } from '@/components/ui'
 
 
 const STAGES: Stage[] = ['saans', 'vichaar', 'baatcheet', 'aaj', 'shaam']
@@ -85,6 +86,7 @@ function Call() {
     ? t('connecting')
     : vyasaTalking ? t('vyasSpeaking')
     : youTalking ? t('youSpeaking')
+    : mode === 'live' && live.muted ? t('micOffWarn')
     : t('yourTurn')
   // No stage yet = still joining: no step filled, label says "Jod rahe hain…".
   const idx = stage ? STAGES.indexOf(stage === 'closing' ? 'shaam' : stage) : -1
@@ -122,7 +124,22 @@ function Call() {
       {mode === 'live' && live.needsTap && (
         <button className="vj-btn" onClick={live.unlockAudio}>{t('turnOnSound')}</button>
       )}
-      <p className="vj-caption">{t('keepTalking')}</p>
+      {mode === 'live' && live.state === 'live' && (
+        <div className="vj-mic-center" style={{ paddingTop: 0 }}>
+          <div className={`vj-mic-big${live.muted ? ' vj-mic-big--off' : ''}`} style={{ width: 80, height: 80 }}>
+            {!live.muted && <span aria-hidden="true" className="vj-mic-halo" />}
+            <button onClick={live.toggleMute} aria-pressed={live.muted} aria-label={live.muted ? t('unmuteMic') : t('muteMic')}>
+              {live.muted ? <MicOffIcon /> : <MicIcon size={32} />}
+            </button>
+          </div>
+          {live.muted ? (
+            <span className="vj-mic-warn" role="status">{t('micOffWarn')}</span>
+          ) : (
+            <span className="vj-caption">{t('micOn')}</span>
+          )}
+        </div>
+      )}
+      {mode !== 'live' && <p className="vj-caption">{t('keepTalking')}</p>}
       <button className="vj-btn vj-btn--secondary" onClick={end}>{t('endCall')}</button>
       </div>
     </main>
