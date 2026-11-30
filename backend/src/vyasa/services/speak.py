@@ -25,7 +25,10 @@ from vyasa.models import Language
 log = logging.getLogger(__name__)
 
 MAX_CHARS = 300
-PER_IP_PER_HOUR = 120
+# The app prefetches ~30 lines per new visitor, and judges at one venue may share an IP, so
+# cached replies (free) get a generous limit and only new syntheses (which spend credits) a tight one.
+PER_IP_PER_HOUR = 600
+NEW_PER_IP_PER_HOUR = 60
 NEW_SYNTHESES_PER_HOUR = 1500  # bounds Sarvam/Claude spend even across many IPs
 
 
@@ -54,6 +57,7 @@ class _Window:
 
 
 _per_ip = _Window()
+_new_per_ip = _Window()
 _global = _Window()
 
 
@@ -112,6 +116,8 @@ async def speak(text: str, language: Language, client_ip: str) -> tuple[str, flo
         except storage.StorageError:
             return mp3_key, None
 
+    if not _new_per_ip.allow(client_ip, NEW_PER_IP_PER_HOUR, now):
+        raise SpeakLimited()
     if not _global.allow("all", NEW_SYNTHESES_PER_HOUR, now):
         raise SpeakLimited()
     spoken = await to_devanagari(text) if needs_script_change(text, language) else text
