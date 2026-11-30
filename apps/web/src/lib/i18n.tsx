@@ -185,6 +185,7 @@ const dict = {
   optTithi: { hinglish: 'Tithi aur panchang', hindi: 'तिथि और पंचांग', en: 'Tithi and panchang' },
   optRahu: { hinglish: 'Rahu kaal', hindi: 'राहु काल', en: 'Rahu kaal' },
   optRem: { hinglish: 'Aaj kya yaad rakhna hai', hindi: 'आज क्या याद रखना है', en: 'What to remember today' },
+  optFaith: { hinglish: 'Bhakti aur shlok', hindi: 'भक्ति और श्लोक', en: 'Faith content' },
   optFood: { hinglish: 'Aaj kya khaayein', hindi: 'आज क्या खाएँ', en: 'What to eat today' },
   saved: { hinglish: 'Save ho gaya', hindi: 'सेव हो गया', en: 'Saved' },
 
