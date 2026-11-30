@@ -49,7 +49,8 @@ export function useLiveCall(join: CallJoin | null) {
       if (p.identity !== me() && changed['vj.stage']) setStage(changed['vj.stage'] as Stage)
     })
     r.on(RoomEvent.ActiveSpeakersChanged, (speakers: Participant[]) => {
-      setSpeaking(speakers.some((s) => s.identity !== me()))
+      // The agent also plays a tanpura track, so its audio level never drops to zero: whether
+      // Vyasa Ji is talking comes from the agent's own state (below), not from active speakers.
       setYouSpeaking(speakers.some((s) => s.identity === me()))
       readStage()
     })
@@ -70,7 +71,9 @@ export function useLiveCall(join: CallJoin | null) {
     let tick = 0
     const iv = setInterval(() => {
       const a = agent()
-      setLevel(a ? Math.min(1, a.audioLevel * 3) : 0)
+      const talking = a?.attributes?.['lk.agent.state'] === 'speaking'
+      setSpeaking(talking)
+      setLevel(a && talking ? Math.min(1, a.audioLevel * 3) : 0)
       if (++tick % 12 === 0) readStage()
     }, 80)
 

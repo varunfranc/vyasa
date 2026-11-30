@@ -4,6 +4,7 @@
 // STT as calls) via POST /v1/public/transcribe. Works on iPhone Safari, where the
 // browser's own SpeechRecognition often hears nothing after audio has just played.
 // Fallback: the browser's SpeechRecognition (when the endpoint is missing or STT is off).
+import { setMusicListening } from './music'
 import type { Language } from './types'
 
 export type Capture = { stop(): void; cancel(): void }
@@ -32,7 +33,14 @@ export function canRecord() {
 
 /** Record until the person pauses (1.4 s of quiet after speaking), then transcribe. */
 async function recordAndTranscribe(lang: Language, h: Handlers): Promise<Capture> {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+  setMusicListening(true) // keep the tanpura out of the recording
+  let stream: MediaStream
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+  } catch (e) {
+    setMusicListening(false)
+    throw e
+  }
   const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) => MediaRecorder.isTypeSupported(m)) ?? ''
   const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined)
   const chunks: Blob[] = []
@@ -51,6 +59,7 @@ async function recordAndTranscribe(lang: Language, h: Handlers): Promise<Capture
   let raf = 0
 
   const cleanup = () => {
+    setMusicListening(false)
     cancelAnimationFrame(raf)
     stream.getTracks().forEach((t) => t.stop())
     ctx.close().catch(() => {})

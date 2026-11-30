@@ -1,6 +1,7 @@
 'use client'
 import { useEffect } from 'react'
 import { I18nProvider } from '@/lib/i18n'
+import { OnboardingMusic } from './OnboardingMusic'
 
 // Evening skin (Sandhya) from 6 pm to 5 am, per the design system. ?theme=subah|sandhya overrides it.
 function useTimeOfDayTheme() {
@@ -15,5 +16,10 @@ function useTimeOfDayTheme() {
 
 export function Providers({ children }: { children: React.ReactNode }) {
   useTimeOfDayTheme()
-  return <I18nProvider>{children}</I18nProvider>
+  return (
+    <I18nProvider>
+      <OnboardingMusic />
+      {children}
+    </I18nProvider>
+  )
 }
