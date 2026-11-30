@@ -60,6 +60,7 @@ const dict = {
     en: 'The message is already written. Send it and come back here, we will move on by ourselves.',
   },
   openWhatsAppAgain: { hinglish: 'WhatsApp phir kholiye', hindi: 'WhatsApp फिर खोलिए', en: 'Open WhatsApp again' },
+  demoWithoutWa: { hinglish: 'WhatsApp ke bina dekhiye (demo)', hindi: 'WhatsApp के बिना देखिए (डेमो)', en: 'Try without WhatsApp (demo)' },
   demoSent: { hinglish: 'Bhej diya (demo)', hindi: 'भेज दिया (डेमो)', en: 'Sent (demo)' },
   joined: { hinglish: 'Jud gaye', hindi: 'जुड़ गए', en: 'Connected' },
   saveNumber: {

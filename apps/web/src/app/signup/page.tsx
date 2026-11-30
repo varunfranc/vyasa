@@ -24,7 +24,22 @@ function Signup() {
   const [error, setError] = useState('')
   const timer = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  useEffect(() => () => { if (timer.current) clearInterval(timer.current) }, [])
+  // WhatsApp not linked (no keys, e.g. judges): offer a demo sign-in instead.
+  const [waLinked, setWaLinked] = useState(true)
+  useEffect(() => {
+    api.status().then((s) => setWaLinked(s.whatsapp)).catch(() => setWaLinked(false))
+    return () => { if (timer.current) clearInterval(timer.current) }
+  }, [])
+
+  async function demoLogin() {
+    if (timer.current) clearInterval(timer.current)
+    try {
+      const d = await api.authDemo()
+      finish(d.token, '+91 98390 12xxx', null, d.needs_onboarding)
+    } catch {
+      setError('Demo abhi chal nahi paaya.')
+    }
+  }
 
   async function start() {
     setError('')
@@ -82,8 +97,8 @@ function Signup() {
             Namaste Vyas ji {auth.code}
           </div>
           <a href={auth.wa_link} target="_blank" rel="noopener" className="vj-btn vj-btn--secondary">{t('openWhatsAppAgain')}</a>
-          {isDemo() && (
-            <button className="vj-btn vj-btn--quiet" onClick={() => finish('demo-token', '+91 98390 12xxx', null, true)}>{t('demoSent')}</button>
+          {(!waLinked || isDemo()) && (
+            <button className="vj-btn vj-btn--quiet" onClick={demoLogin}>{t('demoSent')}</button>
           )}
         </div>
       )}
@@ -100,6 +115,7 @@ function Signup() {
       <div className="vj-grow" />
       <StatusChips />
       {step === 'start' && <button className="vj-btn" onClick={start}>{t('signupCta')}</button>}
+      {step === 'start' && !waLinked && <button className="vj-btn vj-btn--quiet" onClick={demoLogin}>{t('demoWithoutWa')}</button>}
       {step === 'done' && <Link href={after} className="vj-btn">{t('next')}</Link>}
     </main>
   )

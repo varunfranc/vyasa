@@ -1,11 +1,10 @@
 # One command: docker compose up --build  ->  http://localhost:3000
-# The web app starts and shows every screen with no keys and no .env
-# (it switches to demo mode when the backend is not reachable).
-#
-# When the backend branch is merged, add:
-#   include:
-#     - backend/docker-compose.yml
-# and the web service will talk to the api service through API_URL.
+# Starts the web app plus the whole backend (postgres, livekit, migrate, api,
+# worker, agent, whatsapp sidecar). No keys or .env needed: screens that need a
+# key say "key not set" and the morning call falls back to the demo call.
+
+include:
+  - backend/docker-compose.yml
 
 services:
   web:

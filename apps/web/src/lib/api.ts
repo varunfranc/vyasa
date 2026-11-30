@@ -77,6 +77,15 @@ async function call<T>(method: string, path: string, body?: unknown, fallback?: 
     setDemo(true)
     return fallback
   }
+  // Signed-in screens with a missing or stale token: start over at signup
+  // instead of showing empty screens.
+  const isPublic = /^\/(auth|public|status)/.test(path)
+  if (res.status === 401 && !isPublic && typeof window !== 'undefined') {
+    setToken(null)
+    // Full reload on purpose: this runs outside React and should drop any stale state.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    if (!window.location.pathname.startsWith('/signup')) window.location.assign('/signup')
+  }
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}))
     throw new ApiError(res.status, typeof detail?.detail === 'string' ? detail.detail : res.statusText)
@@ -98,6 +107,8 @@ export const api = {
     }),
   authPoll: (code: string, poll_secret: string) =>
     call<AuthPoll>('POST', '/auth/poll', { code, poll_secret }, { status: 'pending' }),
+  /** Demo sign-in for when WhatsApp is not linked (judges with no keys). */
+  authDemo: () => call<{ token: string; needs_onboarding: boolean }>('POST', '/auth/demo', {}, { token: 'demo-token', needs_onboarding: true }),
   logout: () => call<void>('POST', '/auth/logout', undefined, undefined as void),
 
   onboarding: (o: Onboarding) => call<Me>('POST', '/me/onboarding', o, { ...demoMe, display_name: o.name, call_time: o.call_time }),
