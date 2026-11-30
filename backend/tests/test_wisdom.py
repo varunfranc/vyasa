@@ -177,6 +177,17 @@ class TestControlTag:
     ("हाँ, सुनाइए।", "yes"), ("haan na, sunaiye", "yes"), ("ji zaroor", "yes"), ("जी", "yes"),
     ("nahi, abhi rehne dijiye", "no"), ("अभी नहीं", "no"), ("baad mein", "no"),
     ("woh kal aayega", None),
+    ("आज सुबह उसका फ़ोन भी नहीं आया।", None),  # seen live: contains "nahi" but is not a refusal
+    ("aaj subah uska phone bhi nahi aaya", None),
 ])  # fmt: skip
 def test_permission_answer(text, answer):
     assert permission_answer(text) == answer
+
+
+def test_model_tag_cannot_set_yes_or_no():
+    st = WisdomState(code="C1.1", permission="asked")
+    apply_control(st, "c=C1.1; perm=no", CAT)
+    assert st.permission == "asked"
+    st2 = WisdomState(code="C1.1")
+    apply_control(st2, "c=C1.1; perm=asked", CAT)
+    assert st2.permission == "asked"

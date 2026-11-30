@@ -231,12 +231,17 @@ _YES = re.compile(r"\b(haan|han|ha|ji|jee|zaroor|jaroor|sunaiye|sunao|suna[iy]e|
 
 def permission_answer(text: str) -> str | None:
     """'yes' | 'no' | None for the person's reply to "Ek purani baat yaad aa rahi hai, sunaun?".
-    Read from their own words before the reply is generated, so the line arrives on the same turn."""
-    if not text:
+    Read from their own words before the reply is generated, so the line arrives on the same turn.
+    Only a short reply that opens with an answer counts: "aaj subah phone bhi nahi aaya" contains
+    "nahi" but is not a no (seen live)."""
+    # Split on spaces and punctuation, not \w: \w misses Devanagari vowel signs ("हाँ" -> "ह").
+    words = [w for w in re.split(r"[\s,.!?।]+", text or "") if w]
+    if not words or len(words) > 8:
         return None
-    if _NO.search(text):
+    opening = " ".join(words[:3])
+    if _NO.search(opening):
         return "no"
-    if _YES.search(text):
+    if _YES.search(opening):
         return "yes"
     return None
 
@@ -261,8 +266,10 @@ def apply_control(state: WisdomState, tag: str, cat: Catalog) -> None:
     # question on turns it told Vyasa Ji to ask one (see count_question).
     if values.get("reflected") in ("1", "yes", "true"):
         state.reflected = True
-    if values.get("perm") in ("asked", "yes", "no") and state.permission in ("none", "asked"):
-        state.permission = values["perm"]  # a yes/no already read from their words is not overwritten
+    # The model may only report that it asked. Yes/no comes from the person's own words
+    # (permission_answer): the model once read "phone nahi aaya" as a refusal.
+    if values.get("perm") == "asked" and state.permission == "none":
+        state.permission = "asked"
     if values.get("shared") and values["shared"] in cat.lines:
         state.shared_line = values["shared"]
     if values.get("risk") in HELPLINES:
