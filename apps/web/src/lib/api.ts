@@ -58,6 +58,13 @@ export class ApiError extends Error {
   }
 }
 
+/** Short reason code in a FastAPI error ({detail: "not_on_whatsapp"} or {detail: {code}}). */
+function detailCode(d: unknown): string {
+  if (typeof d === 'string') return d
+  if (d && typeof d === 'object' && 'code' in d) return String((d as { code: unknown }).code)
+  return ''
+}
+
 async function call<T>(method: string, path: string, body?: unknown, fallback?: T): Promise<T> {
   const headers: Record<string, string> = {}
   const token = getToken()
@@ -88,7 +95,7 @@ async function call<T>(method: string, path: string, body?: unknown, fallback?: 
   }
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}))
-    throw new ApiError(res.status, typeof detail?.detail === 'string' ? detail.detail : res.statusText)
+    throw new ApiError(res.status, detailCode(detail?.detail) || res.statusText)
   }
   setDemo(false)
   if (res.status === 204) return undefined as T
@@ -107,6 +114,11 @@ export const api = {
     }),
   authPoll: (code: string, poll_secret: string) =>
     call<AuthPoll>('POST', '/auth/poll', { code, poll_secret }, { status: 'pending' }),
+  /** Main sign-in: type a number, Vyasa Ji sends a WhatsApp message with a link (or reply "Haan"). */
+  authPhone: (phone: string, ref?: string) =>
+    call<{ code: string; poll_secret: string; expires_at: string; phone_masked: string }>('POST', '/auth/phone', ref ? { phone, ref } : { phone }),
+  /** The link in that WhatsApp message opens /judiye/[token], which confirms here. */
+  authConfirm: (token: string) => call<AuthPoll>('POST', '/auth/confirm', { token }),
   /** Demo sign-in for when WhatsApp is not linked (judges with no keys). */
   authDemo: () =>
     call<AuthPoll>('POST', '/auth/demo', undefined, { status: 'verified', token: 'demo-token', phone_masked: 'Demo', needs_onboarding: true }),

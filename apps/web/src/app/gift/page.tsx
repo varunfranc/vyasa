@@ -57,7 +57,8 @@ export default function Gift() {
   }
 
   return (
-    <main className="vj-screen">
+    <main className="vj-screen vj-fit">
+      <div className="vj-scroll">
       <TopBar back="/home" />
       <h1 className="vj-title" style={{ fontSize: 30 }}>{t('giftTitle')}</h1>
       <div className="vj-stack-1">
@@ -79,8 +80,10 @@ export default function Gift() {
         {t('consent')}
       </button>
       {error && <p role="alert" style={{ fontWeight: 800 }}>{error}</p>}
-      <div className="vj-grow" />
+      </div>
+      <div className="vj-actions">
       <button className="vj-btn" onClick={send}>{t('giftCta')}</button>
+      </div>
     </main>
   )
 }
