@@ -1,10 +1,13 @@
 'use client'
 // Splash: Vyasa Ji's scene (the same one as Home and the film) rises into view, the wordmark fades
 // in, then we move on (to Home if this phone is already signed in, else to his introduction).
-// Tapping anywhere also moves on; there is no "tap anywhere" text (Varun, 30 Nov).
+// There is no "tap anywhere" text (Varun, 30 Nov). A tap starts the tanpura (browsers allow sound
+// only after a tap) and lets the splash finish with the music playing; it then carries on, without
+// restarting, into the introduction and onboarding.
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { getToken } from '@/lib/api'
+import { startMusic } from '@/lib/music'
 import { useT } from '@/lib/i18n'
 import { VyasaJi } from '@/components/VyasaJi'
 
@@ -13,14 +16,25 @@ export default function Splash() {
   const router = useRouter()
   const { t } = useT()
   const go = useCallback(() => router.replace(getToken() ? '/home' : '/intro'), [router])
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const shownAt = useRef(0)
   useEffect(() => {
-    const id = setTimeout(go, 3200)
-    return () => clearTimeout(id)
+    shownAt.current = Date.now()
+    timer.current = setTimeout(go, 3200)
+    return () => {
+      if (timer.current) clearTimeout(timer.current)
+    }
   }, [go])
+  // The tap starts the music; the splash still gets its moment (to 3.2 s, and at least 1 s after the tap).
+  function tap() {
+    startMusic()
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = setTimeout(go, Math.max(1000, 3200 - (Date.now() - shownAt.current)))
+  }
 
   return (
     <button
-      onClick={go}
+      onClick={tap}
       aria-label={t('tapAnywhere')}
       className="vj-screen"
       style={{ border: 0, background: 'var(--vj-bg-page)', cursor: 'pointer', alignItems: 'center', position: 'relative', overflow: 'hidden' }}
