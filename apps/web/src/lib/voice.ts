@@ -8,6 +8,7 @@
 // blocked, or runs past its length + 2 s. In-app browsers (WhatsApp, Instagram) on
 // iOS block audio without a tap; then we mark the voice "blocked" so screens can
 // show a "Suniye" button, and the conversation carries on in text.
+import { setMusicSpeaking } from './music'
 import type { Language } from './types'
 
 let current: HTMLAudioElement | null = null
@@ -96,6 +97,15 @@ export function prefetchLines(texts: string[], lang: Language) {
 const estimate = (text: string) => Math.max(3, text.length / 12)
 
 async function playOne(text: string, lang: Language, myRun: number): Promise<void> {
+  setMusicSpeaking(true) // the tanpura steps back while he talks
+  try {
+    await sayOne(text, lang, myRun)
+  } finally {
+    setMusicSpeaking(false)
+  }
+}
+
+async function sayOne(text: string, lang: Language, myRun: number): Promise<void> {
   let seconds = 0
   try {
     if (text.length > 300) throw new Error('too long')

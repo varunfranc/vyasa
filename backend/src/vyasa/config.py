@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     livekit_public_url: str = ""  # what the browser connects to, if different (e.g. ws://localhost:7880)
     livekit_agent_name: str = "vyas-ji"
     agent_idle_processes: int = 1
+    # Tanpura under calls (0 turns it off); ducked to call_music_duck while Vyasa Ji speaks.
+    call_music_level: float = 0.12
+    call_music_duck: float = 0.05
     livekit_sip_trunk_id: str = ""  # outbound trunk for PSTN calls (Exotel/Plivo/Vobiz)
 
     # WhatsApp. "baileys" (default): Hooly's linked number through the whatsapp/ sidecar; no

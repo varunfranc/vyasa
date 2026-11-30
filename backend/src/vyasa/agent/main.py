@@ -22,10 +22,19 @@ from datetime import UTC, datetime
 from typing import Any
 
 from livekit import api, rtc
-from livekit.agents import Agent, AgentServer, AgentSession, JobContext, ModelSettings, cli, llm
+from livekit.agents import (
+    Agent,
+    AgentServer,
+    AgentSession,
+    BackgroundAudioPlayer,
+    JobContext,
+    ModelSettings,
+    cli,
+    llm,
+)
 from livekit.plugins import sarvam, silero
 
-from vyasa.agent import breath, cadence
+from vyasa.agent import breath, cadence, music
 from vyasa.agent.convo import (
     REFUSAL_LINE,
     SILENCE_NUDGE,
@@ -263,6 +272,7 @@ async def entrypoint(ctx: JobContext) -> None:
         user_away_timeout=6.0,  # voice DNA: wait 4-6 s after a question before acting
     )
     turns: list[tuple[str, str]] = []
+    speaking = [False]  # agent is talking: the tanpura ducks
     silences = 0
     finished = asyncio.Event()
     ending = False
@@ -289,6 +299,7 @@ async def entrypoint(ctx: JobContext) -> None:
 
     @session.on("agent_state_changed")
     def _on_agent_state(ev) -> None:
+        speaking[0] = ev.new_state == "speaking"
         if ev.new_state == "listening" and agent.end_requested:
             asyncio.create_task(close_ritual(agent.end_reason))
 
@@ -323,6 +334,16 @@ async def entrypoint(ctx: JobContext) -> None:
         finished.set()  # absolute cap
 
     await session.start(agent=agent, room=ctx.room)
+    # The film's tanpura under the whole call, softer while Vyasa Ji speaks.
+    bgm: BackgroundAudioPlayer | None = None
+    if settings.call_music_level > 0:
+        try:
+            bgm = BackgroundAudioPlayer(ambient_sound=music.ambient(
+                24000, lambda: speaking[0], settings.call_music_level, settings.call_music_duck))
+            await bgm.start(room=ctx.room, agent_session=session)
+        except Exception:
+            log.exception("background music could not start; the call goes on without it")
+            bgm = None
     publish_stage("saans")  # the dots light up at once; the breath (after the first-call welcome) comes first
     guard = asyncio.create_task(time_guard())
 
@@ -367,6 +388,8 @@ async def entrypoint(ctx: JobContext) -> None:
                 await wisdom_svc.mark_status_checked(s, memory.status_event_id, utcnow())
     except Exception:
         log.exception("could not record wisdom for call %s", call_id)
+    if bgm is not None:
+        await bgm.aclose()
     await session.aclose()
     await ctx.delete_room()  # hangs up the SIP leg too
 
