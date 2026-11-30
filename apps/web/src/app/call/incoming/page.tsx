@@ -15,21 +15,25 @@ function Incoming() {
   const id = params.get('id')
   const first = params.get('first') === '1'
   const [snoozed, setSnoozed] = useState(false)
-  const preview = first ? 'Namaste. Pehli baat ke liye shukriya.' : 'Suprabhat. Kal aap beti se baat karne wali thin. Baat hui?'
+  const preview = first
+    ? 'Namaste. Aaj hamari pehli baat hai. Aaiye, aaram se baithiye.'
+    : 'Suprabhat. Kal aap beti se baat karne wale the. Baat hui?'
 
   return (
-    <main className="vj-screen" style={{ alignItems: 'center', textAlign: 'center' }}>
-      <p className="vj-label" style={{ marginTop: 16 }}>{t('morningTalk')}</p>
-      <div style={{ position: 'relative', width: 'min(72%, 280px)', marginTop: 24 }}>
+    <main className="vj-screen vj-fit" style={{ alignItems: 'center', textAlign: 'center' }}>
+      <div className="vj-scroll" style={{ alignItems: 'center', width: '100%' }}>
+      <p className="vj-label" style={{ marginTop: 8 }}>{t('morningTalk')}</p>
+      <div className="vj-fit-art" style={{ position: 'relative', ['--vj-art-vh' as string]: '30dvh', ['--vj-art-ratio' as string]: '1', marginTop: 8 }}>
         <span aria-hidden="true" style={{ position: 'absolute', inset: '8% 12%', borderRadius: '50%', background: 'var(--vj-accent-tint)', animation: 'vj-ring 2.4s ease-out infinite' }} />
         <div style={{ position: 'relative' }}><VyasaJi view="portrait" state="greeting" /></div>
       </div>
-      <h1 style={{ fontFamily: 'var(--vj-font-family-display)', fontWeight: 400, fontSize: 'var(--vj-font-size-display)', lineHeight: 1, marginTop: 16 }}>{t('wordmark')}</h1>
+      <h1 style={{ fontFamily: 'var(--vj-font-family-display)', fontWeight: 400, fontSize: 'var(--vj-font-size-display)', lineHeight: 1, marginTop: 8 }}>{t('wordmark')}</h1>
       <p className="vj-secondary vj-body-lg" style={{ fontWeight: 700 }}>{t('calling')}</p>
       <div className="vj-panel" style={{ marginTop: 8 }}>
         <p>&ldquo;{preview}&rdquo;</p>
       </div>
-      <div className="vj-grow" />
+      </div>
+      <div className="vj-actions" style={{ width: '100%' }}>
       {snoozed && <p style={{ fontWeight: 800 }}>{t('snoozed')}</p>}
       <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', padding: '0 8px' }}>
         <div className="vj-stack-1" style={{ alignItems: 'center' }}>
@@ -52,6 +56,7 @@ function Incoming() {
           </Link>
           <span style={{ fontWeight: 800, fontSize: 'var(--vj-font-size-label)' }}>{t('answer')}</span>
         </div>
+      </div>
       </div>
     </main>
   )

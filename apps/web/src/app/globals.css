@@ -19,6 +19,15 @@ a { color: inherit; }
 
 /* Screen: v2's single column, full height, safe area at the bottom. */
 .vj-screen { min-height: 100dvh; gap: var(--vj-space-2); padding-bottom: max(var(--vj-space-3), env(safe-area-inset-bottom)); }
+/* Flow screens: exactly the visible height (dvh follows Safari's toolbars), content scrolls,
+   the primary action is always in the first fold. Text slides behind the button under a fade. */
+.vj-screen.vj-fit { height: 100dvh; min-height: 0; overflow: hidden; padding-bottom: 0; }
+.vj-screen.vj-fit > .vj-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--vj-space-2); padding-bottom: var(--vj-space-3); scrollbar-width: none; }
+.vj-screen.vj-fit > .vj-scroll::-webkit-scrollbar { display: none; }
+.vj-actions { position: relative; flex-shrink: 0; display: flex; flex-direction: column; gap: var(--vj-space-1); padding: var(--vj-space-1) 0 max(var(--vj-space-3), env(safe-area-inset-bottom)); background: var(--vj-bg-page); }
+.vj-actions::before { content: ''; position: absolute; left: 0; right: 0; top: -32px; height: 32px; background: linear-gradient(to bottom, transparent, var(--vj-bg-page)); pointer-events: none; }
+/* Art in a fitted screen shrinks with the viewport so it never pushes the action off screen. */
+.vj-fit-art { width: min(100%, calc(var(--vj-art-vh, 34dvh) * var(--vj-art-ratio, .88))); margin: 0 auto; flex-shrink: 0; }
 .vj-grow { flex: 1 1 auto; }
 .vj-center { text-align: center; }
 .vj-stack { display: flex; flex-direction: column; gap: var(--vj-space-2); }

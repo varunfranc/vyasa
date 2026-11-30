@@ -25,7 +25,8 @@ export default function AfterCall() {
   const dur = c?.duration_s ? `${Math.floor(c.duration_s / 60)} min ${c.duration_s % 60} sec` : ''
 
   return (
-    <main className="vj-screen">
+    <main className="vj-screen vj-fit">
+      <div className="vj-scroll">
       <div className="vj-row-between vj-caption" style={{ minHeight: 40 }}>
         <span>{c ? `${t('day')} ${c.day_number} / 21` : ''}</span>
         <span>{dur}</span>
@@ -51,9 +52,11 @@ export default function AfterCall() {
           <span className="vj-key">{hm(r.remind_at)}</span>
         </section>
       ))}
-      <div className="vj-grow" />
+      </div>
+      <div className="vj-actions">
       <Link href="/home?bless=1" className="vj-btn">{t('sendBlessing')}</Link>
       <Link href="/home" className="vj-btn vj-btn--quiet" style={{ fontSize: 'var(--vj-font-size-body)' }}>{c?.next_call_label ?? ''}</Link>
+      </div>
     </main>
   )
 }

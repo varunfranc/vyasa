@@ -1,7 +1,8 @@
 'use client'
-// Getting to know you: Vyas asks one question at a time and answers each reply
-// briefly before the next. Voice first (browser speech recognition, Hindi),
-// big options as the fallback. Answers are saved with POST /v1/me/onboarding.
+// Getting to know you. Vyasa asks one thing at a time, answers what he heard,
+// pauses, and only then asks the next thing, the way an elder talks.
+// Voice first (browser speech recognition, Hindi) with words shown live as you speak;
+// typing or big options as the fallback. Saved with POST /v1/me/onboarding.
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api } from '@/lib/api'
@@ -12,106 +13,175 @@ import { Art, MicIcon } from '@/components/ui'
 
 type Field = 'name' | 'city' | 'household' | 'morning' | 'on_mind' | 'call_time' | 'wants_panchang'
 type L3 = Record<Language, string>
-type Q = { field: Field; key: L3; q: L3; opts: { value: string; label: L3; reply: L3 }[]; free?: (a: string) => L3; grid?: boolean }
+type Opt = { value: string; label: L3; reply: L3 }
+type Q = { field: Field; q: L3; opts: Opt[]; free?: (a: string) => L3; placeholder?: L3; grid?: boolean }
 
-const o = (value: string, label: L3, reply: L3) => ({ value, label, reply })
+const o = (value: string, label: L3, reply: L3): Opt => ({ value, label, reply })
 const same = (s: string): L3 => ({ hinglish: s, hindi: s, en: s })
 const withJi = (n: string) => (/\bji$|जी$/i.test(n.trim()) ? n.trim() : `${n.trim()} ji`)
 
+// Vyasa's voice: calm, unhurried, warm without being chatty. He reflects one
+// small thing back, then moves on. Never "great!", never exclamation marks.
 const QUESTIONS: Q[] = [
   {
     field: 'name',
-    key: { hinglish: 'Naam', hindi: 'नाम', en: 'Name' },
-    q: { hinglish: 'Aapko kis naam se bulaun?', hindi: 'आपको किस नाम से बुलाऊँ?', en: 'What should I call you?' },
+    q: { hinglish: 'Aapko kis naam se pukaarun?', hindi: 'आपको किस नाम से पुकारूँ?', en: 'What name shall I call you by?' },
     opts: [],
-    free: (a) => ({ hinglish: `${withJi(a)}. Bahut sundar naam hai.`, hindi: `${withJi(a)}। बहुत सुंदर नाम है।`, en: `${withJi(a)}. A lovely name.` }),
+    placeholder: same('Sunita'),
+    free: (a) => ({
+      hinglish: `${withJi(a)}. Naam mein hi apnapan hai.`,
+      hindi: `${withJi(a)}। नाम में ही अपनापन है।`,
+      en: `${withJi(a)}. There is warmth in that name.`,
+    }),
   },
   {
     field: 'city',
-    key: { hinglish: 'Shehar', hindi: 'शहर', en: 'City' },
-    q: { hinglish: 'Aap kahan se hain?', hindi: 'आप कहाँ से हैं?', en: 'Where are you from?' },
-    opts: [
-      o('Lucknow', same('Lucknow'), { hinglish: 'Lucknow. Pehle aap, pehle aap wala shehar.', hindi: 'लखनऊ। पहले आप, पहले आप वाला शहर।', en: 'Lucknow. The city of "after you".' }),
-      o('Jaipur', same('Jaipur'), { hinglish: 'Jaipur. Gulabi subah ki baat hi kuch aur hai.', hindi: 'जयपुर। गुलाबी सुबह की बात ही कुछ और है।', en: 'Jaipur. Pink mornings are something else.' }),
-      o('Indore', same('Indore'), { hinglish: 'Indore. Poha aur jalebi wali subah.', hindi: 'इंदौर। पोहा और जलेबी वाली सुबह।', en: 'Indore. Poha and jalebi mornings.' }),
-    ],
-    free: (a) => ({ hinglish: `Achha, ${a}. Wahan ki subah kaisi hoti hai, kabhi bataiyega.`, hindi: `अच्छा, ${a}। वहाँ की सुबह कैसी होती है, कभी बताइएगा।`, en: `${a}. Tell me about mornings there some day.` }),
+    q: { hinglish: 'Aur aap kis shehar mein rehte hain?', hindi: 'और आप किस शहर में रहते हैं?', en: 'And which city do you live in?' },
+    opts: [],
+    placeholder: same('Lucknow'),
+    free: (a) => ({
+      hinglish: `${a}. Har shehar ki subah ka apna rang hota hai. Kabhi wahan ki subah ke baare mein bataiyega.`,
+      hindi: `${a}। हर शहर की सुबह का अपना रंग होता है। कभी वहाँ की सुबह के बारे में बताइएगा।`,
+      en: `${a}. Every city has its own kind of morning. Tell me about yours some day.`,
+    }),
   },
   {
     field: 'household',
-    key: { hinglish: 'Ghar', hindi: 'घर', en: 'Home' },
-    q: { hinglish: 'Ghar mein aapke saath kaun kaun hai?', hindi: 'घर में आपके साथ कौन-कौन है?', en: 'Who lives with you?' },
+    q: { hinglish: 'Ghar mein aapke saath kaun-kaun rehta hai?', hindi: 'घर में आपके साथ कौन-कौन रहता है?', en: 'Who lives with you at home?' },
     opts: [
-      o('spouse_and_kids', { hinglish: 'Pati/Patni aur bachche', hindi: 'पति/पत्नी और बच्चे', en: 'Spouse and children' }, { hinglish: 'Achha. Ghar mein raunak rehti hogi.', hindi: 'अच्छा। घर में रौनक रहती होगी।', en: 'A lively home, then.' }),
-      o('kids_away', { hinglish: 'Bachche bahar rehte hain', hindi: 'बच्चे बाहर रहते हैं', en: 'Children live away' }, { hinglish: 'Unki yaad aati hogi. Unki baatein bhi kabhi sunaiyega.', hindi: 'उनकी याद आती होगी। उनकी बातें भी कभी सुनाइएगा।', en: 'You must miss them. Tell me about them some time.' }),
-      o('alone', { hinglish: 'Akele', hindi: 'अकेले', en: 'On my own' }, { hinglish: 'Main yahin hoon. Roz subah baat karenge.', hindi: 'मैं यहीं हूँ। रोज़ सुबह बात करेंगे।', en: 'I am here. We will talk every morning.' }),
+      o('spouse_and_kids', { hinglish: 'Pati/Patni aur bachche', hindi: 'पति/पत्नी और बच्चे', en: 'Spouse and children' }, {
+        hinglish: 'Bhara-poora ghar. Subah ki chai par kitni awaazein hoti hongi.',
+        hindi: 'भरा-पूरा घर। सुबह की चाय पर कितनी आवाज़ें होती होंगी।',
+        en: 'A full home. Morning chai must come with many voices.',
+      }),
+      o('kids_away', { hinglish: 'Bachche bahar rehte hain', hindi: 'बच्चे बाहर रहते हैं', en: 'Children live away' }, {
+        hinglish: 'Bachche door hon, to ghar thoda zyada shaant lagta hai. Unki baatein bhi kabhi sunaiyega.',
+        hindi: 'बच्चे दूर हों, तो घर थोड़ा ज़्यादा शांत लगता है। उनकी बातें भी कभी सुनाइएगा।',
+        en: 'When children are far, the house feels quieter. Tell me about them some time.',
+      }),
+      o('alone', { hinglish: 'Akele', hindi: 'अकेले', en: 'On my own' }, {
+        hinglish: 'Akele rehna aasaan nahi hota. Ab har subah main aapke saath rahunga.',
+        hindi: 'अकेले रहना आसान नहीं होता। अब हर सुबह मैं आपके साथ रहूँगा।',
+        en: 'Living alone is not easy. Now I will be with you every morning.',
+      }),
     ],
   },
   {
     field: 'morning',
-    key: { hinglish: 'Subah', hindi: 'सुबह', en: 'Morning' },
     q: { hinglish: 'Aapki subah kaise shuru hoti hai?', hindi: 'आपकी सुबह कैसे शुरू होती है?', en: 'How does your morning begin?' },
     opts: [
-      o('chai_puja', { hinglish: 'Chai aur puja', hindi: 'चाय और पूजा', en: 'Chai and prayer' }, { hinglish: 'Chai aur puja. Isse achhi shuruaat kya hogi.', hindi: 'चाय और पूजा। इससे अच्छी शुरुआत क्या होगी।', en: 'Chai and prayer. A good start.' }),
-      o('walk', { hinglish: 'Sair', hindi: 'सैर', en: 'A walk' }, { hinglish: 'Subah ki sair man ko halka karti hai.', hindi: 'सुबह की सैर मन को हल्का करती है।', en: 'A morning walk lightens the mind.' }),
-      o('housework', { hinglish: 'Ghar ka kaam', hindi: 'घर का काम', en: 'Housework' }, { hinglish: 'Toh subah thodi bhaag-daud wali hai.', hindi: 'तो सुबह थोड़ी भाग-दौड़ वाली है।', en: 'So mornings are busy.' }),
-      o('office', { hinglish: 'Office ki jaldi', hindi: 'ऑफ़िस की जल्दी', en: 'Rushing to work' }, { hinglish: 'Toh hum chhoti si baat karenge, jaldi wali.', hindi: 'तो हम छोटी सी बात करेंगे, जल्दी वाली।', en: 'Then we will keep it short.' }),
+      o('chai_puja', { hinglish: 'Chai aur puja', hindi: 'चाय और पूजा', en: 'Chai and prayer' }, {
+        hinglish: 'Chai aur puja. Isse sundar shuruaat aur kya hogi.',
+        hindi: 'चाय और पूजा। इससे सुंदर शुरुआत और क्या होगी।',
+        en: 'Chai and prayer. There is no gentler start.',
+      }),
+      o('walk', { hinglish: 'Sair', hindi: 'सैर', en: 'A walk' }, {
+        hinglish: 'Subah ki sair. Man bhi halka rehta hai, aur tan bhi.',
+        hindi: 'सुबह की सैर। मन भी हल्का रहता है, और तन भी।',
+        en: 'A morning walk. Light for the mind, and for the body.',
+      }),
+      o('housework', { hinglish: 'Ghar ka kaam', hindi: 'घर का काम', en: 'Housework' }, {
+        hinglish: 'Aap sabka dhyan rakhte hain. Ab thoda apna dhyan bhi rakhiyega.',
+        hindi: 'आप सबका ध्यान रखते हैं। अब थोड़ा अपना ध्यान भी रखिएगा।',
+        en: 'You look after everyone. Now look after yourself a little too.',
+      }),
+      o('office', { hinglish: 'Office ki jaldi', hindi: 'ऑफ़िस की जल्दी', en: 'Rushing to work' }, {
+        hinglish: 'Jaldi wali subah. To hum baat chhoti rakhenge, par roz rakhenge.',
+        hindi: 'जल्दी वाली सुबह। तो हम बात छोटी रखेंगे, पर रोज़ रखेंगे।',
+        en: 'A rushed morning. Then we will keep it short, but every day.',
+      }),
     ],
   },
   {
     field: 'on_mind',
-    key: { hinglish: 'Man mein', hindi: 'मन में', en: 'On your mind' },
-    q: { hinglish: 'Aajkal man mein sabse zyada kya rehta hai?', hindi: 'आजकल मन में सबसे ज़्यादा क्या रहता है?', en: 'What is on your mind most these days?' },
+    q: { hinglish: 'Aajkal man mein sabse zyada kya rehta hai?', hindi: 'आजकल मन में सबसे ज़्यादा क्या रहता है?', en: 'What stays on your mind most these days?' },
     opts: [
-      o('children', { hinglish: 'Bachchon ki chinta', hindi: 'बच्चों की चिंता', en: 'Worry about children' }, { hinglish: 'Yeh chinta pyaar se aati hai. Ispar roz thoda baat karenge.', hindi: 'यह चिंता प्यार से आती है। इस पर रोज़ थोड़ा बात करेंगे।', en: 'That worry comes from love. We will talk about it, a little each day.' }),
-      o('health', { hinglish: 'Sehat', hindi: 'सेहत', en: 'Health' }, { hinglish: 'Sehat ki baat doctor sahab se, aur man ki baat mujhse.', hindi: 'सेहत की बात डॉक्टर साहब से, और मन की बात मुझसे।', en: 'Health with the doctor, and the heart with me.' }),
-      o('lonely', { hinglish: 'Akelapan', hindi: 'अकेलापन', en: 'Loneliness' }, { hinglish: 'Aap akele nahi hain. Roz subah main aapse baat karunga.', hindi: 'आप अकेले नहीं हैं। रोज़ सुबह मैं आपसे बात करूँगा।', en: 'You are not alone. I will talk with you every morning.' }),
-      o('nothing', { hinglish: 'Kuch khaas nahi', hindi: 'कुछ ख़ास नहीं', en: 'Nothing much' }, { hinglish: 'Yeh to achhi baat hai.', hindi: 'यह तो अच्छी बात है।', en: 'That is good to hear.' }),
+      o('children', { hinglish: 'Bachchon ki chinta', hindi: 'बच्चों की चिंता', en: 'Worry about children' }, {
+        hinglish: 'Bachchon ki chinta pyaar se hi aati hai. Is par hum dheere-dheere baat karenge.',
+        hindi: 'बच्चों की चिंता प्यार से ही आती है। इस पर हम धीरे-धीरे बात करेंगे।',
+        en: 'Worry for children comes from love. We will talk about it, slowly.',
+      }),
+      o('health', { hinglish: 'Sehat', hindi: 'सेहत', en: 'Health' }, {
+        hinglish: 'Sehat ki baat doctor sahab se, aur man ki baat mujhse. Dono zaroori hain.',
+        hindi: 'सेहत की बात डॉक्टर साहब से, और मन की बात मुझसे। दोनों ज़रूरी हैं।',
+        en: 'Health with the doctor, and the heart with me. Both matter.',
+      }),
+      o('lonely', { hinglish: 'Akelapan', hindi: 'अकेलापन', en: 'Loneliness' }, {
+        hinglish: 'Akelapan bhaari hota hai. Ab aap akele nahi hain, roz subah main aapse baat karunga.',
+        hindi: 'अकेलापन भारी होता है। अब आप अकेले नहीं हैं, रोज़ सुबह मैं आपसे बात करूँगा।',
+        en: 'Loneliness is heavy. You are not alone now; I will talk with you every morning.',
+      }),
+      o('nothing', { hinglish: 'Kuch khaas nahi', hindi: 'कुछ ख़ास नहीं', en: 'Nothing much' }, {
+        hinglish: 'Yeh achhi baat hai. Shaant man sabse badi poonji hai.',
+        hindi: 'यह अच्छी बात है। शांत मन सबसे बड़ी पूँजी है।',
+        en: 'That is good. A calm mind is the greatest wealth.',
+      }),
     ],
   },
   {
     field: 'call_time',
-    key: { hinglish: 'Baat ka samay', hindi: 'बात का समय', en: 'Talk time' },
     q: {
-      hinglish: 'Aapse roz thodi baat ho jaaye, to achha lagega. Subah kis samay fursat hoti hai?',
-      hindi: 'आपसे रोज़ थोड़ी बात हो जाए, तो अच्छा लगेगा। सुबह किस समय फ़ुर्सत होती है?',
-      en: 'I would like to talk with you a little every day. When are you free in the morning?',
+      hinglish: 'Roz subah thodi baat ho jaaye, to achha lagega. Aapko kis samay fursat hoti hai?',
+      hindi: 'रोज़ सुबह थोड़ी बात हो जाए, तो अच्छा लगेगा। आपको किस समय फ़ुर्सत होती है?',
+      en: 'It would be good to talk a little every morning. When are you usually free?',
     },
     grid: true,
     opts: ['05:30', '06:00', '06:30', '07:00', '07:30', '08:00'].map((v) => {
       const s = v.replace(/^0/, '')
-      return o(v, same(s), { hinglish: `Theek hai. Roz subah ${s} baje main aapko phone karunga.`, hindi: `ठीक है। रोज़ सुबह ${s} बजे मैं आपको फ़ोन करूँगा।`, en: `All right. I will call you at ${s} every morning.` })
+      return o(v, same(s), {
+        hinglish: `Theek hai. Roz subah ${s} baje main aapko phone karunga.`,
+        hindi: `ठीक है। रोज़ सुबह ${s} बजे मैं आपको फ़ोन करूँगा।`,
+        en: `All right. I will call you at ${s} every morning.`,
+      })
     }),
   },
   {
     field: 'wants_panchang',
-    key: { hinglish: 'Tithi, panchang', hindi: 'तिथि, पंचांग', en: 'Tithi, panchang' },
-    q: { hinglish: 'Kya roz tithi aur panchang bhi bataun?', hindi: 'क्या रोज़ तिथि और पंचांग भी बताऊँ?', en: 'Shall I also tell you the tithi and panchang every day?' },
+    q: { hinglish: 'Aur kya roz tithi aur panchang bhi bataun?', hindi: 'और क्या रोज़ तिथि और पंचांग भी बताऊँ?', en: 'And shall I tell you the tithi and panchang each day?' },
     opts: [
-      o('yes', { hinglish: 'Ji, bataiye', hindi: 'जी, बताइए', en: 'Yes, please' }, { hinglish: 'Zaroor. Roz bataunga.', hindi: 'ज़रूर। रोज़ बताऊँगा।', en: 'Of course. Every day.' }),
-      o('no', { hinglish: 'Abhi rehne dijiye', hindi: 'अभी रहने दीजिए', en: 'Not now' }, { hinglish: 'Theek hai. Jab chahein, kah dijiyega.', hindi: 'ठीक है। जब चाहें, कह दीजिएगा।', en: 'All right. Just ask whenever you like.' }),
+      o('yes', { hinglish: 'Ji, bataiye', hindi: 'जी, बताइए', en: 'Yes, please' }, {
+        hinglish: 'Zaroor. Har subah bataunga.',
+        hindi: 'ज़रूर। हर सुबह बताऊँगा।',
+        en: 'Of course. Every morning.',
+      }),
+      o('no', { hinglish: 'Abhi rehne dijiye', hindi: 'अभी रहने दीजिए', en: 'Not now' }, {
+        hinglish: 'Theek hai. Jab man ho, kah dijiyega.',
+        hindi: 'ठीक है। जब मन हो, कह दीजिएगा।',
+        en: 'All right. Just ask whenever you wish.',
+      }),
     ],
   },
 ]
 
 type Answer = { value: string; label: string; reply: string }
+type Mic = 'idle' | 'listening' | 'missed'
 
 // Minimal typing for the browser speech API (not in lib.dom for all targets).
-type Rec = { lang: string; interimResults: boolean; maxAlternatives: number; start(): void; stop(): void; onresult: ((e: { results: { 0: { 0: { transcript: string } } } }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null }
+type RecResult = { 0: { transcript: string }; isFinal: boolean }
+type Rec = {
+  lang: string; interimResults: boolean; maxAlternatives: number; continuous: boolean
+  start(): void; stop(): void; abort(): void
+  onresult: ((e: { results: ArrayLike<RecResult> }) => void) | null
+  onend: (() => void) | null; onerror: (() => void) | null
+}
 
 export default function OnboardingPage() {
   const { t, lang } = useT()
   const [answers, setAnswers] = useState<Answer[]>([])
-  const [listening, setListening] = useState(false)
+  // False while Vyasa is replying; the next question appears only after his pause.
+  const [asking, setAsking] = useState(true)
+  const [mic, setMic] = useState<Mic>('idle')
+  const [heard, setHeard] = useState('')
   const [typed, setTyped] = useState('')
-  const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const rec = useRef<Rec | null>(null)
+  const gotFinal = useRef(false)
   const endRef = useRef<HTMLDivElement>(null)
   const step = answers.length
-  const q = QUESTIONS[Math.min(step, QUESTIONS.length - 1)]
   const finished = step >= QUESTIONS.length
-  // Server says "no speech", client checks the browser; avoids a hydration mismatch.
+  const q = QUESTIONS[Math.min(step, QUESTIONS.length - 1)]
+
+  // Server says "no speech", the client checks the browser; avoids a hydration mismatch.
   const canListen = useSyncExternalStore(
     () => () => {},
     () => 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window,
@@ -120,53 +190,61 @@ export default function OnboardingPage() {
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-  }, [answers.length])
+  }, [answers.length, asking, heard])
 
-  // While a question is on screen, warm Vyas's reply + next question for each option,
-  // so whichever one is tapped plays without the 2-4 s first-render wait.
+  // First question on arrival; the rest are spoken after each reply.
   useEffect(() => {
-    if (finished) return
-    const nextQ = QUESTIONS[step + 1]
-    const after = nextQ ? nextQ.q[lang] : t('thanksKnow')
-    prefetchLines(q.opts.map((o) => `${o.reply[lang]} ${after}`), lang)
-  }, [step, lang, finished, q, t])
-
-  // First question is spoken on arrival; later ones are spoken from the answer tap.
-  useEffect(() => {
+    prefetchLines(QUESTIONS.map((x) => x.q[lang]), lang)
     speakLine(QUESTIONS[0].q[lang], lang)
-    return stopVoice
+    return () => {
+      stopVoice()
+      rec.current?.abort()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Warm each option's reply while the question is on screen, so it plays without a wait.
+  useEffect(() => {
+    if (!finished) prefetchLines(q.opts.map((x) => x.reply[lang]), lang)
+  }, [step, lang, finished, q])
+
   function answer(value: string, label: string) {
+    rec.current?.abort()
     const opt = q.opts.find((x) => x.value === value)
     const reply = opt ? opt.reply[lang] : q.free ? q.free(label)[lang] : ''
     const next = [...answers, { value, label, reply }]
     setAnswers(next)
     setTyped('')
-    setListening(false)
-    // Vyas answers, then asks the next question (spoken inside this tap, so audio is allowed).
+    setHeard('')
+    setMic('idle')
+    setAsking(false)
     const nextQ = QUESTIONS[next.length]
-    speakLine([reply, nextQ ? nextQ.q[lang] : t('thanksKnow')].filter(Boolean).join(' '), lang)
+    const following = nextQ ? nextQ.q[lang] : t('thanksKnow')
+    // His reply, a calm pause, then the next question appears and is spoken.
+    speakLine(reply, lang, () => {
+      setTimeout(() => {
+        setAsking(true)
+        speakLine(following, lang)
+      }, 900)
+    })
     if (next.length === QUESTIONS.length) save(next)
   }
 
   function matchSpoken(text: string) {
     const lower = text.toLowerCase()
-    const hit = q.opts.find((x) => Object.values(x.label).some((l) => lower.includes(l.toLowerCase())) || lower.includes(x.value.toLowerCase()))
+    const hit = q.opts.find((x) => Object.values(x.label).some((l) => lower.includes(l.toLowerCase())))
     if (hit) return answer(hit.value, hit.label[lang])
     if (q.field === 'call_time') {
       const m = lower.match(/(\d{1,2})[:.\s]?(\d{2})?/)
       if (m) return answer(`${m[1].padStart(2, '0')}:${m[2] ?? '00'}`, `${m[1]}:${m[2] ?? '00'}`)
     }
-    if (q.free || !q.opts.length) return answer(text, text)
     answer(text, text)
   }
 
   function tapMic() {
-    stopVoice() // don't let Vyas talk over the person
-    if (listening) {
-      rec.current?.stop()
+    stopVoice() // never let Vyasa talk over the person
+    if (mic === 'listening') {
+      rec.current?.stop() // "Ho gaya": finish now; the result arrives in onresult/onend
       return
     }
     const W = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec }
@@ -174,27 +252,47 @@ export default function OnboardingPage() {
     if (!Ctor) return
     const r = new Ctor()
     r.lang = lang === 'en' ? 'en-IN' : 'hi-IN'
-    r.interimResults = false
+    r.interimResults = true // show the words as they are spoken
+    r.continuous = false // stops by itself after a pause
     r.maxAlternatives = 1
-    r.onresult = (e) => matchSpoken(e.results[0][0].transcript.trim())
-    r.onend = () => setListening(false)
-    r.onerror = () => setListening(false)
+    gotFinal.current = false
+    let latest = ''
+    r.onresult = (e) => {
+      let text = ''
+      for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript
+      latest = text.trim()
+      setHeard(latest)
+      const last = e.results[e.results.length - 1]
+      if (last.isFinal && latest && !gotFinal.current) {
+        gotFinal.current = true
+        matchSpoken(latest)
+      }
+    }
+    r.onend = () => {
+      if (gotFinal.current) return
+      if (latest) {
+        gotFinal.current = true
+        matchSpoken(latest)
+      } else setMic('missed')
+    }
+    r.onerror = () => {
+      if (!gotFinal.current) setMic('missed')
+    }
     rec.current = r
-    setListening(true)
+    setHeard('')
+    setMic('listening')
     r.start()
   }
 
   async function save(all: Answer[]) {
-    if (saved || saving) return
-    setSaving(true)
     const get = (f: Field) => all[QUESTIONS.findIndex((x) => x.field === f)]
     // The backend stores these as human text (shown on "Aapke baare mein", read into
-    // Vyas's prompt): a tapped option goes as its Roman Hinglish label, anything
+    // Vyasa's prompt): a tapped option goes as its Roman Hinglish label, anything
     // spoken or typed goes as the person's own words. Never the option id.
     const words = (f: Field) => {
       const a = get(f)
       if (!a) return undefined
-      const opt = QUESTIONS.find((x) => x.field === f)?.opts.find((o) => o.value === a.value)
+      const opt = QUESTIONS.find((x) => x.field === f)?.opts.find((x) => x.value === a.value)
       return opt ? opt.label.hinglish : a.label
     }
     const body: Onboarding = {
@@ -208,90 +306,86 @@ export default function OnboardingPage() {
       language: lang,
     }
     await api.onboarding(body).catch(() => null)
-    setSaving(false)
     setSaved(true)
   }
 
+  const micLabel = mic === 'listening' ? t('listening') : mic === 'missed' ? t('didntCatch') : t('pressAndSpeak')
+
   return (
-    <main className="vj-screen" style={{ gap: 12 }}>
+    <main className="vj-screen vj-fit" style={{ gap: 12 }}>
       <div className="vj-row-between" style={{ minHeight: 56 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Art id="A02" alt="Vyasa Ji" style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', background: 'var(--vj-halo)' }} />
-          <span className="vj-wordmark" style={{ fontSize: 26 }}>{t('wordmark')}</span>
+          <Art id="A02" alt="Vyasa Ji" style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover' }} />
+          <span className="vj-wordmark">{t('wordmark')}</span>
         </div>
-        <span className="vj-caption">{finished ? '' : `${t('progress')} · ${step + 1} / ${QUESTIONS.length}`}</span>
+        <span className="vj-caption">{finished ? '' : `${step + 1} / ${QUESTIONS.length}`}</span>
       </div>
-      <div style={{ height: 6, borderRadius: 999, background: 'var(--vj-color-line-200)', overflow: 'hidden' }} aria-hidden="true">
-        <div style={{ height: '100%', width: `${(Math.min(step, QUESTIONS.length) / QUESTIONS.length) * 100}%`, background: 'var(--vj-text-primary)', transition: 'width .4s' }} />
+      <div style={{ height: 6, borderRadius: 999, background: 'var(--vj-color-line-200)', overflow: 'hidden', flexShrink: 0 }} aria-hidden="true">
+        <div style={{ height: '100%', width: `${(Math.min(step, QUESTIONS.length) / QUESTIONS.length) * 100}%`, background: 'var(--vj-accent)', transition: 'width .4s' }} />
       </div>
 
-      {!finished && (
-        <>
-          <div className="vj-grow vj-stack" style={{ overflowY: 'auto', paddingTop: 16 }} aria-live="polite">
-            {answers.map((a, i) => (
-              <div key={i} className="vj-stack" style={{ gap: 10 }}>
-                <p className="vj-bubble-vyas">{QUESTIONS[i].q[lang]}</p>
-                <p className="vj-bubble-user">{a.label}</p>
-                <p className="vj-bubble-vyas">{a.reply}</p>
-              </div>
-            ))}
-            <p key={step} className="vj-bubble-vyas vj-bubble-vyas--now vj-fade-in">{q.q[lang]}</p>
-            <div ref={endRef} />
+      <div className="vj-scroll" aria-live="polite" style={{ paddingTop: 8 }}>
+        {answers.map((a, i) => (
+          <div key={i} className="vj-stack" style={{ gap: 10 }}>
+            <p className="vj-bubble-vyas">{QUESTIONS[i].q[lang]}</p>
+            <p className="vj-bubble-user">{a.label}</p>
+            <p className="vj-bubble-vyas vj-fade-in">{a.reply}</p>
           </div>
+        ))}
+        {asking && !finished && <p key={step} className="vj-bubble-vyas vj-bubble-vyas--now vj-fade-in">{q.q[lang]}</p>}
+        {asking && finished && <p className="vj-bubble-vyas vj-bubble-vyas--now vj-fade-in">{t('thanksKnow')}</p>}
+        {mic === 'listening' && heard && <p className="vj-bubble-user" style={{ opacity: 0.7 }}>{heard}…</p>}
+        <div ref={endRef} />
+      </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div style={{ position: 'relative', width: 72, height: 72, flexShrink: 0 }}>
-              {listening && <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'var(--vj-halo)', animation: 'vj-ring 1.4s ease-out infinite' }} />}
-              <button
-                onClick={tapMic}
-                disabled={!canListen}
-                aria-label={t('pressAndSpeak')}
-                style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: 0, background: 'var(--vj-accent)', color: 'var(--vj-on-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', opacity: canListen ? 1 : 0.4 }}
-              >
-                <MicIcon />
-              </button>
-            </div>
-            <div className="vj-stack-1" style={{ gap: 0 }}>
-              <span style={{ fontSize: 'var(--vj-font-size-body)', fontWeight: 800 }}>{listening ? t('listening') : t('pressAndSpeak')}</span>
-              <span className="vj-caption">{t('orChoose')}</span>
-            </div>
-          </div>
+      <div className="vj-actions">
+        {!asking && (
+          <p className="vj-caption vj-center" style={{ minHeight: 72, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{t('vyasaSpeakingWait')}</p>
+        )}
 
-          {q.opts.length > 0 ? (
-            <div style={q.grid ? { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 } : { display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {q.opts.map((x) => (
-                <button key={x.value} className="vj-chip" onClick={() => answer(x.value, x.label[lang])}>{x.label[lang]}</button>
-              ))}
-            </div>
-          ) : (
-            <form onSubmit={(e) => { e.preventDefault(); if (typed.trim()) answer(typed.trim(), typed.trim()) }} style={{ display: 'flex', gap: 8 }}>
-              <input className="vj-input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Sunita" aria-label={QUESTIONS[step].key[lang]} />
-              <button className="vj-chip" type="submit" style={{ flexShrink: 0 }}>{t('next')}</button>
-            </form>
-          )}
-        </>
-      )}
-
-      {finished && (
-        <>
-          <div className="vj-stack vj-fade-in" style={{ marginTop: 16 }}>
-            <p className="vj-bubble-vyas vj-bubble-vyas--now">{t('thanksKnow')}</p>
-            <section className="vj-panel vj-stack-1">
-              <span className="vj-label">{t('understood')}</span>
-              {QUESTIONS.map((x, i) => (
-                <div key={x.field} className="vj-row-between" style={{ fontSize: 'var(--vj-font-size-label)', fontWeight: 700 }}>
-                  <span className="vj-secondary">{x.key[lang]}</span>
-                  <span style={{ textAlign: 'right' }}>{answers[i]?.label}</span>
+        {asking && !finished && (
+          <>
+            {canListen && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                <div style={{ position: 'relative', width: 72, height: 72, flexShrink: 0 }}>
+                  {mic === 'listening' && <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'var(--vj-accent-tint)', animation: 'vj-ring 1.4s ease-out infinite' }} />}
+                  <button
+                    onClick={tapMic}
+                    aria-label={mic === 'listening' ? t('doneSpeaking') : t('pressAndSpeak')}
+                    style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: 0, background: 'var(--vj-accent)', color: 'var(--vj-on-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontWeight: 800, fontSize: 'var(--vj-font-size-label)' }}
+                  >
+                    {mic === 'listening' ? t('doneSpeaking') : <MicIcon />}
+                  </button>
                 </div>
-              ))}
-            </section>
-            <p className="vj-secondary" style={{ fontSize: 'var(--vj-font-size-label)' }}>{t('privacy')}</p>
-          </div>
-          <div className="vj-grow" />
-          <Link href="/call/incoming?first=1" className="vj-btn" aria-disabled={!saved}>{t('firstCallNow')}</Link>
-          <Link href="/home" className="vj-btn vj-btn--quiet">{t('startTomorrow')}</Link>
-        </>
-      )}
+                <div className="vj-stack-1" style={{ gap: 0 }}>
+                  <span style={{ fontSize: 'var(--vj-font-size-body)', fontWeight: 800 }}>{micLabel}</span>
+                  <span className="vj-caption">{mic === 'listening' ? t('micHint') : q.opts.length ? t('orChoose') : t('orType')}</span>
+                </div>
+              </div>
+            )}
+
+            {q.opts.length > 0 ? (
+              <div style={q.grid ? { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 } : { display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {q.opts.map((x) => (
+                  <button key={x.value} className="vj-chip" onClick={() => answer(x.value, x.label[lang])}>{x.label[lang]}</button>
+                ))}
+              </div>
+            ) : (
+              <form onSubmit={(e) => { e.preventDefault(); if (typed.trim()) answer(typed.trim(), typed.trim()) }} style={{ display: 'flex', gap: 8 }}>
+                <input className="vj-input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={q.placeholder?.[lang]} aria-label={q.q[lang]} />
+                <button className="vj-chip" type="submit" style={{ flexShrink: 0 }}>{t('next')}</button>
+              </form>
+            )}
+          </>
+        )}
+
+        {asking && finished && (
+          <>
+            <Link href="/call" className="vj-btn" aria-disabled={!saved}>{t('talkToVyasa')}</Link>
+            <Link href="/home" className="vj-btn vj-btn--quiet">{t('startTomorrow')}</Link>
+          </>
+        )}
+      </div>
     </main>
   )
 }

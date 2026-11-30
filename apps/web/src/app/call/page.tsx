@@ -88,7 +88,8 @@ function Call() {
     : mode === 'demo' || live.speaking ? 'speaking' : 'listening'
 
   return (
-    <main className="vj-screen" style={{ alignItems: 'center' }}>
+    <main className="vj-screen vj-fit" style={{ alignItems: 'center' }}>
+      <div className="vj-scroll" style={{ alignItems: 'center', width: '100%' }}>
       <p className="vj-label" style={{ marginTop: 8 }}>{t('morningTalk')}</p>
       <p style={{ fontFamily: 'var(--vj-font-family-display)', fontSize: 'var(--vj-font-size-title)', lineHeight: 1.1 }} aria-label="time">{mm}:{ss}</p>
       <div style={{ display: 'flex', gap: 8 }} role="img" aria-label={stageLabel}>
@@ -97,8 +98,8 @@ function Call() {
         ))}
       </div>
 
-      <div style={{ position: 'relative', width: 'min(50%, 200px)', margin: '4px 0' }}>
-                <VyasaJi view="portrait" state={vjState} />
+      <div className="vj-fit-art" style={{ ['--vj-art-vh' as string]: '24dvh', ['--vj-art-ratio' as string]: '1', margin: '4px auto' }}>
+        <VyasaJi view="portrait" state={vjState} />
       </div>
 
       <section className="vj-panel vj-panel--raised" style={{ width: '100%' }} aria-live="polite">
@@ -120,7 +121,8 @@ function Call() {
         </div>
       )}
 
-      <div className="vj-grow" />
+      </div>
+      <div className="vj-actions" style={{ width: '100%' }}>
       {mode === 'demo' && (
         <div className="vj-row-between" style={{ width: '100%' }}>
           <span className="vj-caption">{t('demoCall')}</span>
@@ -134,6 +136,7 @@ function Call() {
       )}
       <p className="vj-caption">{t('keepTalking')}</p>
       <button className="vj-btn vj-btn--secondary" onClick={end}>{t('endCall')}</button>
+      </div>
     </main>
   )
 }

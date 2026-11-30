@@ -1,8 +1,9 @@
 'use client'
-// Vyas introduces himself, one line at a time. He leads with listening;
+// Vyasa introduces himself, one line at a time. He leads with listening;
 // the daily call is only mentioned later, once he knows the person a little.
+// Layout: art and his words scroll; the action stays pinned in the first fold.
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useT } from '@/lib/i18n'
 import { prefetchLines, speakLine, stopVoice } from '@/lib/voice'
 import { VyasaJi } from '@/components/VyasaJi'
@@ -12,51 +13,67 @@ export default function Intro() {
   const { t, lang } = useT()
   const lines = t('introLines')
   const [n, setN] = useState(0)
+  const [speaking, setSpeaking] = useState(true)
+  const end = useRef<HTMLDivElement>(null)
   const done = n >= lines.length - 1
 
-  // Vyas says each line as it appears (the tap that brought us here, or "Aage suniye", unlocks audio).
   useEffect(() => {
     prefetchLines([...lines], lang)
   }, [lines, lang])
+  // Vyasa says each line as it appears (the tap that brought us here, or "Aage suniye", unlocks audio).
   useEffect(() => {
-    speakLine(lines[n], lang)
+    speakLine(lines[n], lang, () => setSpeaking(false))
+    end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [n, lang, lines])
   useEffect(() => stopVoice, [])
 
+  function next() {
+    setSpeaking(true)
+    setN(n + 1)
+  }
+  function again() {
+    setSpeaking(true)
+    speakLine(lines[n], lang, () => setSpeaking(false))
+  }
+
   return (
-    <main className="vj-screen">
+    <main className="vj-screen vj-fit">
       <TopBar wordmark right={<Link href="/signup" className="vj-btn vj-btn--quiet" style={{ width: 'auto', minHeight: 56, fontSize: 'var(--vj-font-size-label)', padding: '0 8px' }}>{t('skip')}</Link>} />
-      <div className="vj-grow" />
-      <div style={{ position: 'relative', width: 'min(62%, 250px)', margin: '0 auto' }}>
-        <VyasaJi view="full" state={done ? 'listening' : 'speaking'} />
+      <div className="vj-scroll">
+        <div className="vj-fit-art" style={{ ['--vj-art-vh' as string]: '34dvh', ['--vj-art-ratio' as string]: '.88' }}>
+          <VyasaJi view="full" state={speaking ? 'speaking' : 'listening'} />
+        </div>
+        <div className="vj-caption" style={{ display: 'flex', gap: 12, justifyContent: 'center', alignItems: 'center', minHeight: 32 }}>
+          {speaking && <Bars />}
+          <span>{speaking ? t('vyasSpeaking') : t('waitingForYou')}</span>
+          {!speaking && (
+            <button className="vj-btn vj-btn--quiet" style={{ width: 'auto', minHeight: 44, padding: 0, fontSize: 'var(--vj-font-size-caption)' }} onClick={again}>
+              {t('hearAgain')}
+            </button>
+          )}
+        </div>
+        <div className="vj-stack" aria-live="polite">
+          {lines.slice(0, n + 1).map((l, i) => (
+            <p
+              key={i}
+              className={i === n ? 'vj-fade-in' : undefined}
+              style={i === n
+                ? { fontSize: 'var(--vj-font-size-body-lg)', fontWeight: 800, lineHeight: 1.45 }
+                : { fontSize: 'var(--vj-font-size-body)', color: 'var(--vj-text-secondary)', lineHeight: 1.45 }}
+            >
+              {l}
+            </p>
+          ))}
+          <div ref={end} />
+        </div>
       </div>
-      <div className="vj-center vj-caption" style={{ display: 'flex', gap: 8, justifyContent: 'center', alignItems: 'center', minHeight: 28 }}>
-        {!done && <Bars />}
-        {done ? t('waitingForYou') : t('vyasSpeaking')}
+      <div className="vj-actions">
+        {done ? (
+          <Link href="/signup" className="vj-btn">{t('yesSure')}</Link>
+        ) : (
+          <button className="vj-btn vj-btn--secondary" onClick={next}>{t('listenMore')}</button>
+        )}
       </div>
-      <button className="vj-btn vj-btn--quiet" style={{ alignSelf: 'center', width: 'auto', fontSize: 'var(--vj-font-size-label)' }} onClick={() => speakLine(lines[n], lang)}>
-        {t('hearAgain')}
-      </button>
-      <div className="vj-grow" style={{ minHeight: 24 }} />
-      <div className="vj-stack" aria-live="polite">
-        {lines.slice(0, n + 1).map((l, i) => i < n - 1 ? null : (
-          <p
-            key={i}
-            className={i === n ? 'vj-fade-in' : undefined}
-            style={i === n
-              ? { fontSize: 'var(--vj-font-size-body-lg)', fontWeight: 800, lineHeight: 1.45 }
-              : { fontSize: 'var(--vj-font-size-body)', color: 'var(--vj-text-secondary)', lineHeight: 1.45 }}
-          >
-            {l}
-          </p>
-        ))}
-      </div>
-      <div style={{ height: 16 }} />
-      {done ? (
-        <Link href="/signup" className="vj-btn">{t('yesSure')}</Link>
-      ) : (
-        <button className="vj-btn vj-btn--secondary" onClick={() => setN(n + 1)}>{t('listenMore')}</button>
-      )}
     </main>
   )
 }

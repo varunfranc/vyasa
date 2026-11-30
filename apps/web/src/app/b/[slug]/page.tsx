@@ -39,7 +39,8 @@ export default function BlessingPage({ params }: { params: Promise<{ slug: strin
   }
 
   return (
-    <main className="vj-screen">
+    <main className="vj-screen vj-fit">
+      <div className="vj-scroll">
       <div className="vj-row-between" style={{ minHeight: 48 }}>
         <Wordmark size={32} />
         <div style={{ display: 'flex', gap: 2, background: 'var(--vj-bg-sunken)', borderRadius: 999, padding: 4 }}>
@@ -49,9 +50,9 @@ export default function BlessingPage({ params }: { params: Promise<{ slug: strin
         </div>
       </div>
 
-      <Art id="B02" alt="" style={{ width: 'min(34%, 140px)', margin: '0 auto' }} />
+      <Art id="B02" alt="" style={{ width: 'min(22%, 88px)', margin: '0 auto' }} />
       <p className="vj-label vj-center">{b ? `${b.recipient_name}, ${t('blessingFor')}` : ''}</p>
-      <h1 className="vj-title vj-center" style={{ fontSize: 30 }}>{b ? `${b.sender_name} ${t('blessingSent')}` : ''}</h1>
+      <h1 className="vj-title vj-center" style={{ fontSize: 24 }}>{b ? `${b.sender_name} ${t('blessingSent')}` : ''}</h1>
 
       <section className="vj-panel vj-panel--raised vj-stack">
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -73,11 +74,13 @@ export default function BlessingPage({ params }: { params: Promise<{ slug: strin
         {b?.audio_url && <audio ref={audio} src={b.audio_url} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} preload="none" />}
       </section>
 
-      <div className="vj-grow" />
+      </div>
+      <div className="vj-actions">
       <StatusChips />
       <Link href={`/signup?ref=${encodeURIComponent(slug)}`} className="vj-btn">{t('wantCall')}</Link>
       <Link href="/gift" className="vj-btn vj-btn--quiet" style={{ fontSize: 'var(--vj-font-size-body)' }}>{t('sendToParents')}</Link>
       <p className="vj-caption vj-center">{t('trust')}</p>
+      </div>
     </main>
   )
 }
