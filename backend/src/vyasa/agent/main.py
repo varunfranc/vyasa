@@ -53,6 +53,24 @@ def utcnow() -> datetime:
     return datetime.now(UTC)
 
 
+class ClaudeViaLLMNode(llm.LLM):
+    """Placeholder so LiveKit treats the session as having an LLM. Without one, LiveKit 1.9 refuses
+    generate_reply() ("trying to generate reply without an LLM model") and silently skips replying
+    to the user's turns. Every word actually comes from VyasJi.llm_node, which calls Claude itself,
+    so chat() is never used."""
+
+    @property
+    def model(self) -> str:
+        return get_settings().claude_model
+
+    @property
+    def provider(self) -> str:
+        return "anthropic"
+
+    def chat(self, **kwargs):  # noqa: ANN003, ANN201
+        raise NotImplementedError("Vyas Ji's replies come from VyasJi.llm_node")
+
+
 class VyasJi(Agent):
     def __init__(self, person: PersonContext, max_s: float, on_stage: Callable[[str], None]) -> None:
         super().__init__(instructions="(managed in llm_node)")
@@ -144,6 +162,7 @@ async def entrypoint(ctx: JobContext) -> None:
     agent = VyasJi(person, max_s, publish_stage)
     lang_code = LANGUAGE_CODES[language]
     session = AgentSession(
+        llm=ClaudeViaLLMNode(),  # required by LiveKit; replies still come from llm_node
         vad=silero.VAD.load(),
         stt=sarvam.STT(language=lang_code, model=settings.sarvam_stt_model),
         tts=sarvam.TTS(target_language_code=lang_code, model=settings.sarvam_tts_model,

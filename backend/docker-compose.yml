@@ -73,6 +73,7 @@ services:
   agent:
     <<: *backend
     command: ["vyasa-agent", "start"]
+    stop_grace_period: 90s  # a redeploy lets live calls finish instead of killing them mid-sentence
     # Shares the LiveKit server's network so the media address it advertises (127.0.0.1) is
     # reachable from the agent as well as from the browser on the host.
     network_mode: "service:livekit"
