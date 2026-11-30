@@ -1,0 +1,209 @@
+'use client'
+// Hinglish (Roman script) is the default; Hindi (Devanagari) and English are options.
+// Copy follows brand/voice: always "aap", respectful imperatives, no AI talk,
+// Vyas refers to himself as "Vyas"; the app calls him "Vyas ji".
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import type { Language } from './types'
+
+const dict = {
+  wordmark: { hinglish: 'व्यास जी', hindi: 'व्यास जी', en: 'व्यास जी' },
+  splashLine: { hinglish: 'Yeh subah aapke liye rakhi hai', hindi: 'यह सुबह आपके लिए रखी है', en: 'This morning was kept for you' },
+  tapAnywhere: { hinglish: 'Kahin bhi chhuiye', hindi: 'कहीं भी छुइए', en: 'Tap anywhere' },
+  skip: { hinglish: 'Chhod dijiye', hindi: 'छोड़ दीजिए', en: 'Skip' },
+  back: { hinglish: 'Wapas', hindi: 'वापस', en: 'Back' },
+  next: { hinglish: 'Aage', hindi: 'आगे', en: 'Next' },
+  listenMore: { hinglish: 'Aage suniye', hindi: 'आगे सुनिए', en: 'Keep listening' },
+  yesSure: { hinglish: 'Ji, zaroor', hindi: 'जी, ज़रूर', en: 'Yes, of course' },
+  vyasSpeaking: { hinglish: 'Vyas ji bol rahe hain', hindi: 'व्यास जी बोल रहे हैं', en: 'Vyas ji is speaking' },
+  waitingForYou: { hinglish: 'Aapke jawaab ka intezaar', hindi: 'आपके जवाब का इंतज़ार', en: 'Waiting for you' },
+
+  introLines: {
+    hinglish: [
+      'Namaste. Main Vyas hoon.',
+      'Kehte hain, har kisi ke paas sunane ko bahut kuch hota hai. Bas koi sunne wala chahiye.',
+      'Aapki baatein, aapki yaadein, aapke din ki chhoti-badi baatein. Main yeh sab sunna chahta hoon.',
+      'Jaldi kuch nahi hai. Aaram se, chai ke saath.',
+      'Toh pehle, ek doosre ko thoda jaan lein?',
+    ],
+    hindi: [
+      'नमस्ते। मैं व्यास हूँ।',
+      'कहते हैं, हर किसी के पास सुनाने को बहुत कुछ होता है। बस कोई सुनने वाला चाहिए।',
+      'आपकी बातें, आपकी यादें, आपके दिन की छोटी-बड़ी बातें। मैं यह सब सुनना चाहता हूँ।',
+      'जल्दी कुछ नहीं है। आराम से, चाय के साथ।',
+      'तो पहले, एक दूसरे को थोड़ा जान लें?',
+    ],
+    en: [
+      'Namaste. I am Vyas.',
+      'They say everyone has so much to share. They just need someone to listen.',
+      'Your stories, your memories, the small and big things of your day. I want to hear all of it.',
+      'There is no hurry. Slowly, over chai.',
+      'So first, shall we get to know each other a little?',
+    ],
+  },
+
+  signupTitle: { hinglish: 'Aapka WhatsApp number', hindi: 'आपका WhatsApp नंबर', en: 'Your WhatsApp number' },
+  signupBody: {
+    hinglish: 'Yahi aapki pehchaan hai. WhatsApp par "Namaste" bhejiye, bas. Koi password nahi, koi OTP nahi.',
+    hindi: 'यही आपकी पहचान है। WhatsApp पर "नमस्ते" भेजिए, बस। कोई पासवर्ड नहीं, कोई OTP नहीं।',
+    en: 'This is how we know you. Just send "Namaste" on WhatsApp. No password, no OTP.',
+  },
+  signupNever: {
+    hinglish: 'Vyas ji kabhi OTP, PIN ya Aadhaar nahi maangenge',
+    hindi: 'व्यास जी कभी OTP, PIN या आधार नहीं माँगेंगे',
+    en: 'Vyas ji will never ask for an OTP, PIN or Aadhaar',
+  },
+  signupCta: { hinglish: 'WhatsApp se judiye', hindi: 'WhatsApp से जुड़िए', en: 'Continue with WhatsApp' },
+  signupWaiting: { hinglish: 'WhatsApp par "Namaste" bhej dijiye', hindi: 'WhatsApp पर "नमस्ते" भेज दीजिए', en: 'Send "Namaste" on WhatsApp' },
+  signupWaitingBody: {
+    hinglish: 'Sandesh pehle se likha hai. Bhejiye aur yahan laut aaiye, hum apne aap aage badh jayenge.',
+    hindi: 'संदेश पहले से लिखा है। भेजिए और यहाँ लौट आइए, हम अपने आप आगे बढ़ जाएँगे।',
+    en: 'The message is already written. Send it and come back here, we will move on by ourselves.',
+  },
+  openWhatsAppAgain: { hinglish: 'WhatsApp phir kholiye', hindi: 'WhatsApp फिर खोलिए', en: 'Open WhatsApp again' },
+  demoWithoutWa: { hinglish: 'WhatsApp ke bina dekhiye (demo)', hindi: 'WhatsApp के बिना देखिए (डेमो)', en: 'Try without WhatsApp (demo)' },
+  demoSent: { hinglish: 'Bhej diya (demo)', hindi: 'भेज दिया (डेमो)', en: 'Sent (demo)' },
+  joined: { hinglish: 'Jud gaye', hindi: 'जुड़ गए', en: 'Connected' },
+  saveNumber: {
+    hinglish: 'Vyas ji ka number "Vyas ji" naam se save kar lijiye, taaki subah ki call pehchaan sakein.',
+    hindi: 'व्यास जी का नंबर "व्यास जी" नाम से सेव कर लीजिए, ताकि सुबह की कॉल पहचान सकें।',
+    en: 'Save Vyas ji\'s number as "Vyas ji" so you recognise the morning call.',
+  },
+
+  progress: { hinglish: 'Pehchaan', hindi: 'पहचान', en: 'Getting to know you' },
+  pressAndSpeak: { hinglish: 'Dabaiye aur boliye', hindi: 'दबाइए और बोलिए', en: 'Press and speak' },
+  listening: { hinglish: 'Sun raha hoon…', hindi: 'सुन रहा हूँ…', en: 'Listening…' },
+  orChoose: { hinglish: 'Ya neeche se chuniye', hindi: 'या नीचे से चुनिए', en: 'Or choose below' },
+  understood: { hinglish: 'Maine yeh samjha', hindi: 'मैंने यह समझा', en: 'What I understood' },
+  thanksKnow: {
+    hinglish: 'Shukriya. Ab main aapko thoda jaanta hoon. Kuch galat ho, to kabhi bhi bata dijiyega.',
+    hindi: 'शुक्रिया। अब मैं आपको थोड़ा जानता हूँ। कुछ गलत हो, तो कभी भी बता दीजिएगा।',
+    en: 'Thank you. Now I know you a little. If anything is wrong, just tell me any time.',
+  },
+  privacy: {
+    hinglish: 'Aapki baatein sirf aapki rehti hain. Na bechi jaati hain, na dikhayi jaati hain. Call ki awaaz 24 ghante mein mita di jaati hai.',
+    hindi: 'आपकी बातें सिर्फ़ आपकी रहती हैं। न बेची जाती हैं, न दिखाई जाती हैं। कॉल की आवाज़ 24 घंटे में मिटा दी जाती है।',
+    en: 'Your words stay yours. Never sold, never shown. Call audio is deleted within 24 hours.',
+  },
+  firstCallNow: { hinglish: 'Pehli baat abhi kijiye', hindi: 'पहली बात अभी कीजिए', en: 'Have the first talk now' },
+  startTomorrow: { hinglish: 'Kal subah se shuru kijiye', hindi: 'कल सुबह से शुरू कीजिए', en: 'Start tomorrow morning' },
+
+  morningTalk: { hinglish: 'Subah ki baatcheet', hindi: 'सुबह की बातचीत', en: 'Morning talk' },
+  calling: { hinglish: 'call kar rahe hain', hindi: 'कॉल कर रहे हैं', en: 'is calling' },
+  later: { hinglish: 'Thodi der mein', hindi: 'थोड़ी देर में', en: 'A little later' },
+  answer: { hinglish: 'Uthaiye', hindi: 'उठाइए', en: 'Answer' },
+  snoozed: { hinglish: 'Theek hai. Das minute baad phir call karunga.', hindi: 'ठीक है। दस मिनट बाद फिर कॉल करूँगा।', en: 'All right. I will call again in ten minutes.' },
+  endCall: { hinglish: 'Samaapt kijiye', hindi: 'समाप्त कीजिए', en: 'End' },
+  keepTalking: { hinglish: 'Aur baat karni ho to bas boliye', hindi: 'और बात करनी हो तो बस बोलिए', en: 'Want to talk more? Just keep speaking' },
+  you: { hinglish: 'Aap', hindi: 'आप', en: 'You' },
+  demoCall: { hinglish: 'Demo baatcheet', hindi: 'डेमो बातचीत', en: 'Demo talk' },
+  nextPart: { hinglish: 'Agla hissa', hindi: 'अगला हिस्सा', en: 'Next part' },
+  connecting: { hinglish: 'Jod rahe hain…', hindi: 'जोड़ रहे हैं…', en: 'Connecting…' },
+
+  stage_saans: { hinglish: 'Saans', hindi: 'साँस', en: 'Breath' },
+  stage_vichaar: { hinglish: 'Aaj ka vichaar', hindi: 'आज का विचार', en: "Today's thought" },
+  stage_baatcheet: { hinglish: 'Baatcheet', hindi: 'बातचीत', en: 'Talk' },
+  stage_aaj: { hinglish: 'Aaj ka din', hindi: 'आज का दिन', en: 'Your day' },
+  stage_shaam: { hinglish: 'Aaj shaam ke liye', hindi: 'आज शाम के लिए', en: 'For this evening' },
+  stage_closing: { hinglish: 'Vidaai', hindi: 'विदाई', en: 'Goodbye' },
+
+  thoughtTitle: { hinglish: 'Aaj ka vichaar', hindi: 'आज का विचार', en: "Today's thought" },
+  twoLines: { hinglish: 'Do panktiyan', hindi: 'दो पंक्तियाँ', en: 'Two lines' },
+  forEvening: { hinglish: 'Aaj shaam ke liye', hindi: 'आज शाम के लिए', en: 'For this evening' },
+  willRemind: { hinglish: 'Yaad dilaunga', hindi: 'याद दिलाऊँगा', en: "I'll remind you" },
+  sendBlessing: { hinglish: 'Aashirvaad bhejiye', hindi: 'आशीर्वाद भेजिए', en: 'Send a blessing' },
+  day: { hinglish: 'Din', hindi: 'दिन', en: 'Day' },
+
+  talkNow: { hinglish: 'Abhi baat kijiye', hindi: 'अभी बात कीजिए', en: 'Talk now' },
+  playingTanpura: { hinglish: 'taanpura baja rahe hain…', hindi: 'तानपुरा बजा रहे हैं…', en: 'playing the tanpura…' },
+  yourDay: { hinglish: 'Aaj ka din', hindi: 'आज का दिन', en: 'Your day' },
+  navToday: { hinglish: 'Aaj', hindi: 'आज', en: 'Today' },
+  navAbout: { hinglish: 'Aapke baare mein', hindi: 'आपके बारे में', en: 'About you' },
+  navSettings: { hinglish: 'Settings', hindi: 'सेटिंग्स', en: 'Settings' },
+
+  aboutTitle: { hinglish: 'Aapke baare mein', hindi: 'आपके बारे में', en: 'About you' },
+  aboutLead: { hinglish: 'Jo theek na lage, hata dijiye.', hindi: 'जो ठीक न लगे, हटा दीजिए।', en: 'Remove anything that does not feel right.' },
+  forget: { hinglish: 'Bhool jaiye', hindi: 'भूल जाइए', en: 'Forget' },
+  forgetAll: { hinglish: 'Sab bhool jaiye', hindi: 'सब भूल जाइए', en: 'Forget everything' },
+  forgetHint: { hinglish: 'Call par kahiye: "Yeh baat bhool jaiye"', hindi: 'कॉल पर कहिए: "यह बात भूल जाइए"', en: 'On a call, say: "Forget this"' },
+  allForgotten: { hinglish: 'Sab bhool gaya. Kal phir milte hain.', hindi: 'सब भूल गया। कल फिर मिलते हैं।', en: 'All forgotten. See you tomorrow.' },
+
+  settingsTitle: { hinglish: 'Settings', hindi: 'सेटिंग्स', en: 'Settings' },
+  callTime: { hinglish: 'Roz baat ka samay', hindi: 'रोज़ बात का समय', en: 'Daily talk time' },
+  morning: { hinglish: 'Subah', hindi: 'सुबह', en: 'Morning' },
+  language: { hinglish: 'Bhasha', hindi: 'भाषा', en: 'Language' },
+  langNote: {
+    hinglish: 'Vyas ji Hindi aur English mila kar baat karenge',
+    hindi: 'व्यास जी हिंदी में बात करेंगे',
+    en: 'Vyas ji will speak in English',
+  },
+  tellMe: { hinglish: 'Aaj ke din mein bataiye', hindi: 'आज के दिन में बताइए', en: 'Include in your day' },
+  optTithi: { hinglish: 'Tithi aur panchang', hindi: 'तिथि और पंचांग', en: 'Tithi and panchang' },
+  optRahu: { hinglish: 'Rahu kaal', hindi: 'राहु काल', en: 'Rahu kaal' },
+  optRem: { hinglish: 'Aaj kya yaad rakhna hai', hindi: 'आज क्या याद रखना है', en: 'What to remember today' },
+  optFood: { hinglish: 'Aaj kya khaayein', hindi: 'आज क्या खाएँ', en: 'What to eat today' },
+  saved: { hinglish: 'Save ho gaya', hindi: 'सेव हो गया', en: 'Saved' },
+
+  blessingFor: { hinglish: 'aapke liye ek sandesh', hindi: 'आपके लिए एक संदेश', en: 'a message for you' },
+  blessingSent: { hinglish: 'ne aapke liye Vyas ji se aashirvaad bheja hai', hindi: 'ने आपके लिए व्यास जी से आशीर्वाद भेजा है', en: 'sent you a blessing from Vyas ji' },
+  listen: { hinglish: 'Aashirvaad suniye', hindi: 'आशीर्वाद सुनिए', en: 'Listen to the blessing' },
+  wantCall: { hinglish: 'Mujhe bhi roz subah call chahiye', hindi: 'मुझे भी रोज़ सुबह कॉल चाहिए', en: 'I want a morning call too' },
+  sendToParents: { hinglish: 'Mummy-Papa ke liye bhejiye', hindi: 'मम्मी-पापा के लिए भेजिए', en: 'Send it to Mummy-Papa' },
+  trust: { hinglish: '21 din muft · Koi app nahi · Baatein sirf aapki', hindi: '21 दिन मुफ़्त · कोई ऐप नहीं · बातें सिर्फ़ आपकी', en: '21 days free · No app · Your words stay yours' },
+
+  giftTitle: { hinglish: 'Mummy-Papa ki subah ko thoda sukoon dijiye', hindi: 'मम्मी-पापा की सुबह को थोड़ा सुकून दीजिए', en: 'Give Mummy-Papa a calmer morning' },
+  forWhom: { hinglish: 'Kiske liye?', hindi: 'किसके लिए?', en: 'For whom?' },
+  theirName: { hinglish: 'Unka naam', hindi: 'उनका नाम', en: 'Their name' },
+  yourName: { hinglish: 'Aapka naam', hindi: 'आपका नाम', en: 'Your name' },
+  theirNumber: { hinglish: 'Unka WhatsApp number', hindi: 'उनका WhatsApp नंबर', en: 'Their WhatsApp number' },
+  consent: { hinglish: 'Maine unse pooch liya hai, woh raazi hain', hindi: 'मैंने उनसे पूछ लिया है, वे राज़ी हैं', en: 'I have asked them and they agree' },
+  giftCta: { hinglish: 'Vyas ji se sandesh bhejiye', hindi: 'व्यास जी से संदेश भेजिए', en: 'Send a message from Vyas ji' },
+  giftDone: { hinglish: 'Sandesh chala gaya', hindi: 'संदेश चला गया', en: 'Message sent' },
+  giftDoneBody: {
+    hinglish: 'Unhe WhatsApp par Vyas ji ki awaaz mein sandesh mila hai. Unki baatein sirf unki rahengi.',
+    hindi: 'उन्हें WhatsApp पर व्यास जी की आवाज़ में संदेश मिला है। उनकी बातें सिर्फ़ उनकी रहेंगी।',
+    en: 'They got a voice message from Vyas ji on WhatsApp. Their words will stay theirs.',
+  },
+  goBack: { hinglish: 'Wapas jaiye', hindi: 'वापस जाइए', en: 'Go back' },
+
+  keyNotSet: { hinglish: 'key set nahi', hindi: 'key सेट नहीं', en: 'key not set' },
+  demoMode: { hinglish: 'Demo mode: backend se juda nahi', hindi: 'डेमो मोड: बैकएंड से जुड़ा नहीं', en: 'Demo mode: backend not connected' },
+} as const
+
+export type Key = keyof typeof dict
+
+type Ctx = { lang: Language; setLang: (l: Language) => void; t: <K extends Key>(k: K) => (typeof dict)[K]['hinglish'] }
+const I18n = createContext<Ctx | null>(null)
+const LANG_KEY = 'vj.lang'
+
+export function I18nProvider({ children }: { children: React.ReactNode }) {
+  const [lang, setLangState] = useState<Language>('hinglish')
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(LANG_KEY) as Language | null
+      // Read after hydration so server HTML (Hinglish) and first client render match.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (saved === 'hinglish' || saved === 'hindi' || saved === 'en') setLangState(saved)
+    } catch {
+      /* ignore */
+    }
+  }, [])
+  useEffect(() => {
+    document.documentElement.lang = lang === 'en' ? 'en' : 'hi'
+  }, [lang])
+  const setLang = useCallback((l: Language) => {
+    setLangState(l)
+    try {
+      localStorage.setItem(LANG_KEY, l)
+    } catch {
+      /* ignore */
+    }
+  }, [])
+  const t = useCallback(<K extends Key>(k: K) => dict[k][lang] as (typeof dict)[K]['hinglish'], [lang])
+  return <I18n.Provider value={{ lang, setLang, t }}>{children}</I18n.Provider>
+}
+
+export function useT() {
+  const c = useContext(I18n)
+  if (!c) throw new Error('useT outside I18nProvider')
+  return c
+}

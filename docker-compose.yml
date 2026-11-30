@@ -1,0 +1,18 @@
+# One command: docker compose up --build  ->  http://localhost:3000
+# Starts the web app plus the whole backend (postgres, livekit, migrate, api,
+# worker, agent, whatsapp sidecar). No keys or .env needed: screens that need a
+# key say "key not set" and the morning call falls back to the demo call.
+
+include:
+  - backend/docker-compose.yml
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      API_URL: ${API_URL:-http://api:8000}
+    restart: unless-stopped
