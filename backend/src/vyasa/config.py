@@ -64,6 +64,13 @@ class Settings(BaseSettings):
     wa_provider: str = "baileys"
     wa_sidecar_url: str = "http://whatsapp:3100"
     wa_sidecar_token: str = ""
+    # wa_provider="relay": no linked number here; the live server sends the welcome (api/routes/relay.py).
+    # The key is public on purpose (judges run with no .env); the server only ever sends its own fixed
+    # welcome, capped per number and per day.
+    wa_relay_url: str = "https://vyasaji.com/api/relay/welcome"
+    wa_relay_key: str = "vyasa-ji-hackathon-relay"
+    wa_relay_per_phone_per_day: int = 2
+    wa_relay_per_day: int = 60
     # WhatsApp Cloud API
     wa_phone_number_id: str = ""
     wa_business_number: str = ""  # E.164 of Vyasa Ji's WhatsApp number, shown to users

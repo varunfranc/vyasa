@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from vyasa.api.routes import auth, calls, home, me, sharing, webhooks
+from vyasa.api.routes import auth, calls, home, me, relay, sharing, webhooks
 from vyasa.config import get_settings
 from vyasa.db import session_scope
 from vyasa.integrations import whatsapp
@@ -19,7 +19,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Vyasa Ji API", version="0.1.0",
                   docs_url="/docs" if settings.env != "prod" else None, redoc_url=None)
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-    for r in (auth.router, me.router, home.router, calls.router, sharing.router, webhooks.router):
+    for r in (auth.router, me.router, home.router, calls.router, sharing.router, webhooks.router, relay.router):
         app.include_router(r)
 
     @app.get("/healthz", include_in_schema=False)
@@ -31,7 +31,9 @@ def create_app() -> FastAPI:
         """Which integrations are configured (booleans only, never values). The app shows
         "key not set" and falls back to a demo call when llm or livekit is false."""
         s = get_settings()
-        if whatsapp.baileys():
+        if whatsapp.relay():
+            wa = bool(s.wa_relay_url)  # the welcome goes out through the live server's number
+        elif whatsapp.baileys():
             wa = bool(s.wa_sidecar_token) and bool((await whatsapp.sidecar_status()).get("connected"))
         else:
             wa = bool(s.wa_access_token and s.wa_phone_number_id)

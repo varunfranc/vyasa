@@ -56,20 +56,29 @@ async def read_onboarding(name: str, shared: list[str], faith: bool) -> Reading 
     return reading
 
 
-def compose(name: str, call_time: time | None, summary: str | None, line: Line | None) -> str:
+def compose(name: str, call_time: time | None, summary: str | None, line: Line | None,
+            from_app_link: bool = True) -> str:
     """Short and warm (Varun, 30 Nov: the old one felt intrusive). It no longer repeats back what they
-    shared (`summary` is kept for the record, not sent); the BAND opt-out goes in the first morning nudge."""
-    parts = [f"Namaste {name} 🙏 Main Vyasa.",
-             f"Kal {_clock(call_time)} milte hain. Main yahin ek link bhejunga, bas use dabaiye."]
+    shared (`summary` is kept for the record, not sent); the BAND opt-out goes in the first morning nudge.
+    `from_app_link=False` is the relayed welcome for a copy of the app running elsewhere (a judge's
+    `docker compose up`): this number will not send that copy's morning link or know replies."""
+    parts = [f"Namaste {name} 🙏 Main Vyasa."]
+    if from_app_link:
+        parts.append(f"Kal {_clock(call_time)} milte hain. Main yahin ek link bhejunga, bas use dabaiye.")
+    else:
+        parts.append(f"Aapne mujhse judne ka samay nikala, dhanyavaad. Kal {_clock(call_time)} app mein milte hain.")
     if line is not None:
         parts.append(f"Aaj ke liye ek achhi baat:\n{line.meaning}")
-    parts.append("Kabhi kuch kehna ho, yahin likhiye ya voice note bhejiye.")
+    if from_app_link:
+        parts.append("Kabhi kuch kehna ho, yahin likhiye ya voice note bhejiye.")
     return "\n\n".join(parts)
 
 
 async def send_welcome(session: AsyncSession, user: User) -> str:
     """Compose and send. Returns the text sent."""
     name = user.display_name or "ji"
+    if whatsapp.relay():  # a copy with no linked number: the live server sends its own welcome
+        return await whatsapp.relay_welcome(user.phone_e164, name, user.call_time, user.language.value)
     shared = (
         await session.execute(select(Memory.text).where(Memory.user_id == user.id, Memory.source == "onboarding"))
     ).scalars().all()
