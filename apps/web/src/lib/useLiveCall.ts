@@ -10,7 +10,9 @@ export type Line = { who: 'vyas' | 'you'; text: string }
 
 export function useLiveCall(join: CallJoin | null) {
   const [state, setState] = useState<'connecting' | 'live' | 'ended' | 'error'>('connecting')
-  const [stage, setStage] = useState<Stage>('saans')
+  // Unknown until the agent sets "vj.stage": a call the person starts opens on "baatcheet",
+  // a scheduled one on "saans", so don't guess.
+  const [stage, setStage] = useState<Stage | null>(null)
   const [vyas, setVyas] = useState('')
   const [you, setYou] = useState('')
   const [speaking, setSpeaking] = useState(false)

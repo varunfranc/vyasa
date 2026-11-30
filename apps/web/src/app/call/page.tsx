@@ -71,11 +71,13 @@ function Call() {
   }
 
   const d = demoScript[demoIdx]
-  const stage: Stage = mode === 'live' ? live.stage : d.stage
-  const vyasLine = mode === 'live' ? live.vyas : d.vyas
+  const stage: Stage | null = mode === 'live' ? live.stage : mode === 'demo' ? d.stage : null
+  const vyasLine = mode === 'live' ? live.vyas : mode === 'demo' ? d.vyas : ''
   const youLine = mode === 'live' ? live.you : d.user
   const chips = mode === 'demo' ? d.chips ?? [] : []
-  const idx = Math.max(0, STAGES.indexOf(stage === 'closing' ? 'shaam' : stage))
+  // No stage yet = still joining: no step filled, label says "Jod rahe hain…".
+  const idx = stage ? STAGES.indexOf(stage === 'closing' ? 'shaam' : stage) : -1
+  const stageLabel = stage ? (t(`stage_${stage}` as Key) as string) : t('connecting')
   const mm = Math.floor(elapsed / 60)
   const ss = String(elapsed % 60).padStart(2, '0')
   const art = stage === 'saans' ? 'A06' : live.speaking || mode === 'demo' ? 'A04' : 'A03'
@@ -84,7 +86,7 @@ function Call() {
     <main className="vj-screen" style={{ alignItems: 'center' }}>
       <p className="vj-label" style={{ marginTop: 8 }}>{t('morningTalk')}</p>
       <p style={{ fontFamily: 'var(--vj-font-family-display)', fontSize: 'var(--vj-font-size-title)', lineHeight: 1.1 }} aria-label="time">{mm}:{ss}</p>
-      <div style={{ display: 'flex', gap: 8 }} role="img" aria-label={t(`stage_${stage}` as Key) as string}>
+      <div style={{ display: 'flex', gap: 8 }} role="img" aria-label={stageLabel}>
         {STAGES.map((s, i) => (
           <span key={s} style={{ width: i === idx ? 28 : 10, height: 10, borderRadius: 999, background: i <= idx ? 'var(--vj-text-primary)' : 'var(--vj-bg-sunken)', transition: 'all .4s' }} />
         ))}
@@ -96,7 +98,7 @@ function Call() {
       </div>
 
       <section className="vj-panel vj-panel--raised" style={{ width: '100%' }} aria-live="polite">
-        <p className="vj-label">{mode === 'loading' ? t('connecting') : (t(`stage_${stage}` as Key) as string)}</p>
+        <p className="vj-label">{stageLabel}</p>
         <p
           key={vyasLine}
           className="vj-fade-in"
