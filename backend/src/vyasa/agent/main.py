@@ -36,7 +36,7 @@ from vyasa.agent.convo import (
 from vyasa.config import get_settings
 from vyasa.db import session_scope
 from vyasa.integrations import livekit as lk
-from vyasa.integrations.speech import LANGUAGE_CODES
+from vyasa.integrations.speech import LANGUAGE_CODES, speaker_for
 from vyasa.llm.claude import LiveTurn, stream_live_turn
 from vyasa.llm.persona import PersonContext, live_system, pacing_note
 from vyasa.models import Call, CallChannel, User, WisdomEvent
@@ -225,7 +225,7 @@ async def entrypoint(ctx: JobContext) -> None:
         vad=silero.VAD.load(),
         stt=sarvam.STT(language=lang_code, model=settings.sarvam_stt_model),
         tts=sarvam.TTS(target_language_code=lang_code, model=settings.sarvam_tts_model,
-                       speaker=settings.sarvam_tts_speaker, pace=settings.sarvam_tts_pace),
+                       speaker=speaker_for(language), pace=settings.sarvam_tts_pace),
         min_endpointing_delay=1.0,  # older speakers pause mid-sentence
         max_endpointing_delay=4.0,
         user_away_timeout=6.0,  # voice DNA: wait 4-6 s after a question before acting

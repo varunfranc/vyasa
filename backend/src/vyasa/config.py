@@ -35,9 +35,12 @@ class Settings(BaseSettings):
 
     # Voice providers
     sarvam_api_key: str = Field(default="", validation_alias="SARVAM_API_KEY")
-    sarvam_tts_model: str = "bulbul:v3"
-    sarvam_tts_speaker: str = "shubh"
-    sarvam_tts_pace: float = 0.9  # slightly slower than default: Vyasa Ji is never rushed
+    # Girish, devotional style (chosen by ear, 30 Nov): an unhurried elder. v4-flash voice names carry
+    # the language, so English speakers get the same voice's English variant.
+    sarvam_tts_model: str = "bulbul:v4-flash"
+    sarvam_tts_speaker: str = "girish_hi_devotional"
+    sarvam_tts_speaker_en: str = "girish_en_devotional"
+    sarvam_tts_pace: float = 0.8  # an elder's pace: the words get their weight
     sarvam_stt_model: str = "saaras:v4"
 
     # LiveKit (rooms for in-app calls, SIP for phone calls)

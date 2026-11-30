@@ -17,7 +17,9 @@ log = logging.getLogger(__name__)
 
 RATE = 24000  # Hz, 16-bit mono
 CACHE = Path("/tmp/vyasa-breath")
-INHALE, HOLD, EXHALE = 4, 2, 6  # seconds (one count per second); the long out-breath calms
+INHALE, HOLD, EXHALE = 4, 2, 6  # counts; the long out-breath calms
+COUNT_BEAT = 1.4  # seconds per spoken count: an elder counts slowly, never like a metronome
+PAUSE = 1.0  # silence after each instruction, so it lands before the counting starts
 
 COUNTS = {
     Language.EN: ["one", "two", "three", "four", "five", "six"],
@@ -41,19 +43,19 @@ def greeting(name: str | None, language: Language) -> str:
 
 
 def script(language: Language, rounds: int, name: str | None = None) -> list[tuple[str, float]]:
-    """(text, beat seconds). Counts get exactly one second each; phrases get room to land."""
+    """(text, beat seconds). Each count fills COUNT_BEAT; each instruction is followed by PAUSE."""
     lang = "en" if language == Language.EN else "hi"
     counts = COUNTS[language]
-    segs: list[tuple[str, float]] = [(greeting(name, language), 0.5), (PHRASES["intro"][lang], 1.2)]
+    segs: list[tuple[str, float]] = [(greeting(name, language), PAUSE), (PHRASES["intro"][lang], 1.2)]
     for r in range(rounds):
         if r:
-            segs.append((PHRASES["again"][lang], 0.6))
-        segs.append((PHRASES["in"][lang], 0.4))
-        segs += [(c, 1.0) for c in counts[:INHALE]]
-        segs.append((PHRASES["hold"][lang], 0.3))
-        segs += [(c, 1.0) for c in counts[:HOLD]]
-        segs.append((PHRASES["out"][lang], 0.4))
-        segs += [(c, 1.0) for c in counts[:EXHALE]]
+            segs.append((PHRASES["again"][lang], PAUSE))
+        segs.append((PHRASES["in"][lang], PAUSE))
+        segs += [(c, COUNT_BEAT) for c in counts[:INHALE]]
+        segs.append((PHRASES["hold"][lang], PAUSE))
+        segs += [(c, COUNT_BEAT) for c in counts[:HOLD]]
+        segs.append((PHRASES["out"][lang], PAUSE))
+        segs += [(c, COUNT_BEAT) for c in counts[:EXHALE]]
         segs.append(("", 1.2))  # rest before the next round or the thought
     return segs
 
@@ -71,7 +73,7 @@ def _silence(seconds: float) -> bytes:
 
 async def _pcm(text: str, language: Language) -> bytes:
     s = get_settings()
-    key = hashlib.sha256(f"{s.sarvam_tts_model}|{s.sarvam_tts_speaker}|{s.sarvam_tts_pace}|{language}|{text}"
+    key = hashlib.sha256(f"{s.sarvam_tts_model}|{speech.speaker_for(language)}|{s.sarvam_tts_pace}|{language}|{text}"
                          .encode()).hexdigest()
     path = CACHE / f"{key}.pcm"
     if await asyncio.to_thread(path.exists):
