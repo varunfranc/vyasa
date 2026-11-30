@@ -19,12 +19,13 @@ import logging
 import time
 from collections.abc import AsyncIterable, Callable
 from datetime import UTC, datetime
+from typing import Any
 
 from livekit import api, rtc
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, ModelSettings, cli, llm
 from livekit.plugins import sarvam, silero
 
-from vyasa.agent import breath
+from vyasa.agent import breath, cadence
 from vyasa.agent.convo import (
     REFUSAL_LINE,
     SILENCE_NUDGE,
@@ -80,8 +81,10 @@ class ClaudeViaLLMNode(llm.LLM):
 class VyasJi(Agent):
     def __init__(self, person: PersonContext, max_s: float, on_stage: Callable[[str], None],
                  memory: WisdomMemory | None = None,
-                 on_safety: Callable[[str, str, str], None] | None = None) -> None:
+                 on_safety: Callable[[str, str, str], None] | None = None,
+                 reciter: sarvam.TTS | None = None) -> None:
         super().__init__(instructions="(managed in llm_node)")
+        self.reciter = reciter  # the same voice, slower, for the original words of a verse
         self.system = live_system(person)
         self.started = time.monotonic()
         self.max_s = max_s
@@ -151,6 +154,31 @@ class VyasJi(Agent):
             self.end_requested = True
             self.end_reason = turn.end_reason or "complete"
 
+    async def tts_node(self, text: AsyncIterable[str], model_settings: ModelSettings) -> AsyncIterable[rtc.AudioFrame]:
+        speak = lambda t: Agent.default.tts_node(self, t, model_settings)  # noqa: E731
+        if self.reciter is None:
+            async for frame in speak(cadence.strip_marks_stream(text)):
+                yield frame
+            return
+        rate = self.reciter.sample_rate
+
+        async def recite(words: str) -> AsyncIterable[rtc.AudioFrame]:
+            async for ev in self.reciter.synthesize(words):
+                yield ev.frame
+
+        def silence(seconds: float) -> rtc.AudioFrame:
+            n = int(rate * seconds)
+            return rtc.AudioFrame(data=b"\x00\x00" * n, sample_rate=rate, num_channels=1, samples_per_channel=n)
+
+        async for frame in cadence.route(text, speak, recite, silence):
+            yield frame
+
+    async def transcription_node(self, text: AsyncIterable[Any], model_settings: ModelSettings) -> AsyncIterable[Any]:
+        """Captions and the chat record never carry the verse marks."""
+        async for delta in text:
+            yield cadence.strip_marks(delta) if isinstance(delta, str) and (
+                cadence.OPEN in delta or cadence.CLOSE in delta) else delta
+
 
 async def _pcm_frames(pcm: bytes, rate: int = breath.RATE) -> AsyncIterable[rtc.AudioFrame]:
     step = rate // 100 * 2  # 10 ms of 16-bit mono
@@ -218,14 +246,18 @@ async def entrypoint(ctx: JobContext) -> None:
     def on_safety(kind: str, source: str, text: str) -> None:
         asyncio.create_task(_log_safety(kind, source, text))
 
-    agent = VyasJi(person, max_s, publish_stage, memory=memory, on_safety=on_safety)
     lang_code = LANGUAGE_CODES[language]
+    reciter = sarvam.TTS(target_language_code=lang_code, model=settings.sarvam_tts_model,
+                         speaker=speaker_for(language), pace=settings.sarvam_shloka_pace,
+                         temperature=settings.sarvam_tts_temperature)
+    agent = VyasJi(person, max_s, publish_stage, memory=memory, on_safety=on_safety, reciter=reciter)
     session = AgentSession(
         llm=ClaudeViaLLMNode(),  # required by LiveKit; replies still come from llm_node
         vad=silero.VAD.load(),
         stt=sarvam.STT(language=lang_code, model=settings.sarvam_stt_model),
         tts=sarvam.TTS(target_language_code=lang_code, model=settings.sarvam_tts_model,
-                       speaker=speaker_for(language), pace=settings.sarvam_tts_pace),
+                       speaker=speaker_for(language), pace=settings.sarvam_tts_pace,
+                       temperature=settings.sarvam_tts_temperature),
         min_endpointing_delay=1.0,  # older speakers pause mid-sentence
         max_endpointing_delay=4.0,
         user_away_timeout=6.0,  # voice DNA: wait 4-6 s after a question before acting

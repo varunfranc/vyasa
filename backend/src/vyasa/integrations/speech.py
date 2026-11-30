@@ -37,6 +37,7 @@ async def synthesize_mp3(text: str, language: Language) -> bytes:
         "speaker": speaker_for(language),
         "model": s.sarvam_tts_model,
         "pace": s.sarvam_tts_pace,
+        "temperature": s.sarvam_tts_temperature,
         "speech_sample_rate": 24000,
         "output_audio_codec": "mp3",
     }

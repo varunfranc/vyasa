@@ -18,8 +18,8 @@ log = logging.getLogger(__name__)
 RATE = 24000  # Hz, 16-bit mono
 CACHE = Path("/tmp/vyasa-breath")
 INHALE, HOLD, EXHALE = 4, 2, 6  # counts; the long out-breath calms
-COUNT_BEAT = 1.4  # seconds per spoken count: an elder counts slowly, never like a metronome
-PAUSE = 1.0  # silence after each instruction, so it lands before the counting starts
+COUNT_BEAT = 1.2  # seconds per spoken count: unhurried, but not sleepy
+PAUSE = 0.8  # silence after each instruction, so it lands before the counting starts
 
 COUNTS = {
     Language.EN: ["one", "two", "three", "four", "five", "six"],
@@ -73,7 +73,7 @@ def _silence(seconds: float) -> bytes:
 
 async def _pcm(text: str, language: Language) -> bytes:
     s = get_settings()
-    key = hashlib.sha256(f"{s.sarvam_tts_model}|{speech.speaker_for(language)}|{s.sarvam_tts_pace}|{language}|{text}"
+    key = hashlib.sha256(f"{s.sarvam_tts_model}|{speech.speaker_for(language)}|{s.sarvam_tts_pace}|{s.sarvam_tts_temperature}|{language}|{text}"
                          .encode()).hexdigest()
     path = CACHE / f"{key}.pcm"
     if await asyncio.to_thread(path.exists):
