@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import re
-from datetime import datetime, time
+from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
@@ -14,9 +14,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from vyasa.config import get_settings
 from vyasa.integrations import speech, whatsapp
 from vyasa.llm import chat
-from vyasa.models import Blessing, CallChannel, LinkCode, Memory, ProcessedWebhook, User, UserStatus
-from vyasa.security import mask_phone, scrub_sensitive
-from vyasa.services import blessings, jobs, messaging, users
+from vyasa.models import LinkCode, Memory, ProcessedWebhook, User, UserStatus
+from vyasa.security import scrub_sensitive
+from vyasa.services import blessings, jobs, messaging, signin, users
 from vyasa.services.reminders import add_reminder
 
 log = logging.getLogger(__name__)
@@ -24,7 +24,6 @@ log = logging.getLogger(__name__)
 CODE_RE = re.compile(r"\b([2-9A-HJKMNP-Z]{6})\b")
 STOP_WORDS = {"stop", "band", "band karo", "band kijiye", "बंद"}
 START_WORDS = {"start", "shuru", "shuru karo", "शुरू"}
-DEFAULT_CALL_TIME = time(7, 0)
 
 
 async def already_processed(session: AsyncSession, message_id: str) -> bool:
@@ -49,23 +48,20 @@ async def _bind_link_code(session: AsyncSession, msg: whatsapp.Inbound, now: dat
     ).scalar_one_or_none()
     if link is None:
         return False
-    user, created = await users.get_or_create_by_phone(session, msg.from_e164)
+    user = await signin.verify_link(session, link, msg.from_e164, now)
     user.wa_last_inbound_at = now
-    if user.call_time is None:
-        # WhatsApp-only start ("Koi app nahi"): call the number at 7:00 until they choose a time.
-        user.call_time = DEFAULT_CALL_TIME
-        user.call_channel = CallChannel.PHONE
-        users.refresh_next_call(user, now)
-    if created and link.referral_slug:
-        ref = (await session.execute(select(Blessing.id).where(Blessing.slug == link.referral_slug))).scalar()
-        user.referred_by_blessing_id = ref
-    link.user_id = user.id
-    link.verified_at = now
-    await whatsapp.send_text(
-        msg.from_e164,
-        f"Jud gaye. {mask_phone(msg.from_e164)}\nIs number ko \"Vyasa Ji\" naam se save kar lijiye, "
-        "taaki subah ki call pehchaan sakein. Ab app mein laut aaiye. 🙏",
-    )
+    await whatsapp.send_text(msg.from_e164, signin.joined_text(msg.from_e164))
+    return True
+
+
+async def _confirm_pending_phone(session: AsyncSession, msg: whatsapp.Inbound, now: datetime) -> bool:
+    """We messaged this number a sign-in link; any reply from it ("Haan") proves it is theirs."""
+    link = await signin.pending_for_phone(session, msg.from_e164, now)
+    if link is None:
+        return False
+    user = await signin.verify_link(session, link, msg.from_e164, now)
+    user.wa_last_inbound_at = now
+    await whatsapp.send_text(msg.from_e164, signin.joined_text(msg.from_e164))
     return True
 
 
@@ -78,13 +74,15 @@ async def handle(session: AsyncSession, msg: whatsapp.Inbound, now: datetime) ->
         return
     if msg.kind == "text" and await _bind_link_code(session, msg, now):
         return
+    if await _confirm_pending_phone(session, msg, now):
+        return
 
     user = (await session.execute(select(User).where(User.phone_e164 == msg.from_e164))).scalar_one_or_none()
     if user is None or user.status == UserStatus.DELETED:
         await whatsapp.send_text(
             msg.from_e164,
             "Namaste. Main Vyasa hoon. Roz subah paanch minute ki baatcheet ke liye yahan se judiye: "
-            f"{get_settings().public_base_url.rstrip('/')}/judiye 🙏",
+            f"{get_settings().public_base_url.rstrip('/')} 🙏",
         )
         return
 
