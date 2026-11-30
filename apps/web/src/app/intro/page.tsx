@@ -4,7 +4,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useT } from '@/lib/i18n'
-import { speakLine, stopVoice } from '@/lib/voice'
+import { prefetchLines, speakLine, stopVoice } from '@/lib/voice'
 import { Art, TopBar } from '@/components/ui'
 
 export default function Intro() {
@@ -14,6 +14,9 @@ export default function Intro() {
   const done = n >= lines.length - 1
 
   // Vyas says each line as it appears (the tap that brought us here, or "Aage suniye", unlocks audio).
+  useEffect(() => {
+    prefetchLines([...lines], lang)
+  }, [lines, lang])
   useEffect(() => {
     speakLine(lines[n], lang)
   }, [n, lang, lines])
