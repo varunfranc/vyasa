@@ -29,6 +29,9 @@ PHONE_ERRORS = {"not_on_whatsapp": 422, "too_soon": 429, "rate_limited": 429, "w
 class PhoneStartIn(BaseModel):
     phone: str = Field(min_length=6, max_length=20)
     ref: str | None = None  # blessing slug when arriving from a forwarded blessing
+    # true: a new number goes straight to onboarding (status "verified"). false (older clients):
+    # always the tap-to-join message (status "pending"), as before.
+    instant: bool = False
 
 
 class PhoneStartOut(BaseModel):
@@ -60,7 +63,8 @@ async def start_with_phone(body: PhoneStartIn, request: Request,
     except InvalidPhone as exc:
         raise HTTPException(422, "invalid_phone") from exc
     try:
-        opened = await signin.open_new_account(session, phone, body.ref, client_ip(request), utcnow())
+        opened = (await signin.open_new_account(session, phone, body.ref, client_ip(request), utcnow())
+                  if body.instant else None)
         if opened is not None:  # new number: straight into onboarding, the welcome comes after it
             user, token = opened
             return PhoneStartOut(status="verified", token=token, needs_onboarding=user.onboarded_at is None,

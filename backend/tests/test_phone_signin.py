@@ -55,7 +55,7 @@ async def onboarded_account(phone: str = JUDGE) -> None:
 
 async def test_new_number_goes_straight_to_onboarding_without_a_message(client, wa):
     sent, _ = wa
-    r = (await client.post("/v1/auth/phone", json={"phone": "98111 00001"})).json()
+    r = (await client.post("/v1/auth/phone", json={"phone": "98111 00001", "instant": True})).json()
     assert r["status"] == "verified" and r["needs_onboarding"] is True and r["token"] and sent == []
     assert r["phone_masked"] == "+91 98111 00xxx" and r["code"] is None
     me = await client.get("/v1/me", headers={"Authorization": f"Bearer {r['token']}"})
@@ -64,8 +64,8 @@ async def test_new_number_goes_straight_to_onboarding_without_a_message(client, 
 
 async def test_unfinished_account_also_goes_straight_in(client, wa):
     sent, _ = wa
-    first = (await client.post("/v1/auth/phone", json={"phone": JUDGE})).json()
-    again = (await client.post("/v1/auth/phone", json={"phone": JUDGE})).json()  # left before onboarding
+    first = (await client.post("/v1/auth/phone", json={"phone": JUDGE, "instant": True})).json()
+    again = (await client.post("/v1/auth/phone", json={"phone": JUDGE, "instant": True})).json()  # left before onboarding
     assert first["status"] == again["status"] == "verified" and sent == []
 
 
@@ -148,7 +148,7 @@ async def test_welcome_after_onboarding_has_summary_time_and_a_repository_tip(cl
         return welcome.Reading(code="C3.5", summary="Aap bachchon ki fikar mann mein rakhte hain.")
 
     monkeypatch.setattr(welcome, "read_onboarding", reading)
-    token = (await client.post("/v1/auth/phone", json={"phone": JUDGE})).json()["token"]
+    token = (await client.post("/v1/auth/phone", json={"phone": JUDGE, "instant": True})).json()["token"]
     h = {"Authorization": f"Bearer {token}"}
     r = await client.post("/v1/me/onboarding", headers=h, json={
         "name": "Varun.", "on_mind": "Bachchon ki chinta", "call_time": "06:30", "wants_panchang": False})
@@ -174,7 +174,7 @@ async def test_welcome_still_goes_out_when_claude_is_unavailable(client, wa, mon
         return None
 
     monkeypatch.setattr(welcome, "read_onboarding", down)
-    token = (await client.post("/v1/auth/phone", json={"phone": JUDGE})).json()["token"]
+    token = (await client.post("/v1/auth/phone", json={"phone": JUDGE, "instant": True})).json()["token"]
     await client.post("/v1/me/onboarding", headers={"Authorization": f"Bearer {token}"},
                       json={"name": "Varun", "on_mind": "kuch nahi", "call_time": "07:00"})
     await run_jobs("welcome_whatsapp")
@@ -189,7 +189,7 @@ async def test_no_ring_channel_means_a_whatsapp_nudge_at_call_time(client, wa):
     from vyasa.services import calls
 
     sent, _ = wa
-    token = (await client.post("/v1/auth/phone", json={"phone": JUDGE})).json()["token"]
+    token = (await client.post("/v1/auth/phone", json={"phone": JUDGE, "instant": True})).json()["token"]
     await client.post("/v1/me/onboarding", headers={"Authorization": f"Bearer {token}"},
                       json={"name": "Varun", "call_time": "07:00"})
     await run_jobs("welcome_whatsapp")
@@ -203,3 +203,9 @@ async def test_no_ring_channel_means_a_whatsapp_nudge_at_call_time(client, wa):
     async with session_scope() as s:
         c = (await s.execute(select(Call))).scalar_one()
         assert c.status == CallStatus.CANCELLED and c.end_reason == "whatsapp_nudge"
+
+
+async def test_older_clients_without_instant_keep_the_message_flow(client, wa):
+    sent, _ = wa
+    r = (await client.post("/v1/auth/phone", json={"phone": JUDGE})).json()
+    assert r["status"] == "pending" and r["code"] and r["poll_secret"] and len(sent) == 1
