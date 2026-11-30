@@ -45,6 +45,7 @@ class WisdomMemory:
     promoted: set[str] = field(default_factory=set)
     status_check: str | None = None  # a line for the person block of the system prompt
     status_event_id: int | None = None
+    focus_code: str | None = None  # what is on their mind lately (onboarding or a recent call)
 
 
 async def load_memory(session: AsyncSession, user: User, now: datetime) -> WisdomMemory:
@@ -65,6 +66,7 @@ async def load_memory(session: AsyncSession, user: User, now: datetime) -> Wisdo
             days_by_code.setdefault(e.code, set()).add(e.created_at.astimezone(tz).date())
     mem.promoted = {c for c, days in days_by_code.items() if len(days) >= PROMOTE_DAYS}
 
+    mem.focus_code = next((e.code for e in events if e.code in cat.subproblems), None)
     for e in events:  # newest open item from the last week
         sub = cat.subproblems.get(e.code)
         if sub is None or e.status_checked_at or e.created_at < now - PROMOTE_WINDOW:

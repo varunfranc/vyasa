@@ -24,6 +24,7 @@ from livekit import api, rtc
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, ModelSettings, cli, llm
 from livekit.plugins import sarvam, silero
 
+from vyasa.agent import breath
 from vyasa.agent.convo import (
     REFUSAL_LINE,
     SILENCE_NUDGE,
@@ -38,13 +39,14 @@ from vyasa.integrations import livekit as lk
 from vyasa.integrations.speech import LANGUAGE_CODES
 from vyasa.llm.claude import LiveTurn, stream_live_turn
 from vyasa.llm.persona import PersonContext, live_system, pacing_note
-from vyasa.models import Call, CallChannel, User
+from vyasa.models import Call, CallChannel, User, WisdomEvent
 from vyasa.services import calls
 from vyasa.services import wisdom as wisdom_svc
 from vyasa.services.users import build_context
 from vyasa.services.wisdom import WisdomMemory
 from vyasa.wisdom.catalog import catalog
 from vyasa.wisdom.engine import WisdomState, apply_control, decide, permission_answer, safety_check
+from vyasa.wisdom.opening import opening_directive, pick_daily_line
 
 log = logging.getLogger("vyasa.agent")
 # LiveKit pre-forks idle job processes (11 by default in production), each loading the VAD model.
@@ -92,6 +94,7 @@ class VyasJi(Agent):
         self.memory = memory or WisdomMemory(faith=False)
         self.on_safety = on_safety or (lambda kind, source, text: None)
         self._safety_logged: set[str] = set()
+        self.opening_line: str | None = None  # today's thought, recorded at the end of the call
 
     def _steer(self, items: list[tuple[str, str]]) -> str | None:
         """Safety first on every turn, then the next step of the wisdom flow."""
@@ -147,6 +150,13 @@ class VyasJi(Agent):
         if turn.end_call:
             self.end_requested = True
             self.end_reason = turn.end_reason or "complete"
+
+
+async def _pcm_frames(pcm: bytes, rate: int = breath.RATE) -> AsyncIterable[rtc.AudioFrame]:
+    step = rate // 100 * 2  # 10 ms of 16-bit mono
+    for i in range(0, len(pcm), step):
+        chunk = pcm[i : i + step]
+        yield rtc.AudioFrame(chunk, rate, 1, len(chunk) // 2)
 
 
 async def _bell_frames() -> AsyncIterable[rtc.AudioFrame]:
@@ -281,11 +291,25 @@ async def entrypoint(ctx: JobContext) -> None:
         finished.set()  # absolute cap
 
     await session.start(agent=agent, room=ctx.room)
-    # The call screen's stage dots should light up at once, not only after the first reply. A call
-    # the person started skips the breath and opens with conversation.
-    publish_stage("baatcheet" if person.call_kind == "on_demand" else "saans")
+    publish_stage("saans")  # the dots light up at once; the breath comes first on every call
     guard = asyncio.create_task(time_guard())
-    session.generate_reply()  # Vyasa Ji speaks first
+
+    # Opening (Varun, 30 Nov): value before questions. 1) a counted, guided breath, scripted and
+    # played by us with real silence; 2) today's thought, one real repository line; 3) only then
+    # a question about their day.
+    rounds = 1 if person.call_kind == "on_demand" else 2
+    try:
+        pcm = await breath.render(language, rounds, person.name)
+        handle = session.say(breath.transcript(language, rounds, person.name), audio=_pcm_frames(pcm),
+                             allow_interruptions=False, add_to_chat_ctx=True)
+        await handle.wait_for_playout()
+    except Exception:
+        log.exception("breath could not be played; going straight to today's thought")
+    daily = pick_daily_line(catalog(), memory.focus_code, memory.faith, memory.recent_ids,
+                            get_settings().wisdom_include_unverified)
+    agent.opening_line = daily.id if daily else None
+    agent.note = opening_directive(daily, person.call_kind)
+    session.generate_reply()  # today's thought, then one soft question
 
     await finished.wait()
     guard.cancel()
@@ -296,6 +320,9 @@ async def entrypoint(ctx: JobContext) -> None:
             u = await s.get(User, user_id)
             if u is not None:
                 await wisdom_svc.record_call(s, u, call_id, agent.wisdom, utcnow())
+                if agent.opening_line:  # today's thought: not repeated for 14 days
+                    s.add(WisdomEvent(user_id=user_id, call_id=call_id, code="DAILY", slots={},
+                                      line_id=agent.opening_line))
             if memory.status_event_id and len(turns) > 2:
                 await wisdom_svc.mark_status_checked(s, memory.status_event_id, utcnow())
     except Exception:
