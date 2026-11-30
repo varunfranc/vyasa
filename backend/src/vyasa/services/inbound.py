@@ -63,7 +63,7 @@ async def _bind_link_code(session: AsyncSession, msg: whatsapp.Inbound, now: dat
     link.verified_at = now
     await whatsapp.send_text(
         msg.from_e164,
-        f"Jud gaye. {mask_phone(msg.from_e164)}\nIs number ko \"Vyas ji\" naam se save kar lijiye, "
+        f"Jud gaye. {mask_phone(msg.from_e164)}\nIs number ko \"Vyasa Ji\" naam se save kar lijiye, "
         "taaki subah ki call pehchaan sakein. Ab app mein laut aaiye. 🙏",
     )
     return True
@@ -83,7 +83,7 @@ async def handle(session: AsyncSession, msg: whatsapp.Inbound, now: datetime) ->
     if user is None or user.status == UserStatus.DELETED:
         await whatsapp.send_text(
             msg.from_e164,
-            "Namaste. Main Vyas ji hoon. Roz subah paanch minute ki baatcheet ke liye yahan se judiye: "
+            "Namaste. Main Vyasa hoon. Roz subah paanch minute ki baatcheet ke liye yahan se judiye: "
             f"{get_settings().public_base_url.rstrip('/')}/judiye 🙏",
         )
         return

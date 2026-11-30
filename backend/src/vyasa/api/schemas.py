@@ -16,7 +16,7 @@ class AuthStartIn(BaseModel):
 class AuthStartOut(BaseModel):
     code: str
     poll_secret: str
-    wa_link: str  # wa.me link with "Namaste Vyas ji <code>" prefilled
+    wa_link: str  # wa.me link with "Namaste Vyasa Ji <code>" prefilled
     expires_at: datetime
 
 

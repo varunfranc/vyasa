@@ -54,7 +54,7 @@ class StageFilter:
 def to_claude_messages(items: list[tuple[str, str]], pacing_note: str | None = None) -> list[dict[str, Any]]:
     """`items` are (role, text) from the LiveKit chat context, roles 'user' | 'assistant'.
     Claude needs alternating turns starting with the user: merge consecutive same-role turns, open
-    with a connection marker, and end on a user turn (a silence marker if Vyas Ji spoke last).
+    with a connection marker, and end on a user turn (a silence marker if Vyasa Ji spoke last).
     A pacing note goes in as a mid-conversation system message, valid right after a user turn."""
     msgs: list[dict[str, Any]] = []
     for role, text in items:

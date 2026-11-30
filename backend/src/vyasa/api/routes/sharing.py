@@ -64,7 +64,7 @@ def client_ip(request: Request) -> str:
 
 @router.post("/public/speak", response_model=SpeakOut)
 async def public_speak(body: SpeakIn, request: Request) -> SpeakOut:
-    """Vyas ji's voice for the app's fixed intro and onboarding lines. No auth; cached per line.
+    """Vyasa Ji's voice for the app's fixed intro and onboarding lines. No auth; cached per line.
     503 when the voice is not configured, so the app falls back to the browser voice."""
     try:
         key, seconds = await speak_svc.speak(body.text.strip(), body.language, client_ip(request))

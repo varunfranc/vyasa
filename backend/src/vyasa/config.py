@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     sarvam_api_key: str = Field(default="", validation_alias="SARVAM_API_KEY")
     sarvam_tts_model: str = "bulbul:v3"
     sarvam_tts_speaker: str = "shubh"
-    sarvam_tts_pace: float = 0.9  # slightly slower than default: Vyas Ji is never rushed
+    sarvam_tts_pace: float = 0.9  # slightly slower than default: Vyasa Ji is never rushed
     sarvam_stt_model: str = "saaras:v4"
 
     # LiveKit (rooms for in-app calls, SIP for phone calls)
@@ -56,13 +56,13 @@ class Settings(BaseSettings):
     wa_sidecar_token: str = ""
     # WhatsApp Cloud API
     wa_phone_number_id: str = ""
-    wa_business_number: str = ""  # E.164 of Vyas Ji's WhatsApp number, shown to users
+    wa_business_number: str = ""  # E.164 of Vyasa Ji's WhatsApp number, shown to users
     wa_access_token: str = ""
     wa_app_secret: str = ""  # verifies X-Hub-Signature-256 on webhooks
     wa_verify_token: str = ""  # webhook subscription handshake
     wa_api_version: str = "v23.0"
     wa_template_lang: str = "hi"
-    wa_template_voice_note: str = "vyasji_sandesh"  # "Vyas ji ka sandesh aaya hai" + quick reply
+    wa_template_voice_note: str = "vyasji_sandesh"  # "Vyasa Ji ka sandesh aaya hai" + quick reply
     wa_template_gift_intro: str = "vyasji_gift_intro"
     wa_template_gift_first_call: str = "vyasji_gift_first_call"
 

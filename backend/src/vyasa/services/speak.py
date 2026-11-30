@@ -1,4 +1,4 @@
-"""Vyas ji's voice for fixed app lines (intro, onboarding questions and replies), outside a call.
+"""Vyasa Ji's voice for fixed app lines (intro, onboarding questions and replies), outside a call.
 
 Unauthenticated, so it is guarded three ways: text length, a per-IP rate limit, and a global
 hourly cap on *new* syntheses. Every line is cached by sha256(voice, language, text), so the fixed

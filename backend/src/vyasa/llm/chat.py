@@ -1,4 +1,4 @@
-"""Vyas Ji on WhatsApp: a reply to one inbound message, with three tools. The caller supplies the
+"""Vyasa Ji on WhatsApp: a reply to one inbound message, with three tools. The caller supplies the
 tool implementations so this module stays free of database code."""
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "forget",
-        "description": "Forget something Vyas Ji remembers about the person.",
+        "description": "Forget something Vyasa Ji remembers about the person.",
         "input_schema": {
             "type": "object",
             "properties": {"about": {"type": "string", "description": "What to forget, in their words"}},

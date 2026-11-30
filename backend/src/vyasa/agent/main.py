@@ -1,11 +1,11 @@
-"""The voice agent worker: joins each call room as Vyas Ji.
+"""The voice agent worker: joins each call room as Vyasa Ji.
 
 Pipeline: Silero VAD -> Sarvam STT (Hindi/Hinglish) -> Claude (our own llm_node, streamed) ->
 Sarvam TTS. Run: `vyasa-agent start` (or `dev` locally). Needs LIVEKIT_*, ANTHROPIC_API_KEY,
 SARVAM_API_KEY and VYASA_DATABASE_URL.
 
 Behaviour that comes straight from brand/voice:
-- long endpointing: older speakers pause mid-thought; Vyas Ji waits rather than interrupts
+- long endpointing: older speakers pause mid-thought; Vyasa Ji waits rather than interrupts
 - silence: first quiet spell gets a gentle nudge, the second a way out ("Aaj rehne dijiye")
 - closing ritual: the closing line, a soft bell, two seconds of silence, then the line drops
 - hard time cap so a call never runs on
@@ -68,7 +68,7 @@ class ClaudeViaLLMNode(llm.LLM):
         return "anthropic"
 
     def chat(self, **kwargs):  # noqa: ANN003, ANN201
-        raise NotImplementedError("Vyas Ji's replies come from VyasJi.llm_node")
+        raise NotImplementedError("Vyasa Ji's replies come from VyasJi.llm_node")
 
 
 class VyasJi(Agent):
@@ -233,7 +233,7 @@ async def entrypoint(ctx: JobContext) -> None:
 
     await session.start(agent=agent, room=ctx.room)
     guard = asyncio.create_task(time_guard())
-    session.generate_reply()  # Vyas Ji speaks first
+    session.generate_reply()  # Vyasa Ji speaks first
 
     await finished.wait()
     guard.cancel()

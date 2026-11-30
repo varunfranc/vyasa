@@ -67,7 +67,7 @@ async def answer(call_id: int, user: User = Depends(current_user), session: Asyn
 
 @router.post("/{call_id}/snooze", response_model=SnoozeOut)
 async def snooze(call_id: int, user: User = Depends(current_user), session: AsyncSession = Depends(db)) -> SnoozeOut:
-    """"Thodi der mein": Vyas Ji calls again in ten minutes."""
+    """"Thodi der mein": Vyasa Ji calls again in ten minutes."""
     try:
         retry = await calls.snooze(session, user, call_id, utcnow())
         call = await calls.get_user_call(session, user, call_id)

@@ -33,7 +33,7 @@ from vyasa.services.users import refresh_next_call, set_city
 __all__ = ["DEMO_PREFIX", "DemoLimit", "create_demo_user", "is_demo_phone"]
 MAX_PER_HOUR = 300
 
-MEMORIES = [  # from the "Vyas ji aapke baare mein" mockup
+MEMORIES = [  # from the "Vyasa Ji aapke baare mein" mockup
     (MemoryCategory.PARIVAR, "Beti Riya, 12 saal, roz chaar baje tuition"),
     (MemoryCategory.PARIVAR, "Saasu maa ki tulsi wali aadat"),
     (MemoryCategory.PARIVAR, "Beta Amit Bengaluru mein, Ravivaar ko call"),

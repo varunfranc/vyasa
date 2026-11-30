@@ -46,10 +46,10 @@ async def wa_in(text=None, phone=PHONE, kind="text", mid=None):
 
 async def sign_in(client, phone=PHONE) -> dict:
     start = (await client.post("/v1/auth/start", json={})).json()
-    assert start["wa_link"].startswith("https://wa.me/919000000000?text=Namaste%20Vyas%20ji%20")
+    assert start["wa_link"].startswith("https://wa.me/919000000000?text=Namaste%20Vyasa%20Ji%20")
     pending = (await client.post("/v1/auth/poll", json={"code": start["code"], "poll_secret": start["poll_secret"]})).json()
     assert pending["status"] == "pending"
-    await wa_in(f"Namaste Vyas ji {start['code']}", phone=phone)
+    await wa_in(f"Namaste Vyasa Ji {start['code']}", phone=phone)
     done = (await client.post("/v1/auth/poll", json={"code": start["code"], "poll_secret": start["poll_secret"]})).json()
     assert done["status"] == "verified"
     return {"Authorization": f"Bearer {done['token']}"}

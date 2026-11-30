@@ -55,7 +55,7 @@ def mask_phone(e164: str) -> str:
     return e164[:-3] + "xxx"
 
 
-# Vyas Ji never asks for these; if a person says one anyway it must not reach storage or logs.
+# Vyasa Ji never asks for these; if a person says one anyway it must not reach storage or logs.
 _OTP_CONTEXT = re.compile(r"(?i)\b(otp|pin|cvv|password|passcode)\b\D{0,20}(\d[\d\s-]{2,8}\d)")
 _AADHAAR = re.compile(r"\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b")
 _CARD = re.compile(r"\b(?:\d[\s-]?){13,19}\b")

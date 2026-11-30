@@ -43,7 +43,7 @@ class Language(enum.StrEnum):
 
 
 class UserStatus(enum.StrEnum):
-    INVITED = "invited"  # created by a gift; has not spoken to Vyas Ji yet
+    INVITED = "invited"  # created by a gift; has not spoken to Vyasa Ji yet
     ACTIVE = "active"
     PAUSED = "paused"  # said "band kijiye" / STOP, or trial ended without a plan
     DELETED = "deleted"
@@ -102,7 +102,7 @@ class User(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     phone_e164: Mapped[str] = mapped_column(String(20), unique=True)
-    display_name: Mapped[str | None] = mapped_column(String(80))  # how Vyas Ji addresses them: "Sunita ji"
+    display_name: Mapped[str | None] = mapped_column(String(80))  # how Vyasa Ji addresses them: "Sunita ji"
     language: Mapped[Language] = mapped_column(_enum(Language), default=Language.HINGLISH)
     city: Mapped[str | None] = mapped_column(String(80))
     lat: Mapped[float | None] = mapped_column(Float)
@@ -150,7 +150,7 @@ class AuthSession(Base):
 
 
 class LinkCode(Base):
-    """WhatsApp signup: the app opens wa.me with a prefilled "Namaste Vyas ji <code>". When that
+    """WhatsApp signup: the app opens wa.me with a prefilled "Namaste Vyasa Ji <code>". When that
     message arrives the code is bound to the sender's number; the app polls with its secret."""
 
     __tablename__ = "link_codes"
@@ -166,7 +166,7 @@ class LinkCode(Base):
 
 
 class Memory(Base):
-    """What Vyas Ji has understood about the person ("Vyas ji aapke baare mein")."""
+    """What Vyasa Ji has understood about the person ("Vyasa Ji aapke baare mein")."""
 
     __tablename__ = "memories"
 
@@ -261,7 +261,7 @@ class Blessing(Base):
 
 
 class Gift(Base):
-    """A son or daughter gifting Vyas Ji to a parent. The giver never sees the conversations:
+    """A son or daughter gifting Vyasa Ji to a parent. The giver never sees the conversations:
     they only hear that the first call happened."""
 
     __tablename__ = "gifts"
