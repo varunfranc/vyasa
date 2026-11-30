@@ -44,12 +44,19 @@ async def synthesize_mp3(text: str, language: Language) -> bytes:
     return b"".join(base64.b64decode(a) for a in audios)
 
 
-async def transcribe(audio: bytes, mime: str, language: Language) -> str:
-    """Inbound WhatsApp voice notes (OGG/Opus). Converted to WAV first for the REST endpoint."""
+async def transcribe(audio: bytes, mime: str, language: Language, mode: str = "transcribe",
+                     max_seconds: int | None = None) -> str:
+    """Speech to text (WhatsApp voice notes, onboarding answers). Any input format: it is written to a
+    temp file first, because MP4 from iOS Safari cannot be decoded from a pipe. `mode="translit"`
+    returns Roman script."""
     s = get_settings()
-    wav = await _ffmpeg(audio, ["-f", "wav", "-ar", "16000", "-ac", "1"])
+    limit = ["-t", str(max_seconds)] if max_seconds else []
+    with tempfile.NamedTemporaryFile(suffix=".input") as f:
+        f.write(audio)
+        f.flush()
+        wav = await _ffmpeg_file(f.name, [*limit, "-f", "wav", "-ar", "16000", "-ac", "1"])
     files = {"file": ("note.wav", wav, "audio/wav")}
-    data = {"model": s.sarvam_stt_model, "language_code": LANGUAGE_CODES[language], "mode": "transcribe"}
+    data = {"model": s.sarvam_stt_model, "language_code": LANGUAGE_CODES[language], "mode": mode}
     async with httpx.AsyncClient(timeout=60) as http:
         r = await http.post(
             STT_URL, files=files, data=data, headers={"api-subscription-key": s.sarvam_api_key}
@@ -77,6 +84,17 @@ async def audio_seconds(audio: bytes) -> float | None:
         return round(float(out.decode().strip()), 1)
     except ValueError:
         return None
+
+
+async def _ffmpeg_file(path: str, out_args: list[str]) -> bytes:
+    proc = await asyncio.create_subprocess_exec(
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-i", path, *out_args, "pipe:1",
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+    )  # fmt: skip
+    out, err = await proc.communicate()
+    if proc.returncode != 0:
+        raise SpeechError(f"ffmpeg failed: {err.decode()[:200]}")
+    return out
 
 
 async def _ffmpeg(audio: bytes, out_args: list[str]) -> bytes:

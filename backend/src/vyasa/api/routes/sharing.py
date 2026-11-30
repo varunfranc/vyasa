@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import time
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
@@ -13,9 +14,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from vyasa.api.deps import current_user, db, utcnow
 from vyasa.api.schemas import BlessingIn, BlessingOut, GiftIn, GiftOut, PublicBlessingOut
 from vyasa.config import get_settings
-from vyasa.integrations import storage
+from vyasa.integrations import speech, storage
 from vyasa.models import Gift, Language, User
-from vyasa.security import InvalidPhone, normalize_phone
+from vyasa.security import InvalidPhone, normalize_phone, scrub_sensitive
 from vyasa.services import blessings, gifts
 from vyasa.services import speak as speak_svc
 
@@ -60,6 +61,43 @@ def client_ip(request: Request) -> str:
     # nginx sets X-Real-IP to the real peer and overwrites anything the client sent; the
     # leftmost X-Forwarded-For entry is client-controlled, so it is not trusted.
     return request.headers.get("x-real-ip") or (request.client.host if request.client else "unknown")
+
+
+TRANSCRIBE_MAX_BYTES = 3 * 1024 * 1024  # ~30 s of MediaRecorder webm/mp4 is well under this
+TRANSCRIBE_PER_IP_PER_HOUR = 60
+_transcribe_window = speak_svc._Window()
+
+
+class TranscribeOut(BaseModel):
+    text: str
+
+
+@router.post("/public/transcribe", response_model=TranscribeOut)
+async def public_transcribe(
+    request: Request,
+    file: UploadFile | None = File(default=None),
+    language: Language = Form(default=Language.HINGLISH),
+) -> TranscribeOut:
+    """Onboarding voice answers (iOS Safari's speech recognition fails after audio playback).
+    No auth. Hinglish comes back in Roman script, Hindi in Devanagari. 503 when speech-to-text is
+    not configured (also answers the app's body-less probe), so the app falls back."""
+    if not get_settings().sarvam_api_key:
+        raise HTTPException(503, "stt key not set")
+    if file is None:
+        raise HTTPException(422, "file is required")
+    if not _transcribe_window.allow(client_ip(request), TRANSCRIBE_PER_IP_PER_HOUR, time.time()):
+        raise HTTPException(429, "too many requests")
+    audio = await file.read(TRANSCRIBE_MAX_BYTES + 1)
+    if not audio:
+        raise HTTPException(422, "empty audio")
+    if len(audio) > TRANSCRIBE_MAX_BYTES:
+        raise HTTPException(413, "audio too long")
+    mode = "translit" if language == Language.HINGLISH else "transcribe"
+    try:
+        text = await speech.transcribe(audio, file.content_type or "", language, mode=mode, max_seconds=30)
+    except speech.SpeechError as exc:
+        raise HTTPException(502, "could not understand the audio") from exc
+    return TranscribeOut(text=scrub_sensitive(text))
 
 
 @router.post("/public/speak", response_model=SpeakOut)
