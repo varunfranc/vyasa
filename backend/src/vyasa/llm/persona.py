@@ -168,6 +168,7 @@ class PersonContext:
     last_evening_prompt: str | None = None
     missed_yesterday: bool = False
     first_call: bool = False
+    needs_call_time: bool = False  # no daily time chosen yet: the app asks right after this call
     call_kind: str = "scheduled"
     wisdom_note: str | None = None  # status check on an open problem from a recent call
 
@@ -191,6 +192,13 @@ def person_block(ctx: PersonContext) -> str:
             "introduced you, thanked them, blessed them and explained how the calls go: do not repeat "
             "any of it. After today's thought, mention once, briefly, that they can ask you to forget "
             "anything. Do not mention being an AI. Then continue normally."
+        )
+    if ctx.needs_call_time:
+        lines.append(
+            '- They have not chosen a time for the daily call yet; the app asks right after this call. '
+            'When the conversation is complete, just before the closing and in the same turn, say once: '
+            '"Aaj achha laga. Kal bhi baat karein? Abhi screen par samay chun lijiye, main roz usi samay '
+            'phone karunga." Then the closing. Do not ask them for a time yourself.'
         )
     if ctx.call_kind == "on_demand":
         lines.append("- They called you themselves just now. After the breath and today's thought, ask "

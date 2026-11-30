@@ -229,3 +229,26 @@ async def test_onboarding_keeps_days_and_comfort_as_memories(client, wa):
     async with session_scope() as s:
         texts = set((await s.execute(select(Memory.text))).scalars())
     assert {"Aajkal din: Achhe beet rahe hain", "Sukoon milta hai: Bhajan, sangeet"} <= texts
+
+
+async def test_time_comes_after_the_first_call_and_triggers_the_welcome(client, wa):
+    """Onboarding no longer asks the time; it is chosen after the first call, and only then does the
+    WhatsApp welcome (which names the time) go out, once."""
+    from tests.test_flows import run_jobs
+
+    sent, _ = wa
+    token = (await client.post("/v1/auth/phone", json={"phone": JUDGE, "instant": True})).json()["token"]
+    h = {"Authorization": f"Bearer {token}"}
+    me = (await client.post("/v1/me/onboarding", headers=h, json={"name": "Varun", "on_mind": "Achhe beet rahe"})).json()
+    assert me["call_time"] is None and me["next_call_at"] is None  # no daily calls until a time is chosen
+    await run_jobs("welcome_whatsapp")
+    assert sent == []  # no welcome yet
+
+    me = (await client.patch("/v1/me/settings", headers=h, json={"call_time": "07:30"})).json()
+    assert me["call_time"].startswith("07:30") and me["next_call_at"] is not None
+    await run_jobs("welcome_whatsapp")
+    assert len(sent) == 1 and "subah 7:30 baje" in sent[-1][1]
+
+    await client.patch("/v1/me/settings", headers=h, json={"call_time": "06:00"})
+    await run_jobs("welcome_whatsapp")
+    assert len(sent) == 1  # changing the time later sends nothing new

@@ -13,7 +13,7 @@ import type { Language, Onboarding } from '@/lib/types'
 import { Art, MicIcon } from '@/components/ui'
 import { VoiceHelp } from '@/components/VoiceHelp'
 
-type Field = 'name' | 'on_mind' | 'comfort' | 'call_time'
+type Field = 'name' | 'on_mind' | 'comfort'
 type L3 = Record<Language, string>
 type Opt = { value: string; label: L3; reply: L3; keys?: string[] }
 type Q = { field: Field; q: L3; opts: Opt[]; free?: (a: string) => L3; placeholder?: L3; grid?: boolean; cols?: number }
@@ -78,20 +78,6 @@ const QUESTIONS: Q[] = [
     ],
     free: () => COMFORT_REPLY,
     grid: true,
-  },
-  {
-    field: 'call_time',
-    q: { hinglish: 'Roz subah kis samay baat karein?', hindi: 'रोज़ सुबह किस समय बात करें?', en: 'What time shall we talk each morning?' },
-    grid: true,
-    cols: 3,
-    opts: ['05:30', '06:00', '06:30', '07:00', '07:30', '08:00'].map((v) => {
-      const s = v.replace(/^0/, '')
-      return o(v, same(s), {
-        hinglish: `Theek hai. Kal subah ${s} baje phone karunga.`,
-        hindi: `ठीक है। कल सुबह ${s} बजे फ़ोन करूँगा।`,
-        en: `All right. I will call you tomorrow at ${s}.`,
-      })
-    }),
   },
 ]
 
@@ -209,10 +195,6 @@ export default function OnboardingPage() {
       (x) => Object.values(x.label).some((l) => lower.includes(l.toLowerCase())) || x.keys?.some((k) => lower.includes(k)),
     )
     if (hit) return answer(hit.value, hit.label[lang])
-    if (q.field === 'call_time') {
-      const m = lower.match(/(\d{1,2})[:.\s]?(\d{2})?/)
-      if (m) return answer(`${m[1].padStart(2, '0')}:${m[2] ?? '00'}`, `${m[1]}:${m[2] ?? '00'}`)
-    }
     answer(text, text)
   }
 
@@ -248,7 +230,7 @@ export default function OnboardingPage() {
       name: withJi(get('name')?.label ?? ''),
       on_mind: words('on_mind'),
       comfort: words('comfort'),
-      call_time: get('call_time')?.value ?? '06:30',
+      // No call time here: it is chosen right after the first call (DailyTimePicker).
       wants_panchang: false, // asked later in Settings; faith content only if chosen
       language: lang,
     }
@@ -339,8 +321,8 @@ export default function OnboardingPage() {
           </>
         ) : asking ? (
           <>
+            {/* The first call, right away; the daily time is asked after it (Varun, 30 Nov). */}
             <Link href="/call" className="vj-btn" aria-disabled={!saved} style={{ width: '100%' }}>{t('talkToVyasa')}</Link>
-            <Link href="/home" className="vj-btn vj-btn--quiet" style={{ width: '100%' }}>{t('startTomorrow')}</Link>
           </>
         ) : (
           <p className="vj-caption vj-center" style={{ minHeight: 128, display: 'flex', alignItems: 'center' }}>{t('vyasaSpeakingWait')}</p>

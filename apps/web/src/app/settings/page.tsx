@@ -45,7 +45,7 @@ export default function SettingsPage() {
             <span className="vj-label">{t('callTime')}</span>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
               {TIMES.map((tm) => (
-                <button key={tm} className="vj-chip" aria-pressed={me.call_time.slice(0, 5) === tm} onClick={() => update({ call_time: tm })}>{tm.replace(/^0/, '')}</button>
+                <button key={tm} className="vj-chip" aria-pressed={me.call_time?.slice(0, 5) === tm} onClick={() => update({ call_time: tm })}>{tm.replace(/^0/, '')}</button>
               ))}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 6 }}>

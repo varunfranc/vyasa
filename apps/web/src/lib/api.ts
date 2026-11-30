@@ -136,7 +136,7 @@ export const api = {
     call<AuthPoll>('POST', '/auth/demo', undefined, { status: 'verified', token: 'demo-token', phone_masked: 'Demo', needs_onboarding: true }),
   logout: () => call<void>('POST', '/auth/logout', undefined, undefined as void),
 
-  onboarding: (o: Onboarding) => call<Me>('POST', '/me/onboarding', o, { ...demoMe, display_name: o.name, call_time: o.call_time }),
+  onboarding: (o: Onboarding) => call<Me>('POST', '/me/onboarding', o, { ...demoMe, display_name: o.name, call_time: o.call_time ?? null }),
   me: () => call<Me>('GET', '/me', undefined, demoMe),
   settings: (s: Settings) => call<Me>('PATCH', '/me/settings', s, { ...demoMe, ...s }),
   home: () => call<Home>('GET', '/home', undefined, demoHome),

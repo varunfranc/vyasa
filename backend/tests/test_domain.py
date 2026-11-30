@@ -218,3 +218,11 @@ class TestStageFilter:
 
         f = StageFilter()
         assert "".join(f.feed(c) for c in ["Aaj [shayad] ", "dhoop hai."]) + f.flush() == "Aaj [shayad] dhoop hai."
+
+
+def test_first_call_without_a_time_points_to_the_screen():
+    base = dict(name="Sunita ji", language=Language.HINGLISH, city=None, today=date(2026, 11, 30),
+                local_time=datetime(2026, 11, 30, 18, 0, tzinfo=IST), first_call=True)
+    text = live_system(PersonContext(**base, needs_call_time=True))[1]["text"]
+    assert "Abhi screen par samay chun lijiye" in text and "Do not ask them for a time yourself" in text
+    assert "screen par samay" not in live_system(PersonContext(**base))[1]["text"]

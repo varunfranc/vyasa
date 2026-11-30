@@ -52,16 +52,26 @@ async def onboarding(body: OnboardingIn, user: User = Depends(current_user),
         on_mind=body.on_mind, comfort=body.comfort, call_time=body.call_time, wants_panchang=body.wants_panchang,
         language=body.language, now=utcnow(),
     )
-    if first_time:  # the WhatsApp welcome: what they shared, when Vyasa Ji comes, one tip
-        await jobs.enqueue(session, "welcome_whatsapp", {"user_id": user.id}, dedupe_key=f"welcome:{user.id}",
-                           max_attempts=3)
+    if first_time and user.call_time is not None:  # older clients still send the time here
+        await queue_welcome(session, user)
     return me_out(user)
 
 
+async def queue_welcome(session: AsyncSession, user: User) -> None:
+    """The WhatsApp welcome names the daily call time, so it goes out once a time is chosen
+    (Varun, 30 Nov: the time is now asked after the first call). Sent once per person."""
+    await jobs.enqueue(session, "welcome_whatsapp", {"user_id": user.id}, dedupe_key=f"welcome:{user.id}",
+                       max_attempts=3)
+
+
 @router.patch("/settings", response_model=MeOut)
-async def update_settings(body: SettingsIn, user: User = Depends(current_user)) -> MeOut:
+async def update_settings(body: SettingsIn, user: User = Depends(current_user),
+                          session: AsyncSession = Depends(db)) -> MeOut:
     if body.call_time is not None:
+        first_time_chosen = user.call_time is None
         user.call_time = body.call_time
+        if first_time_chosen and user.onboarded_at is not None:
+            await queue_welcome(session, user)
     if body.days is not None:
         user.call_days_mask = schedule.mask_from_days(body.days)
     if body.language is not None:

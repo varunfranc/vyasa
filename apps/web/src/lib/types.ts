@@ -22,7 +22,7 @@ export type Onboarding = {
   morning?: string
   on_mind?: string
   comfort?: string
-  call_time: string
+  call_time?: string // asked after the first call now (DailyTimePicker), not in onboarding
   wants_panchang: boolean
   language?: Language
 }
@@ -33,7 +33,7 @@ export type Me = {
   display_name: string
   language: Language
   city?: string | null
-  call_time: string
+  call_time: string | null // null until chosen after the first call
   days: boolean[] // Ravivaar first
   call_channel: string
   include_tithi: boolean
