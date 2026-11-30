@@ -10,7 +10,7 @@ import { demoScript } from '@/lib/mock'
 import type { CallJoin, Stage } from '@/lib/types'
 import { useLiveCall } from '@/lib/useLiveCall'
 import { speakLine, stopVoice } from '@/lib/voice'
-import { VyasaJi, type VjState } from '@/components/VyasaJi'
+import { VoiceRings, type Talker } from '@/components/VoiceRings'
 
 
 const STAGES: Stage[] = ['saans', 'vichaar', 'baatcheet', 'aaj', 'shaam']
@@ -91,11 +91,7 @@ function Call() {
   const stageLabel = stage ? (t(`stage_${stage}` as Key) as string) : t('connecting')
   const mm = Math.floor(elapsed / 60)
   const ss = String(elapsed % 60).padStart(2, '0')
-  // What Vyasa Ji is doing: eyes closed for the breath, mouth moving while he talks.
-  const vjState: VjState = mode === 'loading' || (mode === 'live' && !stage)
-    ? 'thinking'
-    : stage === 'saans' ? 'resting'
-    : vyasaTalking ? 'speaking' : 'listening'
+  const talker: Talker = vyasaTalking ? 'vyasa' : youTalking ? 'you' : 'none'
 
   return (
     <main className="vj-screen vj-fit" style={{ alignItems: 'center' }}>
@@ -108,19 +104,9 @@ function Call() {
         ))}
       </div>
 
-      {/* No transcript: the portrait shows who is talking. A ring breathes with his voice. */}
-      <div className="vj-fit-art" style={{ position: 'relative', ['--vj-art-vh' as string]: '34dvh', ['--vj-art-ratio' as string]: '1', margin: '16px auto 8px' }}>
-        <span
-          aria-hidden="true"
-          style={{
-            position: 'absolute', inset: '-6%', borderRadius: '50%',
-            border: '4px solid var(--vj-accent)',
-            opacity: vyasaTalking ? 0.35 + level * 0.65 : youTalking ? 0.25 : 0,
-            transform: `scale(${1 + (vyasaTalking ? level * 0.06 : 0)})`,
-            transition: 'opacity .15s, transform .08s',
-          }}
-        />
-        <VyasaJi view="portrait" state={vjState} level={level} />
+      {/* No transcript and no moving face: rings around the still portrait show who is talking. */}
+      <div className="vj-fit-art" style={{ ['--vj-art-vh' as string]: '32dvh', ['--vj-art-ratio' as string]: '1', margin: '28px auto 20px' }}>
+        <VoiceRings talker={talker} level={level} />
       </div>
       <p className="vj-body-lg vj-center" style={{ fontWeight: 800, minHeight: 64 }} aria-live="polite">{status}</p>
       </div>

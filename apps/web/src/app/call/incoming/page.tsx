@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { Suspense, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/i18n'
-import { VyasaJi } from '@/components/VyasaJi'
+import { Art } from '@/components/ui'
 
 
 function Incoming() {
@@ -25,7 +25,7 @@ function Incoming() {
       <p className="vj-label" style={{ marginTop: 8 }}>{t('morningTalk')}</p>
       <div className="vj-fit-art" style={{ position: 'relative', ['--vj-art-vh' as string]: '30dvh', ['--vj-art-ratio' as string]: '1', marginTop: 8 }}>
         <span aria-hidden="true" style={{ position: 'absolute', inset: '8% 12%', borderRadius: '50%', background: 'var(--vj-accent-tint)', animation: 'vj-ring 2.4s ease-out infinite' }} />
-        <div style={{ position: 'relative' }}><VyasaJi view="portrait" state="greeting" /></div>
+        <div style={{ position: 'relative' }}><Art id="A02" alt="Vyasa Ji" style={{ width: '100%', borderRadius: '50%' }} /></div>
       </div>
       <h1 style={{ fontFamily: 'var(--vj-font-family-display)', fontWeight: 400, fontSize: 'var(--vj-font-size-display)', lineHeight: 1, marginTop: 8 }}>{t('wordmark')}</h1>
       <p className="vj-secondary vj-body-lg" style={{ fontWeight: 700 }}>{t('calling')}</p>
