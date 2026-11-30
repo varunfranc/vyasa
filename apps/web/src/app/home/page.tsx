@@ -61,7 +61,7 @@ function HomeScreen() {
 
       {h?.festival_nudge && (
         <button className="vj-tap" onClick={() => setBless(true)} style={{ cursor: 'pointer', textAlign: 'left' }}>
-          <span style={{ width: 12, height: 12, borderRadius: 999, background: 'var(--vj-blessing)', flexShrink: 0 }} />
+          <span style={{ width: 12, height: 12, borderRadius: 999, background: 'var(--vj-accent)', flexShrink: 0 }} />
           <span style={{ flex: 1, fontWeight: 800, fontSize: 'var(--vj-font-size-body)' }}>{h.festival_nudge}</span>
           <span aria-hidden="true">›</span>
         </button>
