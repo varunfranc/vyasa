@@ -72,6 +72,16 @@ async def get(key: str) -> bytes:
     return await asyncio.to_thread(obj["Body"].read)
 
 
+async def exists(key: str) -> bool:
+    if _local():
+        return await asyncio.to_thread(_path(key).is_file)
+    try:
+        await asyncio.to_thread(_s3().head_object, Bucket=get_settings().s3_bucket, Key=key)
+        return True
+    except Exception:
+        return False
+
+
 def _sign(key: str, exp: int) -> str:
     secret = get_settings().media_signing_key.encode()
     return hmac.new(secret, f"{key}:{exp}".encode(), hashlib.sha256).hexdigest()[:32]
