@@ -66,6 +66,19 @@ async def _sidecar(path: str, body: dict[str, Any]) -> str:
     return r.json().get("id") or ""
 
 
+async def on_whatsapp(phone_e164: str) -> bool:
+    """Whether the number has a WhatsApp account. The Cloud API has no lookup, so it assumes yes."""
+    if not baileys():
+        return True
+    s = get_settings()
+    async with httpx.AsyncClient(timeout=15) as http:
+        r = await http.post(f"{s.wa_sidecar_url.rstrip('/')}/check", json={"to": phone_e164},
+                            headers={"x-sidecar-token": s.wa_sidecar_token})
+    if r.status_code >= 400:
+        raise WhatsAppError(f"sidecar /check {r.status_code}: {r.text[:200]}")
+    return bool(r.json().get("exists"))
+
+
 async def sidecar_status() -> dict[str, Any]:
     s = get_settings()
     try:

@@ -197,6 +197,12 @@ createServer(async (req, res) => {
                 `<meta http-equiv="refresh" content="20"><h2>Scan with the Vyasa Ji phone</h2>` +
                 `<p>WhatsApp &rarr; Linked devices &rarr; Link a device</p><img src="${img}">`, 'text/html')
         }
+        if (req.method === 'POST' && url.pathname === '/check') {
+            // Is this number on WhatsApp? Lets sign-in fail clearly on a typo or a landline.
+            const { to } = await readJson(req)
+            const [hit] = (await assertReady().onWhatsApp(jidFor(to))) ?? []
+            return send(res, 200, { exists: !!hit?.exists })
+        }
         if (req.method === 'POST' && url.pathname === '/send/text') {
             const { to, text } = await readJson(req)
             const r = await assertReady().sendMessage(jidFor(to), { text })

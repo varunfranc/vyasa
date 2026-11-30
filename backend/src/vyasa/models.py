@@ -159,6 +159,9 @@ class LinkCode(Base):
     code: Mapped[str] = mapped_column(String(12), unique=True)
     poll_secret_hash: Mapped[str] = mapped_column(String(64))
     referral_slug: Mapped[str | None] = mapped_column(String(24))
+    # Phone sign-in: the number we messaged, and the hash of the tap-to-join token in that message.
+    phone_e164: Mapped[str | None] = mapped_column(String(20), index=True)
+    confirm_token_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
