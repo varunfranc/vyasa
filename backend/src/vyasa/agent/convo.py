@@ -6,6 +6,7 @@ import math
 from array import array
 from typing import Any
 
+from vyasa.agent.cadence import CLOSE, OPEN
 from vyasa.llm.persona import STAGES
 
 CALL_CONNECTED = "[Call connected. The person has picked up and is listening. Begin.]"
@@ -26,12 +27,18 @@ class StageFilter:
         self._spoken = False  # anything emitted yet (leading whitespace after a tag is dropped)
         self._stage_seen = False
 
-    def _tag(self, body: str) -> None:
+    def _tag(self, body: str) -> str:
+        """Records stage/control tags; returns the mark a verse tag becomes (else nothing to say)."""
         body = body.strip()
+        if body.lower() == "shloka":
+            return OPEN
+        if body.lower() == "/shloka":
+            return CLOSE
         if body.lower().startswith("ctl"):
             self.control = body[3:].strip()
         elif body in STAGES and not self._stage_seen:
             self.stage, self._stage_seen = body, True
+        return ""
 
     def _emit(self, text: str) -> str:
         if not self._spoken:
@@ -62,7 +69,7 @@ class StageFilter:
                 else:
                     self._buf = self._buf[start:]
                 break
-            self._tag(self._buf[start + 2 : end])
+            out.append(self._tag(self._buf[start + 2 : end]))
             self._buf = self._buf[end + 2 :]
         return self._emit("".join(out))
 

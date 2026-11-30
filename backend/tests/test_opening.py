@@ -24,13 +24,13 @@ class TestBreathScript:
         assert texts[i_in + 1:i_hold] == ["एक", "दो", "तीन", "चार"]
         assert texts[i_hold + 1:i_out] == ["एक", "दो"]
         assert texts[i_out + 1:i_out + 7] == ["एक", "दो", "तीन", "चार", "पाँच", "छह"]
-        assert all(beat == 1.4 for t, beat in segs if t in breath.COUNTS[Language.HINGLISH])
-        assert all(beat >= 1.0 for t, beat in segs if t and t not in breath.COUNTS[Language.HINGLISH])
+        assert all(beat == breath.COUNT_BEAT for t, beat in segs if t in breath.COUNTS[Language.HINGLISH])
+        assert all(beat >= breath.PAUSE for t, beat in segs if t and t not in breath.COUNTS[Language.HINGLISH])
 
     def test_rounds(self):
         one = [t for t, _ in breath.script(Language.HINDI, 1)].count("साँस अंदर लीजिए।")
         two = breath.script(Language.HINDI, 2)
-        assert one == 1 and [t for t, _ in two].count("साँस अंदर लीजिए।") == 2 and ("एक बार और।", 1.0) in two
+        assert one == 1 and [t for t, _ in two].count("साँस अंदर लीजिए।") == 2 and ("एक बार और।", breath.PAUSE) in two
 
     def test_english(self):
         texts = [t for t, _ in breath.script(Language.EN, 1, "Varun")]
@@ -53,8 +53,8 @@ async def test_render_builds_the_timeline(monkeypatch):
     monkeypatch.setattr(breath, "_pcm", fake_pcm)
     pcm = await breath.render(Language.HINGLISH, 1, "Varun जी")
     seconds = len(pcm) / (breath.RATE * 2)
-    # 12 counts of 1.4 s + 5 phrases of 0.2 s fake voice + their pauses (1.0+1.2+1.0+1.0+1.0) + 1.2 s rest
-    assert abs(seconds - 24.2) < 1e-6
+    # 12 counts of 1.2 s + 5 phrases of 0.2 s fake voice + their pauses (0.8+1.2+0.8+0.8+0.8) + 1.2 s rest
+    assert abs(seconds - 21.0) < 1e-6
     assert len(rendered) == len(set(rendered))  # each distinct phrase/count synthesized once
 
 

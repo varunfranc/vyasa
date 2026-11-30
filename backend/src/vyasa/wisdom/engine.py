@@ -202,7 +202,8 @@ def decide(state: WisdomState, cat: Catalog, faith: bool, recent: set[str],
     return Directive(
         "share",
         f"{head}\nWhat you know: {known}\nShare this line (id {line.id}, {line.source} {line.ref}). "
-        f"You may say the first few words of the original, then its meaning in simple spoken words:\n"
+        f"You may say the first few words of the original, wrapped in [[shloka]]...[[/shloka]], then its "
+        f"meaning in simple spoken words:\n"
         f"  {line.text}\n  Meaning: {line.meaning}\n  Why it fits: {line.value}\n"
         f"Tie it to their specifics in one sentence, offer one small real-world step ({sub.step}), "
         f'then ask: "{FELT_LIGHTER}" Three or four sentences in all. Report shared={line.id} in your control tag.',

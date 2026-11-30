@@ -40,7 +40,11 @@ class Settings(BaseSettings):
     sarvam_tts_model: str = "bulbul:v4-flash"
     sarvam_tts_speaker: str = "girish_hi_devotional"
     sarvam_tts_speaker_en: str = "girish_en_devotional"
-    sarvam_tts_pace: float = 0.8  # an elder's pace: the words get their weight
+    # 0.8 sounded sleepy and breathy in real calls (feedback, 30 Nov): a touch quicker, and a lower
+    # temperature keeps the delivery steady instead of drawn-out.
+    sarvam_tts_pace: float = 0.95
+    sarvam_tts_temperature: float = 0.35
+    sarvam_shloka_pace: float = 0.75  # verses are recited a little slower than talk
     sarvam_stt_model: str = "saaras:v4"
 
     # LiveKit (rooms for in-app calls, SIP for phone calls)

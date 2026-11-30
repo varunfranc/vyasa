@@ -63,7 +63,7 @@ _global = _Window()
 
 def cache_key(text: str, language: Language) -> str:
     s = get_settings()
-    voice = f"{s.sarvam_tts_model}|{speech.speaker_for(language)}|{s.sarvam_tts_pace}|{language.value}|{text}"
+    voice = f"{s.sarvam_tts_model}|{speech.speaker_for(language)}|{s.sarvam_tts_pace}|{s.sarvam_tts_temperature}|{language.value}|{text}"
     return "tts/" + hashlib.sha256(voice.encode()).hexdigest()
 
 

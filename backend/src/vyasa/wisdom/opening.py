@@ -45,7 +45,7 @@ def opening_directive(line: Line | None, call_kind: str) -> str:
     return (
         "You have just guided the breathing. Say \"Bahut achha.\" Then share today's thought from the "
         f"wisdom repository (id {line.id}, {line.source} {line.ref}). You may say the first few words of "
-        f"the original, then its meaning in simple spoken words:\n  {line.text}\n  Meaning: {line.meaning}\n"
+        f"the original, wrapped in [[shloka]]...[[/shloka]], then its meaning in simple spoken words:\n  {line.text}\n  Meaning: {line.meaning}\n"
         f"  Why it matters: {line.value}\n"
         "Two short sentences for the thought, one small practical takeaway for today, "
         f"{ask} Do not invent any other verse or story. Begin your reply with [[vichaar]] and report "
