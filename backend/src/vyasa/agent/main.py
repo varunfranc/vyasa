@@ -44,7 +44,7 @@ from vyasa.services import wisdom as wisdom_svc
 from vyasa.services.users import build_context
 from vyasa.services.wisdom import WisdomMemory
 from vyasa.wisdom.catalog import catalog
-from vyasa.wisdom.engine import WisdomState, apply_control, decide, safety_check
+from vyasa.wisdom.engine import WisdomState, apply_control, decide, permission_answer, safety_check
 
 log = logging.getLogger("vyasa.agent")
 # LiveKit pre-forks idle job processes (11 by default in production), each loading the VAD model.
@@ -103,8 +103,12 @@ class VyasJi(Agent):
             if kind not in self._safety_logged:
                 self._safety_logged.add(kind)
                 self.on_safety(kind, "phrase", last_user)
+        if self.wisdom.permission == "asked" and (answer := permission_answer(last_user)):
+            self.wisdom.permission = answer  # "haan, sunaiye" -> the line is shared on this very turn
         directive = decide(self.wisdom, cat, self.memory.faith, self.memory.recent_ids,
                            get_settings().wisdom_include_unverified)
+        if directive.action == "reflect_ask":
+            self.wisdom.questions_asked += 1  # counted when we ask, not from the model's own report
         return directive.text or None
 
     async def llm_node(

@@ -11,6 +11,7 @@ from vyasa.wisdom.engine import (
     decide,
     l2_score,
     missing_question,
+    permission_answer,
     pick_katha,
     pick_line,
     safety_check,
@@ -153,7 +154,8 @@ class TestControlTag:
         st = WisdomState()
         apply_control(st, "c=C1.1; who=beta Amit; trigger=Dubai gaya; asked=1; reflected=1; perm=asked", CAT)
         assert st.code == "C1.1" and st.slots == {"who": "beta Amit", "trigger": "Dubai gaya"}
-        assert st.questions_asked == 1 and st.reflected and st.permission == "asked"
+        assert st.questions_asked == 0  # the model's asked=1 is not trusted; the agent counts questions
+        assert st.reflected and st.permission == "asked"
 
     def test_reroute_resets_progress_but_keeps_slots(self):
         st = WisdomState(code="C1.1", slots={"who": "beta"}, questions_asked=2, permission="asked")
@@ -169,3 +171,12 @@ class TestControlTag:
         st = WisdomState()
         apply_control(st, "c=C99.9; perm=maybe; shared=NOPE; risk=whatever", CAT)
         assert st.code is None and st.permission == "none" and st.shared_line is None and st.risk is None
+
+
+@pytest.mark.parametrize("text,answer", [
+    ("हाँ, सुनाइए।", "yes"), ("haan na, sunaiye", "yes"), ("ji zaroor", "yes"), ("जी", "yes"),
+    ("nahi, abhi rehne dijiye", "no"), ("अभी नहीं", "no"), ("baad mein", "no"),
+    ("woh kal aayega", None),
+])  # fmt: skip
+def test_permission_answer(text, answer):
+    assert permission_answer(text) == answer

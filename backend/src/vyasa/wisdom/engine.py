@@ -219,6 +219,28 @@ def safety_instruction(kind: str) -> str:
     )
 
 
+# ---------------------------------------------------------------- the answer to "sunaun?"
+
+# No bare "na"/"ना": "haan na, sunaiye" is a yes.
+_NO = re.compile(r"\b(nahi|nahin|mat|rehne do|rehne dijiye|abhi nahi|baad mein)\b|नहीं|मत\b|रहने दीजिए|रहने दो|बाद में",
+                 re.IGNORECASE)
+_YES = re.compile(r"\b(haan|han|ha|ji|jee|zaroor|jaroor|sunaiye|sunao|suna[iy]e|boliye|batao|bataiye|"
+                  r"theek hai|ok|okay|yes)\b|हाँ|हां|जी|ज़रूर|जरूर|सुनाइए|सुनाओ|सुनाइये|बताइए|ठीक है",
+                  re.IGNORECASE)
+
+
+def permission_answer(text: str) -> str | None:
+    """'yes' | 'no' | None for the person's reply to "Ek purani baat yaad aa rahi hai, sunaun?".
+    Read from their own words before the reply is generated, so the line arrives on the same turn."""
+    if not text:
+        return None
+    if _NO.search(text):
+        return "no"
+    if _YES.search(text):
+        return "yes"
+    return None
+
+
 # ---------------------------------------------------------------- the model's hidden control tag
 
 _KV = re.compile(r"(\w+)\s*=\s*([^;]*)")
@@ -235,12 +257,12 @@ def apply_control(state: WisdomState, tag: str, cat: Catalog) -> None:
     for slot in cat.slots:
         if values.get(slot):
             state.slots[slot] = values[slot][:120]
-    if values.get("asked") in ("1", "yes", "true"):
-        state.questions_asked += 1
+    # "asked" is not trusted: the model repeats it on turns without a question. The caller counts a
+    # question on turns it told Vyasa Ji to ask one (see count_question).
     if values.get("reflected") in ("1", "yes", "true"):
         state.reflected = True
-    if values.get("perm") in ("asked", "yes", "no"):
-        state.permission = values["perm"]
+    if values.get("perm") in ("asked", "yes", "no") and state.permission in ("none", "asked"):
+        state.permission = values["perm"]  # a yes/no already read from their words is not overwritten
     if values.get("shared") and values["shared"] in cat.lines:
         state.shared_line = values["shared"]
     if values.get("risk") in HELPLINES:

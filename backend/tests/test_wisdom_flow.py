@@ -132,3 +132,32 @@ def test_agent_steering_safety_first_then_flow():
     assert "SAFETY" in note and "14416" in note and flagged == [("self_harm", "phrase")]
     agent._steer([("user", "अब जीने का मन नहीं करता")])
     assert flagged == [("self_harm", "phrase")]  # logged once per call
+
+
+def _agent():
+    from vyasa.agent.main import VyasJi
+    from vyasa.llm.persona import PersonContext
+    from vyasa.models import Language
+
+    ctx = PersonContext(name="Sunita ji", language=Language.HINGLISH, city=None, today=utcnow().date(),
+                        local_time=utcnow())
+    return VyasJi(ctx, 480, on_stage=lambda s: None)
+
+
+def test_yes_to_sunaun_shares_a_repository_line_on_the_same_turn():
+    """Seen live: "haan, sunaiye" arrived but the yes was only learned after the reply, so Vyasa Ji
+    improvised a saying. The answer is now read from their words before steering."""
+    agent = _agent()
+    agent.wisdom = WisdomState(code="C1.1", slots={"who": "beta", "trigger": "Dubai gaya"}, reflected=True,
+                               permission="asked")
+    note = agent._steer([("user", "हाँ, सुनाइए।")])
+    assert agent.wisdom.permission == "yes" and "Share this line (id PURNAM" in note
+
+
+def test_questions_are_counted_by_the_agent_and_capped():
+    agent = _agent()
+    agent.wisdom.code = "C1.1"
+    notes = [agent._steer([("user", "ghar khaali lagta hai")]) for _ in range(3)]
+    assert agent.wisdom.questions_asked == 2
+    assert "ask exactly one question" in notes[0] and "ask exactly one question" in notes[1]
+    assert "do not guess" in notes[2]
