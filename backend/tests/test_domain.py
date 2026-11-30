@@ -143,8 +143,12 @@ class TestPersona:
         for rule in ("OTP", "Doctor sahab", "Tele-MANAS", "aap", "Dhyan rakhiyega. Dhanyavaad"):
             assert rule in CORE or rule in live_system(self.ctx())[0]["text"]
 
-    def test_first_call_discloses_ai(self):
-        assert "AI companion" in live_system(self.ctx(first_call=True))[1]["text"]
+    def test_never_volunteers_being_an_ai_but_never_claims_to_be_human(self):
+        """Varun, 30 Nov: he should not mention being an AI. Kept: if sincerely asked, no lying."""
+        first = live_system(self.ctx(first_call=True))
+        assert "Do not mention being an AI" in first[1]["text"] and "AI companion" not in first[1]["text"]
+        core = first[0]["text"]
+        assert "Never bring up on your own that you are an AI" in core and "never claim to be human" in core
 
     def test_missed_day_has_no_guilt(self):
         assert "No guilt" in live_system(self.ctx(missed_yesterday=True))[1]["text"]
