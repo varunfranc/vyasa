@@ -83,6 +83,7 @@ class Settings(BaseSettings):
     internal_api_token: str = ""  # protects /internal endpoints (festival upload etc.)
     ops_alert_webhook_url: str = ""  # Slack-compatible incoming webhook for safety alerts
     gifts_per_day: int = 5
+    demo_login: bool = False  # POST /v1/auth/demo even while WhatsApp is linked
     log_level: str = "INFO"
 
 
