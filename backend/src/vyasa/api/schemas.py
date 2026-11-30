@@ -54,6 +54,7 @@ class SettingsIn(BaseModel):
     include_rahu_kaal: bool | None = None
     include_reminders: bool | None = None
     include_food: bool | None = None
+    include_faith: bool | None = None  # devotional lines and faith questions (wisdom flow)
     city: str | None = None
     lat: float | None = None
     lon: float | None = None
@@ -72,6 +73,7 @@ class MeOut(BaseModel):
     include_rahu_kaal: bool
     include_reminders: bool
     include_food: bool
+    include_faith: bool
     onboarded: bool
     next_call_at: datetime | None
     day_number: int | None

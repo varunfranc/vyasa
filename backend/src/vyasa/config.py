@@ -83,6 +83,9 @@ class Settings(BaseSettings):
     internal_api_token: str = ""  # protects /internal endpoints (festival upload etc.)
     ops_alert_webhook_url: str = ""  # Slack-compatible incoming webhook for safety alerts
     gifts_per_day: int = 5
+    # Wisdom repository items marked [V] ("check wording or reference before going live") stay out
+    # until someone has checked them.
+    wisdom_include_unverified: bool = False
     demo_login: bool = False  # POST /v1/auth/demo even while WhatsApp is linked
     log_level: str = "INFO"
 

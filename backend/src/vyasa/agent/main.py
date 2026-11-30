@@ -40,7 +40,11 @@ from vyasa.llm.claude import LiveTurn, stream_live_turn
 from vyasa.llm.persona import PersonContext, live_system, pacing_note
 from vyasa.models import Call, CallChannel, User
 from vyasa.services import calls
+from vyasa.services import wisdom as wisdom_svc
 from vyasa.services.users import build_context
+from vyasa.services.wisdom import WisdomMemory
+from vyasa.wisdom.catalog import catalog
+from vyasa.wisdom.engine import WisdomState, apply_control, decide, permission_answer, safety_check
 
 log = logging.getLogger("vyasa.agent")
 # LiveKit pre-forks idle job processes (11 by default in production), each loading the VAD model.
@@ -72,7 +76,9 @@ class ClaudeViaLLMNode(llm.LLM):
 
 
 class VyasJi(Agent):
-    def __init__(self, person: PersonContext, max_s: float, on_stage: Callable[[str], None]) -> None:
+    def __init__(self, person: PersonContext, max_s: float, on_stage: Callable[[str], None],
+                 memory: WisdomMemory | None = None,
+                 on_safety: Callable[[str, str, str], None] | None = None) -> None:
         super().__init__(instructions="(managed in llm_node)")
         self.system = live_system(person)
         self.started = time.monotonic()
@@ -81,13 +87,38 @@ class VyasJi(Agent):
         self.note: str | None = None  # one-shot instruction for the next turn (silence, time)
         self.end_requested = False
         self.end_reason = "complete"
+        # Wisdom flow (INDEX.md): state of the problem being worked through, steered turn by turn.
+        self.wisdom = WisdomState()
+        self.memory = memory or WisdomMemory(faith=False)
+        self.on_safety = on_safety or (lambda kind, source, text: None)
+        self._safety_logged: set[str] = set()
+
+    def _steer(self, items: list[tuple[str, str]]) -> str | None:
+        """Safety first on every turn, then the next step of the wisdom flow."""
+        cat = catalog()
+        last_user = next((t for r, t in reversed(items) if r == "user" and t.strip()), "")
+        kind = safety_check(last_user, cat.subproblems.get(self.wisdom.code or ""))
+        if kind:
+            self.wisdom.risk = kind
+            if kind not in self._safety_logged:
+                self._safety_logged.add(kind)
+                self.on_safety(kind, "phrase", last_user)
+        if self.wisdom.permission == "asked" and (answer := permission_answer(last_user)):
+            self.wisdom.permission = answer  # "haan, sunaiye" -> the line is shared on this very turn
+        directive = decide(self.wisdom, cat, self.memory.faith, self.memory.recent_ids,
+                           get_settings().wisdom_include_unverified)
+        if directive.action == "reflect_ask":
+            self.wisdom.questions_asked += 1  # counted when we ask, not from the model's own report
+        return directive.text or None
 
     async def llm_node(
         self, chat_ctx: llm.ChatContext, tools: list[llm.Tool], model_settings: ModelSettings
     ) -> AsyncIterable[str]:
         items = [(m.role, m.text_content or "") for m in chat_ctx.messages()]
-        note = self.note or pacing_note(time.monotonic() - self.started, self.max_s)
+        steering = self._steer(items)
+        pacing = self.note or pacing_note(time.monotonic() - self.started, self.max_s)
         self.note = None
+        note = "\n\n".join(n for n in (steering, pacing) if n) or None
         turn = LiveTurn()
         stage = StageFilter()
         try:
@@ -100,6 +131,12 @@ class VyasJi(Agent):
                     yield text
             if tail := stage.flush():
                 yield tail
+            if stage.control:
+                had_risk = self.wisdom.risk
+                apply_control(self.wisdom, stage.control, catalog())
+                if self.wisdom.risk and not had_risk and self.wisdom.risk not in self._safety_logged:
+                    self._safety_logged.add(self.wisdom.risk)
+                    self.on_safety(self.wisdom.risk, "model", items[-1][1] if items else "")
         except Exception:
             log.exception("claude turn failed")
             if not turn.text:
@@ -133,7 +170,9 @@ async def entrypoint(ctx: JobContext) -> None:
         user = await s.get(User, call.user_id)
         assert user is not None
         person = await build_context(s, user, utcnow(), call)
-        channel, phone, language = call.channel, user.phone_e164, user.language
+        memory = await wisdom_svc.load_memory(s, user, utcnow())
+        person.wisdom_note = memory.status_check
+        channel, phone, language, user_id = call.channel, user.phone_e164, user.language, user.id
 
     await ctx.connect()
 
@@ -159,7 +198,17 @@ async def entrypoint(ctx: JobContext) -> None:
         # The call screen's 5-step indicator reads this participant attribute.
         asyncio.create_task(ctx.room.local_participant.set_attributes({"vj.stage": stage}))
 
-    agent = VyasJi(person, max_s, publish_stage)
+    async def _log_safety(kind: str, source: str, text: str) -> None:
+        try:
+            async with session_scope() as s:
+                await wisdom_svc.log_safety(s, user_id, call_id, kind, source, text)
+        except Exception:
+            log.exception("could not log safety event")
+
+    def on_safety(kind: str, source: str, text: str) -> None:
+        asyncio.create_task(_log_safety(kind, source, text))
+
+    agent = VyasJi(person, max_s, publish_stage, memory=memory, on_safety=on_safety)
     lang_code = LANGUAGE_CODES[language]
     session = AgentSession(
         llm=ClaudeViaLLMNode(),  # required by LiveKit; replies still come from llm_node
@@ -242,6 +291,15 @@ async def entrypoint(ctx: JobContext) -> None:
     guard.cancel()
     async with session_scope() as s:
         await calls.mark_completed(s, call_id, turns, utcnow(), agent.end_reason)
+    try:  # wisdom flow: remember the problem, schedule the L2 note, close today's status check
+        async with session_scope() as s:
+            u = await s.get(User, user_id)
+            if u is not None:
+                await wisdom_svc.record_call(s, u, call_id, agent.wisdom, utcnow())
+            if memory.status_event_id and len(turns) > 2:
+                await wisdom_svc.mark_status_checked(s, memory.status_event_id, utcnow())
+    except Exception:
+        log.exception("could not record wisdom for call %s", call_id)
     await session.aclose()
     await ctx.delete_room()  # hangs up the SIP leg too
 

@@ -161,6 +161,7 @@ class PersonContext:
     missed_yesterday: bool = False
     first_call: bool = False
     call_kind: str = "scheduled"
+    wisdom_note: str | None = None  # status check on an open problem from a recent call
 
 
 WEEKDAYS_HI = ["Somvaar", "Mangalvaar", "Budhvaar", "Guruvaar", "Shukravaar", "Shanivaar", "Ravivaar"]
@@ -190,6 +191,8 @@ def person_block(ctx: PersonContext) -> str:
         lines.append(f"- Panchang to mention: {ctx.panchang_line}")
     if ctx.festival_line:
         lines.append(f"- Coming up: {ctx.festival_line}. You may offer to send blessings to family.")
+    if ctx.wisdom_note:
+        lines.append(f"- {ctx.wisdom_note}")
     if ctx.last_evening_prompt:
         lines.append(f"- Yesterday you left them this to think about: {ctx.last_evening_prompt}")
     if ctx.todays_reminders:
@@ -204,8 +207,11 @@ def person_block(ctx: PersonContext) -> str:
 
 def live_system(ctx: PersonContext) -> list[dict]:
     """System blocks for the live call, with a cache breakpoint after the shared prefix."""
+    from vyasa.wisdom.prompt import wisdom_protocol  # local: wisdom imports nothing from persona
+
     return [
-        {"type": "text", "text": CORE + "\n" + VOICE_RULES, "cache_control": {"type": "ephemeral"}},
+        {"type": "text", "text": CORE + "\n" + VOICE_RULES + "\n" + wisdom_protocol(),
+         "cache_control": {"type": "ephemeral"}},
         {"type": "text", "text": person_block(ctx)},
     ]
 

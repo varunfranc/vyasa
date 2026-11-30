@@ -26,6 +26,8 @@ from vyasa.models import (
     Reminder,
     ReminderStatus,
     User,
+    UserStatus,
+    WisdomEvent,
 )
 from vyasa.services import calls, inbound, messaging
 from vyasa.services.blessings import share_url
@@ -166,6 +168,32 @@ async def gift_first_call(p: dict) -> None:
         await whatsapp.send_template(gift.giver_phone_e164, get_settings().wa_template_gift_first_call,
                                      [gift.giver_name, recipient.display_name or gift.relation])
         gift.first_call_notified_at = now()
+
+
+@handler("ops_alert")
+async def ops_alert_job(p: dict) -> None:
+    await ops_alert(p["text"])
+
+
+@handler("wisdom_l2")
+async def wisdom_l2(p: dict) -> None:
+    """The L2 voice note: a personal katha within 24 h of the call (wisdom repository, INDEX.md)."""
+    from vyasa.services import wisdom as wisdom_svc
+
+    async with session_scope() as s:
+        event = await s.get(WisdomEvent, p["event_id"], with_for_update=True)
+        if event is None or event.l2_sent_at is not None:
+            return
+        user = await s.get(User, event.user_id)
+        if user is None or user.status != UserStatus.ACTIVE:
+            return
+        memory = await wisdom_svc.load_memory(s, user, now())
+        composed = await wisdom_svc.compose_l2(event, user, memory.faith, memory.recent_ids)
+        if composed is None:
+            return
+        script, katha_id = composed
+        await messaging.send_voice_note(s, user, script, now())
+        event.l2_sent_at, event.katha_id = now(), katha_id
 
 
 @handler("wa_inbound")
