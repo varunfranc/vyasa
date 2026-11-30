@@ -56,5 +56,9 @@ export function VyasaJi({
     if (state === 'speaking' && level !== undefined) ctl.current?.setLevel(level)
   }, [level, state])
 
-  return <div ref={el} role="img" aria-label="Vyasa Ji" style={{ width: '100%', aspectRatio: RATIO[view], ...style }} />
+  // The full scene sits in an arched window (a jharokha) with a hairline, not a bare square.
+  const frame: React.CSSProperties = view === 'portrait'
+    ? {}
+    : { borderRadius: '50% 50% 20px 20px / 30% 30% 20px 20px', overflow: 'hidden', border: 'var(--vj-border-thin) solid var(--vj-border-subtle)', background: 'var(--vj-bg-surface)' }
+  return <div ref={el} role="img" aria-label="Vyasa Ji" style={{ width: '100%', aspectRatio: RATIO[view], ...frame, ...style }} />
 }

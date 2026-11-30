@@ -9,7 +9,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { ApiError, api, isDemo, setToken } from '@/lib/api'
 import { useT } from '@/lib/i18n'
 import type { AuthStart } from '@/lib/types'
-import { Art, Check, StatusChips, TopBar } from '@/components/ui'
+import { Check, StatusChips, TopBar } from '@/components/ui'
 
 type Step = 'start' | 'sent' | 'waiting' | 'done'
 
@@ -116,7 +116,6 @@ function Signup() {
       <div className="vj-scroll">
         {step === 'start' && (
           <form id="phone-form" className="vj-stack vj-fade-in" style={{ marginTop: 8 }} onSubmit={(e) => { e.preventDefault(); sendToNumber() }}>
-            <div className="vj-fit-art" style={{ ['--vj-art-vh' as string]: '20dvh', ['--vj-art-ratio' as string]: '.8' }}><Art id="A01" alt="" /></div>
             <h1 className="vj-h1" style={{ marginTop: 8 }}>{t('signupTitle')}</h1>
             <p className="vj-secondary">{t('signupBody')}</p>
             <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 64, borderRadius: 'var(--vj-radius-md)', border: 'var(--vj-border-thick) solid var(--vj-border-strong)', padding: '0 16px', background: 'var(--vj-bg-raised)' }}>
