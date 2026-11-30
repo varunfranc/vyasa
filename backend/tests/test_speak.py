@@ -11,6 +11,7 @@ from vyasa.services import speak as speak_svc
 def voice(monkeypatch, fx):
     monkeypatch.setattr(get_settings(), "sarvam_api_key", "test-key")
     monkeypatch.setattr(speak_svc, "_per_ip", speak_svc._Window())
+    monkeypatch.setattr(speak_svc, "_new_per_ip", speak_svc._Window())
     monkeypatch.setattr(speak_svc, "_global", speak_svc._Window())
     spoken: list[str] = []
 
@@ -53,6 +54,17 @@ async def test_guards(client, voice, monkeypatch):
     assert (await client.post("/v1/public/speak", json={"text": "Ji"}, headers=h)).status_code == 429
     other = await client.post("/v1/public/speak", json={"text": "Ji"}, headers={"x-real-ip": "5.6.7.8"})
     assert other.status_code == 200  # limits are per caller
+
+
+async def test_cached_lines_do_not_use_up_the_new_line_budget(client, voice, monkeypatch):
+    """A venue of judges behind one IP replays the same ~30 prefetched lines many times."""
+    monkeypatch.setattr(speak_svc, "NEW_PER_IP_PER_HOUR", 2)
+    h = {"x-real-ip": "9.9.9.9"}
+    for _ in range(10):  # the same line again and again: cached after the first time
+        assert (await client.post("/v1/public/speak", json={"text": "Namaste"}, headers=h)).status_code == 200
+    assert (await client.post("/v1/public/speak", json={"text": "Doosri line"}, headers=h)).status_code == 200
+    assert (await client.post("/v1/public/speak", json={"text": "Teesri line"}, headers=h)).status_code == 429
+    assert len(voice) == 2  # only two lines were ever synthesized
 
 
 async def test_503_without_voice_key(client, fx, monkeypatch):
