@@ -232,6 +232,9 @@ async def entrypoint(ctx: JobContext) -> None:
         finished.set()  # absolute cap
 
     await session.start(agent=agent, room=ctx.room)
+    # The call screen's stage dots should light up at once, not only after the first reply. A call
+    # the person started skips the breath and opens with conversation.
+    publish_stage("baatcheet" if person.call_kind == "on_demand" else "saans")
     guard = asyncio.create_task(time_guard())
     session.generate_reply()  # Vyasa Ji speaks first
 

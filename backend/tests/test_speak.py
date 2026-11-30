@@ -76,3 +76,59 @@ def test_cache_key_changes_with_voice(monkeypatch):
     a = speak_svc.cache_key("Namaste", Language.HINGLISH)
     monkeypatch.setattr(get_settings(), "sarvam_tts_speaker", "other")
     assert speak_svc.cache_key("Namaste", Language.HINGLISH) != a
+
+
+# ---------------------------------------------------------------- /v1/public/transcribe
+
+
+@pytest.fixture
+def stt(monkeypatch):
+    from vyasa.api.routes import sharing
+    from vyasa.integrations import speech
+
+    monkeypatch.setattr(get_settings(), "sarvam_api_key", "test-key")
+    monkeypatch.setattr(sharing, "_transcribe_window", speak_svc._Window())
+    calls = []
+
+    async def fake_transcribe(audio, mime, language, mode="transcribe", max_seconds=None):
+        calls.append({"bytes": len(audio), "mime": mime, "language": language, "mode": mode, "max": max_seconds})
+        return "mera naam Sunita hai, OTP 482913" if mode == "translit" else "मेरा नाम सुनीता है"
+
+    monkeypatch.setattr(speech, "transcribe", fake_transcribe)
+    return calls
+
+
+async def test_transcribe_probe_without_key_is_503(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "sarvam_api_key", "")
+    assert (await client.post("/v1/public/transcribe")).status_code == 503  # app falls back
+
+
+async def test_transcribe_probe_with_key_is_422(client, stt):
+    assert (await client.post("/v1/public/transcribe")).status_code == 422  # "the endpoint is there"
+
+
+async def test_transcribe_hinglish_is_roman_and_scrubbed(client, stt):
+    files = {"file": ("a.m4a", b"\x00" * 2000, "audio/mp4")}
+    r = await client.post("/v1/public/transcribe", files=files, data={"language": "hinglish"})
+    assert r.status_code == 200
+    assert r.json()["text"].startswith("mera naam Sunita hai") and "482913" not in r.json()["text"]
+    assert stt[-1] == {"bytes": 2000, "mime": "audio/mp4", "language": Language.HINGLISH, "mode": "translit",
+                       "max": 30}
+
+
+async def test_transcribe_hindi_is_devanagari(client, stt):
+    files = {"file": ("a.webm", b"\x00" * 100, "audio/webm")}
+    r = await client.post("/v1/public/transcribe", files=files, data={"language": "hindi"})
+    assert r.json()["text"] == "मेरा नाम सुनीता है" and stt[-1]["mode"] == "transcribe"
+
+
+async def test_transcribe_limits(client, stt, monkeypatch):
+    from vyasa.api.routes import sharing
+
+    big = {"file": ("a.webm", b"\x00" * (sharing.TRANSCRIBE_MAX_BYTES + 1), "audio/webm")}
+    assert (await client.post("/v1/public/transcribe", files=big)).status_code == 413
+    monkeypatch.setattr(sharing, "TRANSCRIBE_PER_IP_PER_HOUR", 1)
+    small = {"file": ("a.webm", b"\x00" * 10, "audio/webm")}
+    h = {"x-real-ip": "3.3.3.3"}
+    assert (await client.post("/v1/public/transcribe", files=small, headers=h)).status_code == 200
+    assert (await client.post("/v1/public/transcribe", files=small, headers=h)).status_code == 429
