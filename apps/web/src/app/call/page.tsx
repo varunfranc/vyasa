@@ -24,6 +24,8 @@ function Call() {
   const [mode, setMode] = useState<'loading' | 'live' | 'demo'>('loading')
   const [demoIdx, setDemoIdx] = useState(0)
   const [elapsed, setElapsed] = useState(0)
+  // Index of the demo line whose speech has finished; he is talking until it matches.
+  const [demoSpokenIdx, setDemoSpokenIdx] = useState(-1)
   const live = useLiveCall(join)
   const started = useRef(false)
 
@@ -52,7 +54,8 @@ function Call() {
   useEffect(() => {
     if (mode !== 'demo') return
     const line = demoScript[demoIdx]
-    speakLine(line.vyas, lang)
+    const spoken = demoIdx
+    speakLine(line.vyas, lang, () => setDemoSpokenIdx(spoken))
     const next = setTimeout(() => {
       if (demoIdx < demoScript.length - 1) setDemoIdx(demoIdx + 1)
       else end()
@@ -73,9 +76,16 @@ function Call() {
 
   const d = demoScript[demoIdx]
   const stage: Stage | null = mode === 'live' ? live.stage : mode === 'demo' ? d.stage : null
-  const vyasLine = mode === 'live' ? live.vyas : mode === 'demo' ? d.vyas : ''
-  const youLine = mode === 'live' ? live.you : d.user
-  const chips = mode === 'demo' ? d.chips ?? [] : []
+  // Who is talking, shown on the portrait and in one short line (no transcript).
+  const demoTalking = mode === 'demo' && demoSpokenIdx !== demoIdx
+  const vyasaTalking = mode === 'live' ? live.speaking : demoTalking
+  const youTalking = mode === 'live' && live.youSpeaking
+  const level = mode === 'live' ? live.level : demoTalking ? 0.5 + 0.5 * Math.abs(Math.sin(elapsed * 3)) : 0
+  const status = mode === 'loading' || (mode === 'live' && live.state === 'connecting')
+    ? t('connecting')
+    : vyasaTalking ? t('vyasSpeaking')
+    : youTalking ? t('youSpeaking')
+    : t('yourTurn')
   // No stage yet = still joining: no step filled, label says "Jod rahe hain…".
   const idx = stage ? STAGES.indexOf(stage === 'closing' ? 'shaam' : stage) : -1
   const stageLabel = stage ? (t(`stage_${stage}` as Key) as string) : t('connecting')
@@ -85,7 +95,7 @@ function Call() {
   const vjState: VjState = mode === 'loading' || (mode === 'live' && !stage)
     ? 'thinking'
     : stage === 'saans' ? 'resting'
-    : mode === 'demo' || live.speaking ? 'speaking' : 'listening'
+    : vyasaTalking ? 'speaking' : 'listening'
 
   return (
     <main className="vj-screen vj-fit" style={{ alignItems: 'center' }}>
@@ -98,29 +108,21 @@ function Call() {
         ))}
       </div>
 
-      <div className="vj-fit-art" style={{ ['--vj-art-vh' as string]: '24dvh', ['--vj-art-ratio' as string]: '1', margin: '4px auto' }}>
-        <VyasaJi view="portrait" state={vjState} />
+      {/* No transcript: the portrait shows who is talking. A ring breathes with his voice. */}
+      <div className="vj-fit-art" style={{ position: 'relative', ['--vj-art-vh' as string]: '34dvh', ['--vj-art-ratio' as string]: '1', margin: '16px auto 8px' }}>
+        <span
+          aria-hidden="true"
+          style={{
+            position: 'absolute', inset: '-6%', borderRadius: '50%',
+            border: '4px solid var(--vj-accent)',
+            opacity: vyasaTalking ? 0.35 + level * 0.65 : youTalking ? 0.25 : 0,
+            transform: `scale(${1 + (vyasaTalking ? level * 0.06 : 0)})`,
+            transition: 'opacity .15s, transform .08s',
+          }}
+        />
+        <VyasaJi view="portrait" state={vjState} level={level} />
       </div>
-
-      <section className="vj-panel vj-panel--raised" style={{ width: '100%' }} aria-live="polite">
-        <p className="vj-label">{stageLabel}</p>
-        <p
-          key={vyasLine}
-          className="vj-fade-in"
-          style={stage === 'vichaar'
-            ? { fontFamily: 'var(--vj-font-family-display)', fontSize: 'var(--vj-font-size-thought)', lineHeight: 1.45 }
-            : { fontSize: 'var(--vj-font-size-body-lg)', fontWeight: 800, lineHeight: 1.45 }}
-        >
-          {vyasLine || '…'}
-        </p>
-      </section>
-      {youLine && <p className="vj-secondary" style={{ width: '100%', fontSize: 'var(--vj-font-size-label)' }}>{t('you')}: &ldquo;{youLine}&rdquo;</p>}
-      {chips.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, width: '100%' }}>
-          {chips.map((c) => <span key={c} className="vj-confirm" style={{ fontSize: 'var(--vj-font-size-label)' }}>✓ {c}</span>)}
-        </div>
-      )}
-
+      <p className="vj-body-lg vj-center" style={{ fontWeight: 800, minHeight: 64 }} aria-live="polite">{status}</p>
       </div>
       <div className="vj-actions" style={{ width: '100%' }}>
       {mode === 'demo' && (

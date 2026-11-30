@@ -6,6 +6,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api } from '@/lib/api'
+import { browserCanListen, canRecord, listenOnce, probeTranscriber, type Capture } from '@/lib/listen'
 import { prefetchLines, speakLine, stopVoice } from '@/lib/voice'
 import { useT } from '@/lib/i18n'
 import type { Language, Onboarding } from '@/lib/types'
@@ -33,64 +34,6 @@ const QUESTIONS: Q[] = [
       hindi: `${withJi(a)}। नाम में ही अपनापन है।`,
       en: `${withJi(a)}. There is warmth in that name.`,
     }),
-  },
-  {
-    field: 'city',
-    q: { hinglish: 'Aur aap kis shehar mein rehte hain?', hindi: 'और आप किस शहर में रहते हैं?', en: 'And which city do you live in?' },
-    opts: [],
-    placeholder: same('Lucknow'),
-    free: (a) => ({
-      hinglish: `${a}. Har shehar ki subah ka apna rang hota hai. Kabhi wahan ki subah ke baare mein bataiyega.`,
-      hindi: `${a}। हर शहर की सुबह का अपना रंग होता है। कभी वहाँ की सुबह के बारे में बताइएगा।`,
-      en: `${a}. Every city has its own kind of morning. Tell me about yours some day.`,
-    }),
-  },
-  {
-    field: 'household',
-    q: { hinglish: 'Ghar mein aapke saath kaun-kaun rehta hai?', hindi: 'घर में आपके साथ कौन-कौन रहता है?', en: 'Who lives with you at home?' },
-    opts: [
-      o('spouse_and_kids', { hinglish: 'Pati/Patni aur bachche', hindi: 'पति/पत्नी और बच्चे', en: 'Spouse and children' }, {
-        hinglish: 'Bhara-poora ghar. Subah ki chai par kitni awaazein hoti hongi.',
-        hindi: 'भरा-पूरा घर। सुबह की चाय पर कितनी आवाज़ें होती होंगी।',
-        en: 'A full home. Morning chai must come with many voices.',
-      }),
-      o('kids_away', { hinglish: 'Bachche bahar rehte hain', hindi: 'बच्चे बाहर रहते हैं', en: 'Children live away' }, {
-        hinglish: 'Bachche door hon, to ghar thoda zyada shaant lagta hai. Unki baatein bhi kabhi sunaiyega.',
-        hindi: 'बच्चे दूर हों, तो घर थोड़ा ज़्यादा शांत लगता है। उनकी बातें भी कभी सुनाइएगा।',
-        en: 'When children are far, the house feels quieter. Tell me about them some time.',
-      }),
-      o('alone', { hinglish: 'Akele', hindi: 'अकेले', en: 'On my own' }, {
-        hinglish: 'Akele rehna aasaan nahi hota. Ab har subah main aapke saath rahunga.',
-        hindi: 'अकेले रहना आसान नहीं होता। अब हर सुबह मैं आपके साथ रहूँगा।',
-        en: 'Living alone is not easy. Now I will be with you every morning.',
-      }),
-    ],
-  },
-  {
-    field: 'morning',
-    q: { hinglish: 'Aapki subah kaise shuru hoti hai?', hindi: 'आपकी सुबह कैसे शुरू होती है?', en: 'How does your morning begin?' },
-    opts: [
-      o('chai_puja', { hinglish: 'Chai aur puja', hindi: 'चाय और पूजा', en: 'Chai and prayer' }, {
-        hinglish: 'Chai aur puja. Isse sundar shuruaat aur kya hogi.',
-        hindi: 'चाय और पूजा। इससे सुंदर शुरुआत और क्या होगी।',
-        en: 'Chai and prayer. There is no gentler start.',
-      }),
-      o('walk', { hinglish: 'Sair', hindi: 'सैर', en: 'A walk' }, {
-        hinglish: 'Subah ki sair. Man bhi halka rehta hai, aur tan bhi.',
-        hindi: 'सुबह की सैर। मन भी हल्का रहता है, और तन भी।',
-        en: 'A morning walk. Light for the mind, and for the body.',
-      }),
-      o('housework', { hinglish: 'Ghar ka kaam', hindi: 'घर का काम', en: 'Housework' }, {
-        hinglish: 'Aap sabka dhyan rakhte hain. Ab thoda apna dhyan bhi rakhiyega.',
-        hindi: 'आप सबका ध्यान रखते हैं। अब थोड़ा अपना ध्यान भी रखिएगा।',
-        en: 'You look after everyone. Now look after yourself a little too.',
-      }),
-      o('office', { hinglish: 'Office ki jaldi', hindi: 'ऑफ़िस की जल्दी', en: 'Rushing to work' }, {
-        hinglish: 'Jaldi wali subah. To hum baat chhoti rakhenge, par roz rakhenge.',
-        hindi: 'जल्दी वाली सुबह। तो हम बात छोटी रखेंगे, पर रोज़ रखेंगे।',
-        en: 'A rushed morning. Then we will keep it short, but every day.',
-      }),
-    ],
   },
   {
     field: 'on_mind',
@@ -135,35 +78,10 @@ const QUESTIONS: Q[] = [
       })
     }),
   },
-  {
-    field: 'wants_panchang',
-    q: { hinglish: 'Aur kya roz tithi aur panchang bhi bataun?', hindi: 'और क्या रोज़ तिथि और पंचांग भी बताऊँ?', en: 'And shall I tell you the tithi and panchang each day?' },
-    opts: [
-      o('yes', { hinglish: 'Ji, bataiye', hindi: 'जी, बताइए', en: 'Yes, please' }, {
-        hinglish: 'Zaroor. Har subah bataunga.',
-        hindi: 'ज़रूर। हर सुबह बताऊँगा।',
-        en: 'Of course. Every morning.',
-      }),
-      o('no', { hinglish: 'Abhi rehne dijiye', hindi: 'अभी रहने दीजिए', en: 'Not now' }, {
-        hinglish: 'Theek hai. Jab man ho, kah dijiyega.',
-        hindi: 'ठीक है। जब मन हो, कह दीजिएगा।',
-        en: 'All right. Just ask whenever you wish.',
-      }),
-    ],
-  },
 ]
 
 type Answer = { value: string; label: string; reply: string }
 type Mic = 'idle' | 'listening' | 'missed'
-
-// Minimal typing for the browser speech API (not in lib.dom for all targets).
-type RecResult = { 0: { transcript: string }; isFinal: boolean }
-type Rec = {
-  lang: string; interimResults: boolean; maxAlternatives: number; continuous: boolean
-  start(): void; stop(): void; abort(): void
-  onresult: ((e: { results: ArrayLike<RecResult> }) => void) | null
-  onend: (() => void) | null; onerror: (() => void) | null
-}
 
 export default function OnboardingPage() {
   const { t, lang } = useT()
@@ -174,8 +92,8 @@ export default function OnboardingPage() {
   const [heard, setHeard] = useState('')
   const [typed, setTyped] = useState('')
   const [saved, setSaved] = useState(false)
-  const rec = useRef<Rec | null>(null)
-  const gotFinal = useRef(false)
+  const cap = useRef<Capture | null>(null)
+  const [level, setLevel] = useState(0)
   const endRef = useRef<HTMLDivElement>(null)
   const step = answers.length
   const finished = step >= QUESTIONS.length
@@ -184,7 +102,7 @@ export default function OnboardingPage() {
   // Server says "no speech", the client checks the browser; avoids a hydration mismatch.
   const canListen = useSyncExternalStore(
     () => () => {},
-    () => 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window,
+    () => browserCanListen() || canRecord(),
     () => false,
   )
 
@@ -195,10 +113,11 @@ export default function OnboardingPage() {
   // First question on arrival; the rest are spoken after each reply.
   useEffect(() => {
     prefetchLines(QUESTIONS.map((x) => x.q[lang]), lang)
+    probeTranscriber()
     speakLine(QUESTIONS[0].q[lang], lang)
     return () => {
       stopVoice()
-      rec.current?.abort()
+      cap.current?.cancel()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -209,7 +128,7 @@ export default function OnboardingPage() {
   }, [step, lang, finished, q])
 
   function answer(value: string, label: string) {
-    rec.current?.abort()
+    cap.current?.cancel()
     const opt = q.opts.find((x) => x.value === value)
     const reply = opt ? opt.reply[lang] : q.free ? q.free(label)[lang] : ''
     const next = [...answers, { value, label, reply }]
@@ -241,47 +160,21 @@ export default function OnboardingPage() {
     answer(text, text)
   }
 
-  function tapMic() {
+  async function tapMic() {
     stopVoice() // never let Vyasa talk over the person
     if (mic === 'listening') {
-      rec.current?.stop() // "Ho gaya": finish now; the result arrives in onresult/onend
+      cap.current?.stop() // "Ho gaya": finish now; the answer arrives in onText
       return
     }
-    const W = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec }
-    const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition
-    if (!Ctor) return
-    const r = new Ctor()
-    r.lang = lang === 'en' ? 'en-IN' : 'hi-IN'
-    r.interimResults = true // show the words as they are spoken
-    r.continuous = false // stops by itself after a pause
-    r.maxAlternatives = 1
-    gotFinal.current = false
-    let latest = ''
-    r.onresult = (e) => {
-      let text = ''
-      for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript
-      latest = text.trim()
-      setHeard(latest)
-      const last = e.results[e.results.length - 1]
-      if (last.isFinal && latest && !gotFinal.current) {
-        gotFinal.current = true
-        matchSpoken(latest)
-      }
-    }
-    r.onend = () => {
-      if (gotFinal.current) return
-      if (latest) {
-        gotFinal.current = true
-        matchSpoken(latest)
-      } else setMic('missed')
-    }
-    r.onerror = () => {
-      if (!gotFinal.current) setMic('missed')
-    }
-    rec.current = r
     setHeard('')
+    setLevel(0)
     setMic('listening')
-    r.start()
+    cap.current = await listenOnce(lang, {
+      onLevel: setLevel,
+      onInterim: setHeard,
+      onText: (text) => matchSpoken(text),
+      onMiss: () => setMic('missed'),
+    })
   }
 
   async function save(all: Answer[]) {
@@ -302,7 +195,7 @@ export default function OnboardingPage() {
       morning: words('morning'),
       on_mind: words('on_mind'),
       call_time: get('call_time')?.value ?? '06:30',
-      wants_panchang: get('wants_panchang')?.value === 'yes',
+      wants_panchang: false, // asked later in Settings; faith content only if chosen
       language: lang,
     }
     await api.onboarding(body).catch(() => null)
@@ -348,7 +241,7 @@ export default function OnboardingPage() {
             {canListen && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                 <div style={{ position: 'relative', width: 72, height: 72, flexShrink: 0 }}>
-                  {mic === 'listening' && <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'var(--vj-accent-tint)', animation: 'vj-ring 1.4s ease-out infinite' }} />}
+                  {mic === 'listening' && <span aria-hidden="true" style={{ position: 'absolute', inset: -10, borderRadius: '50%', background: 'var(--vj-accent-tint)', transform: `scale(${1 + level * 0.35})`, transition: 'transform .08s' }} />}
                   <button
                     onClick={tapMic}
                     aria-label={mic === 'listening' ? t('doneSpeaking') : t('pressAndSpeak')}

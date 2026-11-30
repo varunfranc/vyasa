@@ -6,7 +6,8 @@ import { useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/i18n'
-import type { BlessingCreated, Home } from '@/lib/types'
+import type { Home } from '@/lib/types'
+import { BlessingSheet } from '@/components/BlessingSheet'
 import { BottomNav } from '@/components/BottomNav'
 import { VyasaJi } from '@/components/VyasaJi'
 import { Art, StatusChips, Wordmark } from '@/components/ui'
@@ -70,47 +71,6 @@ function HomeScreen() {
       <BottomNav />
       {bless && <BlessingSheet onClose={() => setBless(false)} />}
     </main>
-  )
-}
-
-/** Make a blessing in Vyasa Ji's voice, then share its link on WhatsApp. */
-function BlessingSheet({ onClose }: { onClose: () => void }) {
-  const { t } = useT()
-  const [name, setName] = useState('')
-  const [made, setMade] = useState<BlessingCreated | null>(null)
-  const [busy, setBusy] = useState(false)
-
-  async function make() {
-    if (!name.trim()) return
-    setBusy(true)
-    setMade(await api.createBlessing(name.trim()).catch(() => null))
-    setBusy(false)
-  }
-  const shareText = made ? `${made.text}\n\n${made.share_url}` : ''
-
-  return (
-    <div role="dialog" aria-modal="true" aria-label={t('sendBlessing')} style={{ position: 'fixed', inset: 0, background: 'rgba(31,24,18,.45)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', zIndex: 20 }} onClick={onClose}>
-      <div className="vj-stack" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, background: 'var(--vj-bg-page)', borderRadius: 'var(--vj-radius-lg) var(--vj-radius-lg) 0 0', padding: 'var(--vj-space-3)', paddingBottom: 'max(var(--vj-space-3), env(safe-area-inset-bottom))' }}>
-        <Art id="B02" alt="" style={{ width: 110, margin: '0 auto' }} />
-        <h2 className="vj-h1">{t('sendBlessing')}</h2>
-        {!made ? (
-          <>
-            <label className="vj-stack-1">
-              <span className="vj-label">Kiske liye?</span>
-              <input className="vj-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Gupta ji" />
-            </label>
-            <button className="vj-btn" onClick={make} disabled={busy}>{busy ? '…' : t('sendBlessing')}</button>
-          </>
-        ) : (
-          <>
-            <div className="vj-panel vj-panel--raised"><p>&ldquo;{made.text}&rdquo;</p></div>
-            {made.audio_url && <audio controls src={made.audio_url} style={{ width: '100%' }} />}
-            <a className="vj-btn" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener">WhatsApp par bhejiye</a>
-          </>
-        )}
-        <button className="vj-btn vj-btn--quiet" onClick={onClose} style={{ fontSize: 'var(--vj-font-size-body)' }}>{t('back')}</button>
-      </div>
-    </div>
   )
 }
 

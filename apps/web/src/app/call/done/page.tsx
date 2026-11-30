@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/i18n'
 import type { CallSummary } from '@/lib/types'
+import { BlessingSheet } from '@/components/BlessingSheet'
 import { Art } from '@/components/ui'
 
 // "15:30" or an ISO datetime -> "3:30", the way people say it.
@@ -19,6 +20,7 @@ function hm(v: string) {
 export default function AfterCall() {
   const { t } = useT()
   const [c, setC] = useState<CallSummary | null>(null)
+  const [bless, setBless] = useState(false)
   useEffect(() => {
     api.latestCall().then(setC).catch(() => {})
   }, [])
@@ -54,9 +56,10 @@ export default function AfterCall() {
       ))}
       </div>
       <div className="vj-actions">
-      <Link href="/home?bless=1" className="vj-btn">{t('sendBlessing')}</Link>
+      <button className="vj-btn" onClick={() => setBless(true)}>{t('blessCta')}</button>
       <Link href="/home" className="vj-btn vj-btn--quiet" style={{ fontSize: 'var(--vj-font-size-body)' }}>{c?.next_call_label ?? ''}</Link>
       </div>
+      {bless && <BlessingSheet onClose={() => setBless(false)} />}
     </main>
   )
 }
