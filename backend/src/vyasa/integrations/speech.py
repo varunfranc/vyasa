@@ -23,12 +23,18 @@ class SpeechError(RuntimeError):
     pass
 
 
+def speaker_for(language: Language) -> str:
+    """Vyasa Ji's voice in this language (v4-flash voice names are per language)."""
+    s = get_settings()
+    return s.sarvam_tts_speaker_en if language == Language.EN else s.sarvam_tts_speaker
+
+
 async def synthesize_mp3(text: str, language: Language) -> bytes:
     s = get_settings()
     payload = {
         "text": text,
         "target_language_code": LANGUAGE_CODES[language],
-        "speaker": s.sarvam_tts_speaker,
+        "speaker": speaker_for(language),
         "model": s.sarvam_tts_model,
         "pace": s.sarvam_tts_pace,
         "speech_sample_rate": 24000,
