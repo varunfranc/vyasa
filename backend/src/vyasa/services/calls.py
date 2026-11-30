@@ -34,7 +34,7 @@ from vyasa.models import (
     User,
     UserStatus,
 )
-from vyasa.security import scrub_sensitive
+from vyasa.security import is_demo_phone, scrub_sensitive
 from vyasa.services import jobs
 from vyasa.services.reminders import add_reminder
 from vyasa.services.users import refresh_next_call, set_city
@@ -110,6 +110,10 @@ async def prepare_dispatch(session: AsyncSession, call_id: int, now: datetime) -
     if user.status not in (UserStatus.ACTIVE, UserStatus.INVITED) or await _live_call_for(session, user.id, call.id):
         call.status = CallStatus.CANCELLED
         call.end_reason = "user_inactive_or_busy"
+        return None
+    if is_demo_phone(user.phone_e164):  # demo users only use "Abhi baat kijiye" in the browser
+        call.status = CallStatus.CANCELLED
+        call.end_reason = "demo_user"
         return None
     if call.channel == CallChannel.APP and not user.push_token:
         call.channel = CallChannel.PHONE  # no app installed on this phone: ring the number

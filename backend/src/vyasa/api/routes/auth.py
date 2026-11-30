@@ -6,15 +6,17 @@ from __future__ import annotations
 from datetime import timedelta
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from vyasa.api.deps import current_user, db, utcnow
 from vyasa.api.schemas import AuthPollIn, AuthPollOut, AuthStartIn, AuthStartOut
 from vyasa.config import get_settings
+from vyasa.integrations import whatsapp
 from vyasa.models import AuthSession, LinkCode, User
 from vyasa.security import hash_token, mask_phone, new_link_code, new_token
+from vyasa.services import demo
 
 router = APIRouter(prefix="/v1/auth", tags=["auth"])
 
@@ -57,6 +59,26 @@ async def poll(body: AuthPollIn, session: AsyncSession = Depends(db)) -> AuthPol
     return AuthPollOut(status="verified", token=token, phone_masked=mask_phone(user.phone_e164),
                        vyas_ji_number=get_settings().wa_business_number,
                        needs_onboarding=user.onboarded_at is None)
+
+
+@router.post("/demo", response_model=AuthPollOut)
+async def demo_login(session: AsyncSession = Depends(db)) -> AuthPollOut:
+    """Judges' path: no WhatsApp linked means the real signup cannot finish. Signs into a fresh,
+    seeded demo user (+999 number: nothing is ever sent to it). Available only while WhatsApp is
+    not linked, or with VYASA_DEMO_LOGIN=1."""
+    s = get_settings()
+    if whatsapp.baileys():
+        linked = bool((await whatsapp.sidecar_status()).get("connected"))
+    else:
+        linked = bool(s.wa_access_token)
+    if not s.demo_login and linked:
+        raise HTTPException(404, "not found")
+    try:
+        user, token = await demo.create_demo_user(session, utcnow())
+    except demo.DemoLimit as exc:
+        raise HTTPException(429, "too many demo logins, try again later") from exc
+    return AuthPollOut(status="verified", token=token, phone_masked="Demo",
+                       vyas_ji_number=s.wa_business_number or None, needs_onboarding=True)
 
 
 @router.post("/logout", status_code=204)

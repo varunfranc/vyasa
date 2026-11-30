@@ -95,3 +95,63 @@ async def test_status_reflects_sidecar_link(client, monkeypatch):
 
     monkeypatch.setattr(whatsapp, "sidecar_status", linked)
     assert (await client.get("/v1/status")).json()["whatsapp"] is True
+
+
+# ---------------------------------------------------------------- demo login (judges, no WhatsApp)
+
+
+async def _unlinked():
+    return {"connected": False}
+
+
+async def test_demo_login_seeds_every_screen(client, fx, monkeypatch):
+    monkeypatch.setattr(get_settings(), "wa_provider", "baileys")
+    monkeypatch.setattr(whatsapp, "sidecar_status", _unlinked)
+    r = (await client.post("/v1/auth/demo")).json()
+    h = {"Authorization": f"Bearer {r['token']}"}
+    assert r["status"] == "verified" and r["needs_onboarding"] is True
+
+    home = (await client.get("/v1/home", headers=h)).json()
+    assert home["day_number"] == 4 and home["greeting"].endswith("Sunita ji")
+    assert {"tithi", "rahu_kaal", "reminder"} <= {t["kind"] for t in home["today"]}
+    assert home["notice"] and "rahu kaal" in home["notice"]
+    after = (await client.get("/v1/calls/latest", headers=h)).json()
+    assert after["thought"] and after["evening_prompt"] and after["reminders"]
+    groups = (await client.get("/v1/me/memories", headers=h)).json()["groups"]
+    assert sum(len(g["items"]) for g in groups) == 7
+
+    other = (await client.post("/v1/auth/demo")).json()  # each judge gets their own user
+    me1 = (await client.get("/v1/me", headers=h)).json()
+    me2 = (await client.get("/v1/me", headers={"Authorization": f"Bearer {other['token']}"})).json()
+    assert me1["id"] != me2["id"]
+
+
+async def test_demo_login_closed_while_whatsapp_is_linked(client, monkeypatch):
+    async def linked():
+        return {"connected": True}
+
+    monkeypatch.setattr(get_settings(), "wa_provider", "baileys")
+    monkeypatch.setattr(whatsapp, "sidecar_status", linked)
+    assert (await client.post("/v1/auth/demo")).status_code == 404
+    monkeypatch.setattr(get_settings(), "demo_login", True)
+    assert (await client.post("/v1/auth/demo")).status_code == 200
+
+
+async def test_demo_users_are_never_messaged_or_rung(client, sidecar, monkeypatch):
+    from vyasa.models import Call, CallStatus
+    from vyasa.services import calls
+
+    monkeypatch.setattr(whatsapp, "sidecar_status", _unlinked)
+    assert (await client.post("/v1/auth/demo")).status_code == 200
+    async with session_scope() as s:
+        u = (await s.execute(select(User))).scalar_one()
+        assert u.phone_e164.startswith("+999")
+        await whatsapp.send_text(u.phone_e164, "hi")
+        await whatsapp.send_voice_note(u.phone_e164, b"OGG")
+        u.next_call_at = utcnow() + timedelta(minutes=1)
+        await calls.schedule_due(s, utcnow())
+    await run_jobs()
+    assert sidecar == []  # nothing reached the WhatsApp sidecar
+    async with session_scope() as s:
+        cancelled = (await s.execute(select(Call).where(Call.end_reason == "demo_user"))).scalars().all()
+        assert cancelled and all(c.status == CallStatus.CANCELLED for c in cancelled)
