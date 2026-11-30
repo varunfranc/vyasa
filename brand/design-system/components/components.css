@@ -1,7 +1,12 @@
-/* Vyas Ji components. Requires ../tokens/dist/tokens.css.
-   Every value comes from a token. No drop shadows: depth is paper tone + a 2 px border. */
+/* Vyasa Ji components v2 (minimal). Requires ../tokens/dist/tokens.css.
+   Rules: one accent, hairlines instead of shadows, one type family.
+   Robustness: nothing is absolutely positioned over text; every container has min-width: 0;
+   long words wrap; buttons grow in height instead of clipping. Tested at 320, 360 and 412 px. */
+
+*, *::before, *::after { box-sizing: border-box; }
 
 .vj-page {
+  margin: 0;
   background: var(--vj-bg-page);
   color: var(--vj-text-primary);
   font-family: var(--vj-font-family-ui);
@@ -9,70 +14,95 @@
   font-size: var(--vj-font-size-body);
   line-height: var(--vj-font-line-height-body);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
+.vj-page :where(p, h1, h2, h3, ul, ol) { margin: 0; }
+.vj-page :where(*) { min-width: 0; overflow-wrap: break-word; }
 
-/* Text */
-.vj-label { font-size: var(--vj-font-size-label); font-weight: var(--vj-font-weight-heavy); color: var(--vj-text-label); letter-spacing: .04em; }
-.vj-secondary { color: var(--vj-text-secondary); }
-.vj-title { font-family: var(--vj-font-family-display); font-size: var(--vj-font-size-title); font-weight: 400; line-height: var(--vj-font-line-height-display); }
-.vj-key { font-size: var(--vj-font-size-key); font-weight: var(--vj-font-weight-heavy); line-height: var(--vj-font-line-height-tight); }
+/* Screen: a single column. Header, optional art, content, actions at the bottom. */
+.vj-screen {
+  display: flex; flex-direction: column; gap: var(--vj-space-3);
+  width: 100%; max-width: var(--vj-size-content-max); min-height: 100%;
+  margin: 0 auto; padding: var(--vj-space-3);
+}
+/* Never let flex squash a row: overflowing screens scroll instead. */
+.vj-screen > *, .vj-screen__body > * { flex-shrink: 0; }
+.vj-screen__body { display: flex; flex-direction: column; gap: var(--vj-space-2); flex: 1 1 auto; }
+.vj-screen__actions { display: flex; flex-direction: column; gap: var(--vj-space-1); margin-top: auto; padding-top: var(--vj-space-1); }
+@media (max-width: 340px) { .vj-screen { padding: var(--vj-space-2); gap: var(--vj-space-2); } }
 
-/* Buttons: one primary per screen */
+/* Type */
+.vj-eyebrow { font-size: var(--vj-font-size-label); font-weight: var(--vj-font-weight-strong); color: var(--vj-text-label); }
+.vj-h1 { font-family: var(--vj-font-family-heading); font-size: var(--vj-font-size-title); font-weight: 600; line-height: var(--vj-font-line-height-display); letter-spacing: -.01em; }
+.vj-h2 { font-family: var(--vj-font-family-heading); font-size: var(--vj-font-size-body-lg); font-weight: 600; line-height: var(--vj-font-line-height-tight); }
+.vj-muted { color: var(--vj-text-secondary); }
+.vj-thought { font-size: var(--vj-font-size-thought); font-weight: var(--vj-font-weight-strong); line-height: 1.4; }
+
+/* The sun mark: the only ornament on most screens */
+.vj-sun { width: var(--vj-size-sun-mark); height: var(--vj-size-sun-mark); flex: none; border-radius: 50%; background: var(--vj-sun) center / cover no-repeat; }
+img.vj-sun { background: none; object-fit: contain; }
+
+/* Art: a fixed-ratio box in the flow. Never behind text. */
+.vj-art { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--vj-radius-lg); background: var(--vj-bg-surface); overflow: hidden; }
+.vj-art > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vj-art--square { aspect-ratio: 1 / 1; }
+.vj-art--short { aspect-ratio: 16 / 9; }
+@media (max-height: 640px) { .vj-art { aspect-ratio: 16 / 9; } }
+
+/* Buttons: full width, at least 64 px, wrap long labels */
 .vj-btn {
   display: flex; align-items: center; justify-content: center; gap: var(--vj-space-1);
-  width: 100%; min-height: var(--vj-size-button-height); padding: 0 var(--vj-space-3);
+  width: 100%; min-height: var(--vj-size-button-height); padding: 12px var(--vj-space-3);
   border: var(--vj-border-thick) solid var(--vj-accent); border-radius: var(--vj-radius-md);
   background: var(--vj-accent); color: var(--vj-on-accent);
-  font: var(--vj-font-weight-heavy) var(--vj-font-size-key)/1 var(--vj-font-family-ui);
-  cursor: pointer; transition: background var(--vj-motion-duration-tap) var(--vj-motion-easing-calm);
+  font: var(--vj-font-weight-heavy) var(--vj-font-size-key) / 1.2 var(--vj-font-family-ui);
+  text-align: center; white-space: normal; cursor: pointer; text-decoration: none;
+  transition: background var(--vj-motion-duration-tap) var(--vj-motion-easing-calm);
 }
 .vj-btn:active { background: var(--vj-accent-pressed); border-color: var(--vj-accent-pressed); }
-.vj-btn:focus-visible, .vj-row:focus-visible { outline: var(--vj-border-thick) solid var(--vj-focus); outline-offset: 4px; }
 .vj-btn--secondary { background: transparent; color: var(--vj-text-primary); border-color: var(--vj-border-strong); }
-.vj-btn--secondary:active { background: var(--vj-bg-sunken); }
-.vj-btn--quiet { background: transparent; border-color: transparent; color: var(--vj-text-primary); text-decoration: underline; text-underline-offset: 6px; }
+.vj-btn--secondary:active { background: var(--vj-bg-surface); }
+.vj-btn--quiet { background: transparent; border-color: transparent; color: var(--vj-text-primary); min-height: var(--vj-size-tap-min); font-size: var(--vj-font-size-body); text-decoration: underline; text-underline-offset: 5px; }
+:where(.vj-btn, .vj-item, .vj-switch input, .vj-day input):focus-visible { outline: var(--vj-border-thick) solid var(--vj-focus); outline-offset: 3px; }
 
-/* Panels: text always sits on a flat panel, never on painted texture */
-.vj-panel { background: var(--vj-bg-surface); border: var(--vj-border-thin) solid var(--vj-border-subtle); border-radius: var(--vj-radius-md); padding: var(--vj-space-3); }
-.vj-panel--raised { background: var(--vj-bg-raised); }
-.vj-panel--sunken { background: var(--vj-bg-sunken); border-color: transparent; }
+/* Card */
+.vj-card { background: var(--vj-bg-raised); border: var(--vj-border-thin) solid var(--vj-border-subtle); border-radius: var(--vj-radius-md); padding: var(--vj-space-2) var(--vj-space-3); }
+.vj-card--quiet { background: var(--vj-bg-surface); border-color: transparent; }
 
-/* Thought of the day: the only reading text in the display family */
-.vj-thought { font-family: var(--vj-font-family-display); font-size: var(--vj-font-size-thought); line-height: 1.45; font-weight: 400; }
+/* Notice: Vyasa Ji tells you something changed */
+.vj-notice { background: var(--vj-accent-tint); border-radius: var(--vj-radius-md); padding: var(--vj-space-2) var(--vj-space-3); }
 
-/* Halo: breathes with the pranayam during a call */
-.vj-halo {
-  width: var(--vj-size-halo-call); height: var(--vj-size-halo-call); margin: 0 auto;
-  background: center / contain no-repeat; border-radius: 50%;
-  animation: vj-breathe var(--vj-motion-duration-breathe) var(--vj-motion-easing-calm) infinite;
-}
-@keyframes vj-breathe { 50% { transform: scale(1.06); } }
-.vj-calm-mode .vj-halo { animation: none; } /* battery saver */
+/* List of label / value rows (today, memories, settings) */
+.vj-list { display: flex; flex-direction: column; border: var(--vj-border-thin) solid var(--vj-border-subtle); border-radius: var(--vj-radius-md); background: var(--vj-bg-raised); overflow: hidden; }
+.vj-item { display: flex; align-items: center; justify-content: space-between; gap: var(--vj-space-2); min-height: var(--vj-size-tap-min); padding: 12px var(--vj-space-2); color: inherit; text-decoration: none; }
+.vj-item + .vj-item { border-top: var(--vj-border-thin) solid var(--vj-border-subtle); }
+.vj-item__label { flex: 1 1 auto; }
+.vj-item__value { flex: 0 1 auto; text-align: right; color: var(--vj-text-secondary); }
+@media (max-width: 340px) { .vj-item { flex-wrap: wrap; } .vj-item__value { text-align: left; } }
 
-/* Painted scene: stacked layers, each a slot (data-vj) */
-.vj-scene { position: relative; overflow: hidden; border-radius: var(--vj-radius-lg); background: var(--vj-bg-page); }
-.vj-scene > .vj-layer { position: absolute; inset: 0; background: center / cover no-repeat; }
-.vj-scene > .vj-layer[data-layer="ground"] { z-index: var(--vj-layer-ground); }
-.vj-scene > .vj-layer[data-layer="wash"] { z-index: var(--vj-layer-wash); }
-.vj-scene > .vj-layer[data-layer="figure"] { z-index: var(--vj-layer-figure); background-size: contain; }
-.vj-scene > .vj-layer[data-layer="foreground"] { z-index: var(--vj-layer-foreground); }
-.vj-scene > .vj-ui { position: absolute; inset: 0; z-index: var(--vj-layer-ui); display: flex; flex-direction: column; padding: var(--vj-space-3); gap: var(--vj-space-2); }
+/* Switch (settings) */
+.vj-switch { position: relative; flex: none; width: 56px; height: 32px; }
+.vj-switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.vj-switch span { position: absolute; inset: 0; border-radius: var(--vj-radius-pill); background: var(--vj-border-subtle); transition: background var(--vj-motion-duration-fade); pointer-events: none; }
+.vj-switch span::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--vj-bg-raised); transition: transform var(--vj-motion-duration-fade) var(--vj-motion-easing-calm); }
+.vj-switch input:checked + span { background: var(--vj-accent); }
+.vj-switch input:checked + span::after { transform: translateX(24px); }
 
-/* Next call line */
-.vj-next-call { display: flex; align-items: center; justify-content: center; gap: var(--vj-space-1); color: var(--vj-text-secondary); font-size: var(--vj-font-size-label); font-weight: var(--vj-font-weight-strong); }
-.vj-next-call img { width: var(--vj-size-icon); height: var(--vj-size-icon); }
+/* Days of the week */
+.vj-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.vj-day { position: relative; }
+.vj-day input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.vj-day span { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: var(--vj-radius-sm); border: var(--vj-border-thin) solid var(--vj-border-subtle); font-size: clamp(13px, 4vw, 17px); padding: 0 2px; white-space: nowrap; overflow-wrap: normal; font-weight: var(--vj-font-weight-strong); }
+.vj-day input:checked + span { background: var(--vj-accent); border-color: var(--vj-accent); color: var(--vj-on-accent); }
 
-/* List row: a whole-row tap target */
-.vj-row { display: flex; align-items: center; gap: var(--vj-space-2); min-height: var(--vj-size-tap-min); padding: var(--vj-space-2); border-radius: var(--vj-radius-sm); background: var(--vj-bg-surface); color: inherit; text-decoration: none; font-size: var(--vj-font-size-body-lg); }
-.vj-row + .vj-row { margin-top: var(--vj-space-1); }
-.vj-row img { width: var(--vj-size-icon-lg); height: var(--vj-size-icon-lg); object-fit: contain; }
+/* Breathing dot (in a call) */
+.vj-breath { width: 160px; height: 160px; margin: var(--vj-space-2) auto; border-radius: 50%; background: var(--vj-accent-tint); display: grid; place-items: center; animation: vj-breathe var(--vj-motion-duration-breathe) var(--vj-motion-easing-calm) infinite; }
+.vj-breath::after { content: ""; width: 72px; height: 72px; border-radius: 50%; background: var(--vj-sun); }
+@keyframes vj-breathe { 50% { transform: scale(1.08); } }
+.vj-calm-mode .vj-breath { animation: none; }
+@media (prefers-reduced-motion: reduce) { .vj-breath { animation: none; } }
 
-/* Brush divider */
-.vj-divider { height: 28px; background: center / 100% 100% no-repeat; border: 0; margin: var(--vj-space-3) 0; }
-
-/* Blessing card: the WhatsApp share landing */
-.vj-blessing { position: relative; aspect-ratio: 1080 / 1350; border-radius: var(--vj-radius-lg); background: center / cover no-repeat; overflow: hidden; }
-.vj-blessing .vj-blessing__line { position: absolute; left: 12%; right: 12%; top: 40%; text-align: center; }
-
-/* Positive confirmation (a reminder set). No red alarms anywhere. */
-.vj-confirm { display: flex; gap: var(--vj-space-1); align-items: center; color: var(--vj-positive); font-weight: var(--vj-font-weight-heavy); font-size: var(--vj-font-size-body-lg); }
+/* Small parts */
+.vj-confirm { display: flex; gap: var(--vj-space-1); align-items: baseline; color: var(--vj-positive); font-weight: var(--vj-font-weight-heavy); }
+.vj-rule { height: 1px; border: 0; background: var(--vj-border-subtle); margin: var(--vj-space-1) 0; }
+.vj-row { display: flex; align-items: center; gap: var(--vj-space-2); }

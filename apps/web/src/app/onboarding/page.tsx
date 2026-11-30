@@ -216,12 +216,12 @@ export default function OnboardingPage() {
     <main className="vj-screen" style={{ gap: 12 }}>
       <div className="vj-row-between" style={{ minHeight: 56 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Art id="A02" alt="Vyas ji" style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', background: 'var(--vj-halo)' }} />
+          <Art id="A02" alt="Vyasa Ji" style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', background: 'var(--vj-halo)' }} />
           <span className="vj-wordmark" style={{ fontSize: 26 }}>{t('wordmark')}</span>
         </div>
         <span className="vj-caption">{finished ? '' : `${t('progress')} · ${step + 1} / ${QUESTIONS.length}`}</span>
       </div>
-      <div style={{ height: 6, borderRadius: 999, background: 'var(--vj-bg-sunken)', overflow: 'hidden' }} aria-hidden="true">
+      <div style={{ height: 6, borderRadius: 999, background: 'var(--vj-color-line-200)', overflow: 'hidden' }} aria-hidden="true">
         <div style={{ height: '100%', width: `${(Math.min(step, QUESTIONS.length) / QUESTIONS.length) * 100}%`, background: 'var(--vj-text-primary)', transition: 'width .4s' }} />
       </div>
 

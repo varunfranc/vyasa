@@ -1,0 +1,10 @@
+/* Fontshare fonts, self-hosted from fonts/local (not committed). */
+@font-face { font-family: 'Boska'; src: url('local/Boska-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Boska'; src: url('local/Boska-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Boska'; src: url('local/Boska-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Boska'; src: url('local/Boska-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+@font-face { font-family: 'Boska'; src: url('local/Boska-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Clash Display'; src: url('local/ClashDisplay-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Clash Display'; src: url('local/ClashDisplay-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Clash Display'; src: url('local/ClashDisplay-Semibold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Clash Display'; src: url('local/ClashDisplay-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }

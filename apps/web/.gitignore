@@ -44,3 +44,4 @@ next-env.d.ts
 /src/styles/brand/
 /public/art/
 /src/lib/art-slots.json
+/src/lib/vendor/

@@ -1,11 +1,11 @@
 'use client'
 // Splash: the sun rises over the horizon, the wordmark fades in, then we move on
-// (to Home if this phone is already signed in, else to Vyas ji's introduction).
+// (to Home if this phone is already signed in, else to Vyasa Ji's introduction).
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect } from 'react'
 import { getToken } from '@/lib/api'
 import { useT } from '@/lib/i18n'
-import { Art } from '@/components/ui'
+
 
 export default function Splash() {
   const router = useRouter()
@@ -23,7 +23,6 @@ export default function Splash() {
       className="vj-screen"
       style={{ border: 0, background: 'var(--vj-bg-page)', cursor: 'pointer', alignItems: 'center', position: 'relative', overflow: 'hidden' }}
     >
-      <Art id="B04" alt="" style={{ position: 'absolute', left: -24, top: 72, width: 240, opacity: 0.9 }} />
       <div className="vj-grow" />
       <div style={{ width: 240, height: 150, overflow: 'hidden', position: 'relative' }}>
         <span

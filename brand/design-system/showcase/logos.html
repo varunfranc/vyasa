@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vyasa Ji · Logo review · v2.2</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;600;700;800&family=Anek+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../tokens/dist/tokens.css">
+<link rel="stylesheet" href="../components/components.css">
+<script src="../character/vyasji.js"></script>
+<style>
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
+  header { padding: 56px 0 28px; border-bottom: 1px solid var(--vj-border-subtle); }
+  header a { color: var(--vj-text-secondary); font-weight: 700; text-decoration: none; }
+  h1 { font-size: clamp(40px, 5vw, 64px); line-height: 1.05; letter-spacing: -.025em; font-weight: 800; margin-top: 14px; }
+  .lead { font-size: 21px; color: var(--vj-text-secondary); max-width: 62ch; margin-top: 14px; line-height: 1.5; }
+  .criteria { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .criteria span { font-size: 15px; font-weight: 700; border: 1px solid var(--vj-border-subtle); border-radius: 999px; padding: 5px 12px; color: var(--vj-text-secondary); }
+  .row { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 40px; padding: 48px 0; border-bottom: 1px solid var(--vj-border-subtle); align-items: center; }
+  @media (max-width: 960px) { .row { grid-template-columns: 1fr; } }
+  .row h2 { font-size: 28px; font-weight: 800; letter-spacing: -.015em; display: flex; gap: 12px; align-items: baseline; }
+  .row h2 small { font-size: 15px; color: var(--vj-accent); }
+  .row p { font-size: 17px; color: var(--vj-text-secondary); line-height: 1.5; margin-top: 10px; }
+  .score { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-top: 14px; font-size: 15px; }
+  .score b { font-weight: 700; } .score i { font-style: normal; color: var(--vj-text-secondary); }
+  .rec { display: inline-block; margin-top: 14px; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: #fff; background: var(--vj-positive); border-radius: 999px; padding: 3px 10px; }
+  .tests { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.4fr; gap: 14px; }
+  @media (max-width: 960px) { .tests { grid-template-columns: 1fr 1fr; } }
+  .t { border-radius: 22px; border: 1px solid var(--vj-border-subtle); min-height: 200px; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 20px; flex-wrap: wrap; }
+  .t.day { background: #FBF8F3; color: #1C1916; } .t.night { background: #0D1526; color: #EEF1F7; border-color: #0D1526; }
+  .t.icon { background: #E9E4DB; } .t.icon .tile { width: 108px; height: 108px; border-radius: 26px; overflow: hidden; }
+  .t.lock { background: #FBF8F3; color: #1C1916; flex-direction: column; align-items: flex-start; }
+  .lk { display: flex; align-items: center; gap: 12px; font-family: 'Clash Display', 'Anek Devanagari', sans-serif; font-weight: 600; letter-spacing: -.01em; }
+  .t svg { display: block; }
+  .picks { padding: 48px 0; border-bottom: 1px solid var(--vj-border-subtle); }
+  .picks h2 { font-size: 32px; font-weight: 800; letter-spacing: -.02em; }
+  .pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
+  @media (max-width: 960px) { .pgrid { grid-template-columns: 1fr; } }
+  .pcard { border: 1px solid var(--vj-border-subtle); border-radius: 26px; padding: 28px; display: grid; gap: 22px; background: var(--vj-bg-raised); }
+  .pcard h3 { font-size: 22px; font-weight: 800; } .pcard p { font-size: 17px; color: var(--vj-text-secondary); line-height: 1.5; }
+  .strip { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .strip .night { background: #0D1526; border-radius: 18px; padding: 14px; display: flex; gap: 14px; align-items: center; }
+  .locks { display: grid; gap: 14px; }
+  .locks div { display: flex; align-items: center; gap: 14px; color: #1C1916; }
+  .locks small { font-family: 'Mukta', sans-serif; font-size: 13px; font-weight: 700; color: var(--vj-text-secondary); width: 110px; flex: none; }
+  footer { padding: 32px 0 64px; font-size: 15px; color: var(--vj-text-secondary); }
+</style>
+</head>
+<body class="vj-page">
+<div class="wrap">
+<header>
+  <a href="index.html">← Design system v2.2</a>
+  <h1>Logo review</h1>
+  <p class="lead"><b>Decision: Face in the sun is the final mark</b>, with the wordmark in Clash Display. Six directions for the Vyasa Ji mark, each tested the way it will actually be used: big, at 48 and 24 px, on the day and evening grounds, as an app icon, and with the wordmark.</p>
+  <div class="criteria"><span>Reads at 24 px</span><span>One colour</span><span>Ownable, not generic wellness</span><span>Says voice or elder</span><span>Works on WhatsApp avatar</span></div>
+</header>
+<section class="picks"><h2>Your picks</h2><p class="lead">व with the sun as the app icon; the tika tree as the voice mark. Wordmarks set in your new fonts, Clash Display and Boska.</p><div class="pgrid" id="picks"></div></section>
+<main id="rows"></main>
+<footer>Drawn in code (character/vyasji.js and this page). Pick one; the chosen mark replaces slot A03 and the app icons.</footer>
+</div>
+<script>
+const SIN = '#9A3B1C', PAPER = '#FBF8F3', NAVY = '#0D1526', GOLD = '#D9A441', CORAL = '#EC7468';
+
+/* each mark: (fg, bg, id) -> inner SVG content on a 240 x 240 canvas */
+const MARKS = [
+  { name: 'Face in the sun', tag: 'final', note: 'Vyasa Ji\'s top-knot, closed eyes and beard cut out of a sindoor disc. Most personal; the face carries the trust.',
+    score: [['24 px', 'Good: the head shape holds'], ['Ownable', 'High: nobody else has him'], ['Risk', 'Detail is lost under 20 px']], rec: true,
+    svg: (fg, bg, id) => VyasJi.mark({ bg: fg, fg: bg, line: fg, id }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') },
+  { name: 'Morning sun', tag: 'minimal', note: 'A sun rising over one line: the call is the start of the day. Calm and universal, close to the Subah roots.',
+    score: [['24 px', 'Excellent'], ['Ownable', 'Low: sunrise marks are common'], ['Risk', 'Says morning, not elder or voice']],
+    svg: (fg, bg) => `<circle cx="120" cy="120" r="116" fill="${bg}"/><path d="M60 140 A60 60 0 0 1 180 140 Z" fill="${fg}"/><rect x="40" y="152" width="160" height="12" rx="6" fill="${fg}"/><rect x="72" y="176" width="96" height="10" rx="5" fill="${fg}" opacity=".55"/>` },
+  { name: 'Lotus', tag: 'warm', note: 'The translucent lotus from the illustration, simplified to five petals. Spiritual without a deity; soft on WhatsApp.',
+    score: [['24 px', 'Good as a silhouette'], ['Ownable', 'Medium: lotus is widely used'], ['Risk', 'Reads as yoga or wellness']],
+    svg: (fg, bg) => { let p = `<circle cx="120" cy="120" r="116" fill="${bg}"/>`; [[0, 96, 30], [-34, 80, 30], [34, 80, 30], [-66, 62, 30], [66, 62, 30]].forEach(([a, L, w]) => { p += `<path d="M120 172 C${120 - w} ${172 - L * .4} ${120 - w * .7} ${172 - L * .85} 120 ${172 - L} C${120 + w * .7} ${172 - L * .85} ${120 + w} ${172 - L * .4} 120 172 Z" transform="rotate(${a} 120 172)" fill="${fg}" opacity="${a === 0 ? 1 : .72}"/>`; }); return p; } },
+  { name: 'Va lettermark', tag: 'typographic', note: 'The Devanagari व with the sun as its dot. Hindi-first at a glance; strong in a row of app icons.',
+    score: [['24 px', 'Excellent'], ['Ownable', 'High in Hindi'], ['Risk', 'Means little to English-only viewers']],
+    svg: (fg, bg) => `<circle cx="120" cy="120" r="116" fill="${bg}"/><text x="118" y="168" text-anchor="middle" font-family="Mukta, Noto Sans Devanagari, sans-serif" font-weight="800" font-size="150" fill="${fg}">व</text><circle cx="172" cy="58" r="16" fill="${fg}"/>` },
+  { name: 'Voice petals', tag: 'voice', note: 'Sound waves drawn as lotus petals around a centre dot: he speaks, you listen. The only mark that says "voice".',
+    score: [['24 px', 'Good'], ['Ownable', 'High'], ['Risk', 'Abstract: needs the name beside it at first']],
+    svg: (fg, bg) => `<circle cx="120" cy="120" r="116" fill="${bg}"/><circle cx="120" cy="128" r="16" fill="${fg}"/>` + [40, 66, 92].map((r, i) => `<path d="M${120 - r} ${128} A${r} ${r} 0 0 1 ${120 + r} 128" fill="none" stroke="${fg}" stroke-width="14" stroke-linecap="round" opacity="${1 - i * .25}"/>`).join('') },
+  { name: 'Tanpura', tag: 'music', note: 'His instrument reduced to a gourd and a neck. Also reads as a sun on a stem, or the letter i. Quiet and distinctive.',
+    score: [['24 px', 'Excellent'], ['Ownable', 'High'], ['Risk', 'Some will not recognise the tanpura']],
+    svg: (fg, bg) => `<circle cx="120" cy="120" r="116" fill="${bg}"/><rect x="112" y="36" width="16" height="110" rx="8" fill="${fg}"/><circle cx="120" cy="166" r="40" fill="${fg}"/><circle cx="120" cy="34" r="12" fill="${fg}"/><rect x="96" y="60" width="16" height="8" rx="4" fill="${fg}"/><rect x="128" y="80" width="16" height="8" rx="4" fill="${fg}"/>` }
+];
+
+const svg = (inner, size) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="${size}" height="${size}">${inner}</svg>`;
+/* tika: a tilak that rises like a tree trunk; the voice arcs are its crown */
+/* tree: a tika is the trunk (round top, falling to a point); the crown is three soft circles of voice */
+const TIKA = (tika, bg, arcs) => `<circle cx="120" cy="120" r="116" fill="${bg}"/>
+  <g fill="${arcs[2]}"><circle cx="66" cy="100" r="32"/><circle cx="174" cy="100" r="32"/><circle cx="96" cy="72" r="38"/><circle cx="144" cy="72" r="38"/><circle cx="120" cy="96" r="40"/></g>
+  <g fill="none" stroke="${arcs[0]}" stroke-width="7" stroke-linecap="round"><path d="M88 96 A32 32 0 0 1 152 96"/><path d="M68 96 A52 52 0 0 1 172 96" opacity=".7"/><path d="M104 96 A16 16 0 0 1 136 96" /></g>
+  <path d="M120 118 L96 92 M120 132 L148 102" stroke="${tika}" stroke-width="7" stroke-linecap="round"/>
+  <path d="M104 116 A16 16 0 0 1 136 116 C136 146 128 176 120 214 C112 176 104 146 104 116 Z" fill="${tika}"/>`;
+const PINK = ['#E39A8E', '#EDB6AC', '#F5D3CC'], PINK_N = ['#F2A99E', '#D88C85', '#A86E72'];
+const VA = (fg, bg) => `<circle cx="120" cy="120" r="116" fill="${bg}"/><text x="114" y="172" text-anchor="middle" font-family="Mukta, Noto Sans Devanagari, sans-serif" font-weight="800" font-size="160" fill="${fg}">व</text><circle cx="174" cy="56" r="17" fill="${fg}"/>`;
+const PICKS = [
+  { t: 'App icon · व with the sun', n: 'The first Hindi letter of his name, with the morning sun as its dot. Instantly Hindi, bold at 24 px, unique in a row of app icons.', m: VA },
+  { t: 'Voice mark · the tika tree', n: 'A sindoor tika becomes the trunk, round at the top and falling to a point; its crown is soft pink circles carrying arcs of voice. A tree, a tilak and a voice at once. For the call state, voice notes and the WhatsApp avatar.', m: (fg, bg) => bg === NAVY ? TIKA('#F2A66E', NAVY, PINK_N) : bg === SIN ? TIKA(PAPER, SIN, ['#F5D3CC', '#E9A99E', '#C9705F']) : TIKA(SIN, bg, PINK), tile: '#F6E1DC' }
+];
+const FONTSET = [['Clash Display 600', "'Clash Display'", 600, 0], ['Boska 700', "'Boska'", 700, 0], ['Boska italic', "'Boska'", 400, 1], ['Mukta 800', "'Mukta'", 800, 0]];
+document.getElementById('picks').innerHTML = PICKS.map((p, i) => {
+  const d = (sz) => svg(p.m(SIN, PAPER), sz), n = (sz) => svg(p.m('#F2A66E', NAVY), sz);
+  const tile = p.tile ? svg(`<rect width="240" height="240" rx="54" fill="${p.tile}"/>` + p.m(SIN, p.tile).replace(/<circle cx="120" cy="120" r="116" fill="[^"]+"\/>/, ''), 96) : svg(`<rect width="240" height="240" rx="54" fill="${SIN}"/>` + p.m(PAPER, SIN).replace(/<circle cx="120" cy="120" r="116" fill="[^"]+"\/>/, ''), 96);
+  return `<div class="pcard"><div><h3>${p.t}</h3><p>${p.n}</p></div>
+    <div class="strip">${d(120)}${d(48)}${d(24)}<div class="night">${n(64)}${n(28)}</div>${tile}</div>
+    <div class="locks">${FONTSET.map(([lbl, fam, w, it]) => `<div><small>${lbl}</small>${d(44)}<span style="font-family:${fam};font-weight:${w};${it ? 'font-style:italic;' : ''}font-size:40px;letter-spacing:-.01em">Vyasa Ji</span><span style="font-family:Mukta;font-weight:800;font-size:34px;margin-left:6px">व्यास जी</span></div>`).join('')}</div></div>`;
+}).join('');
+
+document.getElementById('rows').innerHTML = MARKS.map((m, i) => {
+  const day = (sz) => svg(m.svg(SIN, PAPER, 'd' + i + sz), sz);
+  const night = (sz) => svg(m.svg('#F2A66E', NAVY, 'n' + i + sz), sz);
+  const icon = svg(`<rect width="240" height="240" fill="${SIN}"/>` + (i === 0 ? m.svg(SIN, PAPER, 'i' + i) : m.svg(PAPER, SIN, 'i' + i)).replace(/<circle cx="120" cy="120" r="(116|120)" fill="[^"]+"\/>/, ''), 108);
+  return `<section class="row">
+    <div><h2>${m.name} <small>${String(i + 1).padStart(2, '0')} · ${m.tag}</small></h2><p>${m.note}</p>
+      <div class="score">${m.score.map(([k, v]) => `<b>${k}</b><i>${v}</i>`).join('')}</div>${m.rec ? '<span class="rec">FINAL</span>' : ''}</div>
+    <div class="tests">
+      <div class="t day">${day(128)}${day(48)}${day(24)}</div>
+      <div class="t night">${night(96)}${night(32)}</div>
+      <div class="t icon"><div class="tile">${icon}</div></div>
+      <div class="t lock"><span class="lk" style="font-size:38px">${day(52)}Vyasa Ji</span><span class="lk" style="font-size:38px">${day(52)}व्यास जी</span></div>
+    </div></section>`;
+}).join('');
+</script>
+</body>
+</html>

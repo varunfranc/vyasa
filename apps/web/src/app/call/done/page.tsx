@@ -31,7 +31,7 @@ export default function AfterCall() {
         <span>{dur}</span>
       </div>
       <h1 className="vj-title vj-center">{t('thoughtTitle')}</h1>
-      <Art id="R02" alt="" style={{ width: 120, margin: '0 auto' }} />
+      <Art id="B01" alt="" style={{ width: 64, margin: '0 auto' }} />
       <section className="vj-panel vj-panel--raised vj-stack-1">
         <span className="vj-label">{t('twoLines')}</span>
         <p className="vj-thought">{c?.thought ?? '…'}</p>

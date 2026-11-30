@@ -1,12 +1,12 @@
 'use client'
 // Hinglish (Roman script) is the default; Hindi (Devanagari) and English are options.
 // Copy follows brand/voice: always "aap", respectful imperatives, no AI talk,
-// Vyas refers to himself as "Vyas"; the app calls him "Vyas ji".
+// Brand spelling is "Vyasa Ji" (design system v2.2); he calls himself "Vyasa".
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { Language } from './types'
 
 const dict = {
-  wordmark: { hinglish: 'व्यास जी', hindi: 'व्यास जी', en: 'व्यास जी' },
+  wordmark: { hinglish: 'Vyasa Ji', hindi: 'व्यास जी', en: 'Vyasa Ji' },
   splashLine: { hinglish: 'Yeh subah aapke liye rakhi hai', hindi: 'यह सुबह आपके लिए रखी है', en: 'This morning was kept for you' },
   tapAnywhere: { hinglish: 'Kahin bhi chhuiye', hindi: 'कहीं भी छुइए', en: 'Tap anywhere' },
   skip: { hinglish: 'Chhod dijiye', hindi: 'छोड़ दीजिए', en: 'Skip' },
@@ -16,12 +16,12 @@ const dict = {
   yesSure: { hinglish: 'Ji, zaroor', hindi: 'जी, ज़रूर', en: 'Yes, of course' },
   hearAgain: { hinglish: 'Phir se suniye', hindi: 'फिर से सुनिए', en: 'Hear it again' },
   turnOnSound: { hinglish: 'Awaaz chalu kijiye', hindi: 'आवाज़ चालू कीजिए', en: 'Turn on sound' },
-  vyasSpeaking: { hinglish: 'Vyas ji bol rahe hain', hindi: 'व्यास जी बोल रहे हैं', en: 'Vyas ji is speaking' },
+  vyasSpeaking: { hinglish: 'Vyasa Ji bol rahe hain', hindi: 'व्यास जी बोल रहे हैं', en: 'Vyasa Ji is speaking' },
   waitingForYou: { hinglish: 'Aapke jawaab ka intezaar', hindi: 'आपके जवाब का इंतज़ार', en: 'Waiting for you' },
 
   introLines: {
     hinglish: [
-      'Namaste. Main Vyas hoon.',
+      'Namaste. Main Vyasa hoon.',
       'Kehte hain, har kisi ke paas sunane ko bahut kuch hota hai. Bas koi sunne wala chahiye.',
       'Aapki baatein, aapki yaadein, aapke din ki chhoti-badi baatein. Main yeh sab sunna chahta hoon.',
       'Jaldi kuch nahi hai. Aaram se, chai ke saath.',
@@ -35,7 +35,7 @@ const dict = {
       'तो पहले, एक दूसरे को थोड़ा जान लें?',
     ],
     en: [
-      'Namaste. I am Vyas.',
+      'Namaste. I am Vyasa.',
       'They say everyone has so much to share. They just need someone to listen.',
       'Your stories, your memories, the small and big things of your day. I want to hear all of it.',
       'There is no hurry. Slowly, over chai.',
@@ -50,9 +50,9 @@ const dict = {
     en: 'This is how we know you. Just send "Namaste" on WhatsApp. No password, no OTP.',
   },
   signupNever: {
-    hinglish: 'Vyas ji kabhi OTP, PIN ya Aadhaar nahi maangenge',
+    hinglish: 'Vyasa Ji kabhi OTP, PIN ya Aadhaar nahi maangenge',
     hindi: 'व्यास जी कभी OTP, PIN या आधार नहीं माँगेंगे',
-    en: 'Vyas ji will never ask for an OTP, PIN or Aadhaar',
+    en: 'Vyasa Ji will never ask for an OTP, PIN or Aadhaar',
   },
   signupCta: { hinglish: 'WhatsApp se judiye', hindi: 'WhatsApp से जुड़िए', en: 'Continue with WhatsApp' },
   signupWaiting: { hinglish: 'WhatsApp par "Namaste" bhej dijiye', hindi: 'WhatsApp पर "नमस्ते" भेज दीजिए', en: 'Send "Namaste" on WhatsApp' },
@@ -66,9 +66,9 @@ const dict = {
   demoSent: { hinglish: 'Bhej diya (demo)', hindi: 'भेज दिया (डेमो)', en: 'Sent (demo)' },
   joined: { hinglish: 'Jud gaye', hindi: 'जुड़ गए', en: 'Connected' },
   saveNumber: {
-    hinglish: 'Vyas ji ka number "Vyas ji" naam se save kar lijiye, taaki subah ki call pehchaan sakein.',
+    hinglish: 'Vyasa Ji ka number "Vyasa Ji" naam se save kar lijiye, taaki subah ki call pehchaan sakein.',
     hindi: 'व्यास जी का नंबर "व्यास जी" नाम से सेव कर लीजिए, ताकि सुबह की कॉल पहचान सकें।',
-    en: 'Save Vyas ji\'s number as "Vyas ji" so you recognise the morning call.',
+    en: 'Save Vyasa Ji\'s number as "Vyasa Ji" so you recognise the morning call.',
   },
 
   progress: { hinglish: 'Pehchaan', hindi: 'पहचान', en: 'Getting to know you' },
@@ -134,9 +134,9 @@ const dict = {
   morning: { hinglish: 'Subah', hindi: 'सुबह', en: 'Morning' },
   language: { hinglish: 'Bhasha', hindi: 'भाषा', en: 'Language' },
   langNote: {
-    hinglish: 'Vyas ji Hindi aur English mila kar baat karenge',
+    hinglish: 'Vyasa Ji Hindi aur English mila kar baat karenge',
     hindi: 'व्यास जी हिंदी में बात करेंगे',
-    en: 'Vyas ji will speak in English',
+    en: 'Vyasa Ji will speak in English',
   },
   tellMe: { hinglish: 'Aaj ke din mein bataiye', hindi: 'आज के दिन में बताइए', en: 'Include in your day' },
   optTithi: { hinglish: 'Tithi aur panchang', hindi: 'तिथि और पंचांग', en: 'Tithi and panchang' },
@@ -146,7 +146,7 @@ const dict = {
   saved: { hinglish: 'Save ho gaya', hindi: 'सेव हो गया', en: 'Saved' },
 
   blessingFor: { hinglish: 'aapke liye ek sandesh', hindi: 'आपके लिए एक संदेश', en: 'a message for you' },
-  blessingSent: { hinglish: 'ne aapke liye Vyas ji se aashirvaad bheja hai', hindi: 'ने आपके लिए व्यास जी से आशीर्वाद भेजा है', en: 'sent you a blessing from Vyas ji' },
+  blessingSent: { hinglish: 'ne aapke liye Vyasa Ji se aashirvaad bheja hai', hindi: 'ने आपके लिए व्यास जी से आशीर्वाद भेजा है', en: 'sent you a blessing from Vyasa Ji' },
   listen: { hinglish: 'Aashirvaad suniye', hindi: 'आशीर्वाद सुनिए', en: 'Listen to the blessing' },
   wantCall: { hinglish: 'Mujhe bhi roz subah call chahiye', hindi: 'मुझे भी रोज़ सुबह कॉल चाहिए', en: 'I want a morning call too' },
   sendToParents: { hinglish: 'Mummy-Papa ke liye bhejiye', hindi: 'मम्मी-पापा के लिए भेजिए', en: 'Send it to Mummy-Papa' },
@@ -158,12 +158,12 @@ const dict = {
   yourName: { hinglish: 'Aapka naam', hindi: 'आपका नाम', en: 'Your name' },
   theirNumber: { hinglish: 'Unka WhatsApp number', hindi: 'उनका WhatsApp नंबर', en: 'Their WhatsApp number' },
   consent: { hinglish: 'Maine unse pooch liya hai, woh raazi hain', hindi: 'मैंने उनसे पूछ लिया है, वे राज़ी हैं', en: 'I have asked them and they agree' },
-  giftCta: { hinglish: 'Vyas ji se sandesh bhejiye', hindi: 'व्यास जी से संदेश भेजिए', en: 'Send a message from Vyas ji' },
+  giftCta: { hinglish: 'Vyasa Ji se sandesh bhejiye', hindi: 'व्यास जी से संदेश भेजिए', en: 'Send a message from Vyasa Ji' },
   giftDone: { hinglish: 'Sandesh chala gaya', hindi: 'संदेश चला गया', en: 'Message sent' },
   giftDoneBody: {
-    hinglish: 'Unhe WhatsApp par Vyas ji ki awaaz mein sandesh mila hai. Unki baatein sirf unki rahengi.',
+    hinglish: 'Unhe WhatsApp par Vyasa Ji ki awaaz mein sandesh mila hai. Unki baatein sirf unki rahengi.',
     hindi: 'उन्हें WhatsApp पर व्यास जी की आवाज़ में संदेश मिला है। उनकी बातें सिर्फ़ उनकी रहेंगी।',
-    en: 'They got a voice message from Vyas ji on WhatsApp. Their words will stay theirs.',
+    en: 'They got a voice message from Vyasa Ji on WhatsApp. Their words will stay theirs.',
   },
   goBack: { hinglish: 'Wapas jaiye', hindi: 'वापस जाइए', en: 'Go back' },
 

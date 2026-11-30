@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Copied from brand/design-system by scripts/sync-brand.mjs; owned by the brand folder.
+    "src/lib/vendor/**",
   ]),
 ]);
 

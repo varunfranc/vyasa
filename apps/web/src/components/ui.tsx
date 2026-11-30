@@ -9,10 +9,21 @@ import type { Status } from '@/lib/types'
 
 type SlotId = keyof typeof slots
 
-/** A painted asset slot from brand/design-system (placeholder until final art lands). */
+/** An image slot from brand/design-system (drawn default until final art lands). */
 export function Art({ id, alt, className, style }: { id: SlotId; alt: string; className?: string; style?: React.CSSProperties }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={slots[id].src} alt={alt} className={`vj-art ${className ?? ''}`} style={style} draggable={false} />
+  return <img src={slots[id].src} alt={alt} className={`vj-img ${className ?? ''}`} style={style} draggable={false} />
+}
+
+/** The logo: "Face in the sun" mark plus the name in Clash Display. */
+export function Wordmark({ size = 36 }: { size?: number }) {
+  const { t } = useT()
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+      <Art id="A03" alt="" style={{ width: size, height: size }} />
+      <span className="vj-wordmark">{t('wordmark')}</span>
+    </span>
+  )
 }
 
 export function BackIcon() {
@@ -33,7 +44,7 @@ export function TopBar({ back, right, wordmark = false }: { back?: string; right
             <BackIcon />
           </Link>
         )}
-        {wordmark && <span className="vj-wordmark">{t('wordmark')}</span>}
+        {wordmark && <Wordmark />}
       </div>
       {right}
     </div>

@@ -1,6 +1,6 @@
-# Vyas Ji: voice identity (draft v1)
+# Vyasa Ji: voice identity (draft v1)
 
-How Vyas Ji sounds and who he is, so the voice agent, the scripts, the WhatsApp voice notes and the deck copy all speak as one person.
+How Vyasa Ji sounds and who he is, so the voice agent, the scripts, the WhatsApp voice notes and the deck copy all speak as one person.
 
 | File | What |
 |---|---|

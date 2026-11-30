@@ -1,5 +1,5 @@
 'use client'
-// The morning call. Live: LiveKit room with Vyas ji's voice agent.
+// The morning call. Live: LiveKit room with Vyasa Ji's voice agent.
 // Demo (no voice keys or backend offline): the scripted call from lib/mock,
 // read aloud with the phone's own Hindi voice so it can still be heard.
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -10,7 +10,8 @@ import { demoScript } from '@/lib/mock'
 import type { CallJoin, Stage } from '@/lib/types'
 import { useLiveCall } from '@/lib/useLiveCall'
 import { speakLine, stopVoice } from '@/lib/voice'
-import { Art } from '@/components/ui'
+import { VyasaJi, type VjState } from '@/components/VyasaJi'
+
 
 const STAGES: Stage[] = ['saans', 'vichaar', 'baatcheet', 'aaj', 'shaam']
 
@@ -80,7 +81,11 @@ function Call() {
   const stageLabel = stage ? (t(`stage_${stage}` as Key) as string) : t('connecting')
   const mm = Math.floor(elapsed / 60)
   const ss = String(elapsed % 60).padStart(2, '0')
-  const art = stage === 'saans' ? 'A06' : live.speaking || mode === 'demo' ? 'A04' : 'A03'
+  // What Vyasa Ji is doing: eyes closed for the breath, mouth moving while he talks.
+  const vjState: VjState = mode === 'loading' || (mode === 'live' && !stage)
+    ? 'thinking'
+    : stage === 'saans' ? 'resting'
+    : mode === 'demo' || live.speaking ? 'speaking' : 'listening'
 
   return (
     <main className="vj-screen" style={{ alignItems: 'center' }}>
@@ -88,13 +93,12 @@ function Call() {
       <p style={{ fontFamily: 'var(--vj-font-family-display)', fontSize: 'var(--vj-font-size-title)', lineHeight: 1.1 }} aria-label="time">{mm}:{ss}</p>
       <div style={{ display: 'flex', gap: 8 }} role="img" aria-label={stageLabel}>
         {STAGES.map((s, i) => (
-          <span key={s} style={{ width: i === idx ? 28 : 10, height: 10, borderRadius: 999, background: i <= idx ? 'var(--vj-text-primary)' : 'var(--vj-bg-sunken)', transition: 'all .4s' }} />
+          <span key={s} style={{ width: i === idx ? 28 : 10, height: 10, borderRadius: 999, background: i <= idx ? 'var(--vj-text-primary)' : 'var(--vj-color-line-400)', transition: 'all .4s' }} />
         ))}
       </div>
 
       <div style={{ position: 'relative', width: 'min(50%, 200px)', margin: '4px 0' }}>
-        <span className="vj-halo" aria-hidden="true" style={{ position: 'absolute', inset: '4% 10%', width: 'auto', height: 'auto', background: 'var(--vj-halo)', opacity: 0.55 }} />
-        <Art id={art} alt="Vyas ji" style={{ position: 'relative' }} />
+                <VyasaJi view="portrait" state={vjState} />
       </div>
 
       <section className="vj-panel vj-panel--raised" style={{ width: '100%' }} aria-live="polite">

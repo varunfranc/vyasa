@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useT } from '@/lib/i18n'
 import { prefetchLines, speakLine, stopVoice } from '@/lib/voice'
-import { Art, TopBar } from '@/components/ui'
+import { VyasaJi } from '@/components/VyasaJi'
+import { TopBar } from '@/components/ui'
 
 export default function Intro() {
   const { t, lang } = useT()
@@ -27,7 +28,7 @@ export default function Intro() {
       <TopBar wordmark right={<Link href="/signup" className="vj-btn vj-btn--quiet" style={{ width: 'auto', minHeight: 56, fontSize: 'var(--vj-font-size-label)', padding: '0 8px' }}>{t('skip')}</Link>} />
       <div className="vj-grow" />
       <div style={{ position: 'relative', width: 'min(62%, 250px)', margin: '0 auto' }}>
-        <Art id="A04" alt="Vyas ji" className="vj-halo" style={{ width: '100%', height: 'auto', borderRadius: 0, animationName: 'vj-breathe' }} />
+        <VyasaJi view="full" state={done ? 'listening' : 'speaking'} />
       </div>
       <div className="vj-center vj-caption" style={{ display: 'flex', gap: 8, justifyContent: 'center', alignItems: 'center', minHeight: 28 }}>
         {!done && <Bars />}

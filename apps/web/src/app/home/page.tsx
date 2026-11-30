@@ -1,5 +1,5 @@
 'use client'
-// Home ("Aaj"): Vyas ji at his tanpura, one primary action (talk now),
+// Home ("Aaj"): Vyasa Ji at his tanpura, one primary action (talk now),
 // today's plan, the self-configuring-plan notice, and the festival nudge.
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -8,7 +8,8 @@ import { api } from '@/lib/api'
 import { useT } from '@/lib/i18n'
 import type { BlessingCreated, Home } from '@/lib/types'
 import { BottomNav } from '@/components/BottomNav'
-import { Art, StatusChips } from '@/components/ui'
+import { VyasaJi } from '@/components/VyasaJi'
+import { Art, StatusChips, Wordmark } from '@/components/ui'
 
 function HomeScreen() {
   const { t } = useT()
@@ -23,19 +24,19 @@ function HomeScreen() {
   return (
     <main className="vj-screen" style={{ paddingBottom: 0 }}>
       <div className="vj-row-between" style={{ minHeight: 48 }}>
-        <span className="vj-wordmark">{t('wordmark')}</span>
+        <Wordmark />
         {h && <span className="vj-caption" style={{ border: 'var(--vj-border-thin) solid var(--vj-border-subtle)', borderRadius: 999, padding: '4px 12px' }}>{t('day')} {h.day_number} / {h.trial_days}</span>}
       </div>
       <p className="vj-secondary vj-body-lg" style={{ fontWeight: 700 }}>{h?.greeting ?? ''}</p>
 
       <div className="vj-stack-1" style={{ alignItems: 'center' }}>
-        <Art id="A01" alt="Vyas ji" style={{ width: 'min(56%, 220px)' }} />
+        <div style={{ width: 'min(62%, 240px)' }}><VyasaJi view="full" state="resting" /></div>
         <span className="vj-caption" style={{ fontStyle: 'italic' }}>{t('playingTanpura')}</span>
       </div>
 
       <Link href={h?.live_call_id ? `/call?id=${h.live_call_id}` : '/call'} className="vj-btn">{t('talkNow')}</Link>
       <div className="vj-next-call">
-        <Art id="B13" alt="" style={{ width: 28, height: 28 }} />
+        <Art id="B01" alt="" style={{ width: 24, height: 24 }} />
         {h?.next_call_label}
       </div>
 
@@ -58,7 +59,7 @@ function HomeScreen() {
       )}
 
       {h?.festival_nudge && (
-        <button className="vj-row" onClick={() => setBless(true)} style={{ border: 'var(--vj-border-thin) solid var(--vj-border-subtle)', cursor: 'pointer', textAlign: 'left' }}>
+        <button className="vj-tap" onClick={() => setBless(true)} style={{ cursor: 'pointer', textAlign: 'left' }}>
           <span style={{ width: 12, height: 12, borderRadius: 999, background: 'var(--vj-blessing)', flexShrink: 0 }} />
           <span style={{ flex: 1, fontWeight: 800, fontSize: 'var(--vj-font-size-body)' }}>{h.festival_nudge}</span>
           <span aria-hidden="true">›</span>
@@ -72,7 +73,7 @@ function HomeScreen() {
   )
 }
 
-/** Make a blessing in Vyas ji's voice, then share its link on WhatsApp. */
+/** Make a blessing in Vyasa Ji's voice, then share its link on WhatsApp. */
 function BlessingSheet({ onClose }: { onClose: () => void }) {
   const { t } = useT()
   const [name, setName] = useState('')
@@ -90,7 +91,7 @@ function BlessingSheet({ onClose }: { onClose: () => void }) {
   return (
     <div role="dialog" aria-modal="true" aria-label={t('sendBlessing')} style={{ position: 'fixed', inset: 0, background: 'rgba(31,24,18,.45)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', zIndex: 20 }} onClick={onClose}>
       <div className="vj-stack" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, background: 'var(--vj-bg-page)', borderRadius: 'var(--vj-radius-lg) var(--vj-radius-lg) 0 0', padding: 'var(--vj-space-3)', paddingBottom: 'max(var(--vj-space-3), env(safe-area-inset-bottom))' }}>
-        <Art id="A05" alt="" style={{ width: 120, margin: '0 auto' }} />
+        <Art id="B02" alt="" style={{ width: 110, margin: '0 auto' }} />
         <h2 className="vj-h1">{t('sendBlessing')}</h2>
         {!made ? (
           <>

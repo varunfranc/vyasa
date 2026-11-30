@@ -3,227 +3,672 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vyas Ji · Design system v1 · Subah</title>
+<title>Vyasa Ji · Design system v2.2</title>
+<meta name="description" content="The design language for Vyasa Ji, a morning voice companion for Indians over forty.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&family=Anek+Devanagari:wght@400;600;700;800&family=Hind:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Baloo+2:wght@400;600;700;800&family=Gotu&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap">
+<link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../tokens/dist/tokens.css">
 <link rel="stylesheet" href="../components/components.css">
 <script src="../tokens/dist/tokens.global.js"></script>
 <script src="../assets/manifest.js"></script>
 <script src="../assets/vj-assets.js"></script>
+<script src="../character/vyasji.js"></script>
 <style>
-  *{box-sizing:border-box;margin:0}
-  body{min-height:100vh}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
-  header.top{position:sticky;top:0;z-index:50;background:var(--vj-bg-page);border-bottom:var(--vj-border-thin) solid var(--vj-border-subtle)}
-  header.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
-  .brand{font-family:var(--vj-font-family-display);font-size:26px}
-  .brand small{font-family:var(--vj-font-family-ui);font-size:15px;color:var(--vj-text-secondary);font-weight:700;margin-left:8px}
-  nav.toc{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
-  nav.toc a{color:var(--vj-text-primary);font-weight:700;font-size:15px;text-decoration:none;padding:4px 12px;border-radius:999px;border:2px solid var(--vj-border-subtle)}
-  .seg{display:flex;border:2px solid var(--vj-border-strong);border-radius:999px;overflow:hidden}
-  .seg button{font:inherit;font-weight:800;font-size:15px;padding:4px 14px;border:0;background:transparent;color:var(--vj-text-primary);cursor:pointer}
-  .seg button[aria-pressed=true]{background:var(--vj-text-primary);color:var(--vj-bg-page)}
-  section{padding:64px 0;border-top:var(--vj-border-thin) solid var(--vj-border-subtle)}
-  section:first-of-type{border-top:0}
-  h1{font-family:var(--vj-font-family-display);font-weight:400;font-size:clamp(44px,7vw,76px);line-height:1.1}
-  h2{font-family:var(--vj-font-family-display);font-weight:400;font-size:38px;line-height:1.2;margin:6px 0 12px}
-  h3{font-size:20px;font-weight:800;margin:28px 0 10px}
-  p{max-width:66ch}
-  .lede{font-size:22px;max-width:52ch}
-  .grid{display:grid;gap:16px}
-  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-  .g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-  .g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-  .sw{border-radius:var(--vj-radius-md);overflow:hidden;border:2px solid var(--vj-border-subtle);background:var(--vj-bg-surface)}
-  .sw .c{height:84px}
-  .sw .m{padding:10px 12px;font-size:14px;line-height:1.4}
-  .sw .m b{display:block;font-size:15px}
-  code{font-size:13px;background:var(--vj-bg-sunken);padding:1px 6px;border-radius:6px}
-  table{border-collapse:collapse;width:100%;font-size:16px}
-  td,th{text-align:left;padding:8px 10px;border-bottom:2px solid var(--vj-border-subtle);vertical-align:middle}
-  .chip{display:inline-block;width:22px;height:22px;border-radius:6px;vertical-align:middle;border:1px solid rgba(0,0,0,.15);margin-right:8px}
-  .scale-row{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:baseline;padding:10px 0;border-bottom:2px solid var(--vj-border-subtle)}
-  .scale-row .meta{font-size:14px;color:var(--vj-text-secondary);font-weight:700}
-  .bar{height:16px;background:var(--vj-accent);border-radius:4px}
-  .phones{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
-  .phone{width:300px;height:620px;border:6px solid var(--vj-text-primary);border-radius:36px;overflow:hidden;position:relative}
-  .phone .vj-scene{position:absolute;inset:0;border-radius:0}
-  .phones>div{width:300px}.phone .cap,.phones .cap{text-align:center;font-weight:800;margin-top:10px}
-  .slot{background:var(--vj-bg-surface);border:2px solid var(--vj-border-subtle);border-radius:var(--vj-radius-md);padding:10px;display:flex;flex-direction:column;gap:6px}
-  .slot img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--vj-bg-sunken);border-radius:10px}
-  .slot b{font-size:15px}
-  .slot small{font-size:13px;color:var(--vj-text-secondary);line-height:1.35}
-  .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:2px 9px;text-transform:uppercase}
-  .badge.placeholder{background:var(--vj-bg-sunken);color:var(--vj-text-primary)}
-  .badge.final{background:var(--vj-positive);color:#fff}
-  .coverage{font-weight:800}
-  .meter{height:12px;border-radius:6px;background:var(--vj-bg-sunken);overflow:hidden;margin-top:6px;max-width:420px}
-  .meter i{display:block;height:100%;background:var(--vj-positive);width:0;transition:width .6s}
-  ol.steps{padding-left:22px}ol.steps li{margin:6px 0}
-  .dd{list-style:none;padding:0;display:grid;gap:8px}.dd li{padding-left:28px;position:relative}
-  .dd li:before{position:absolute;left:0;font-weight:800}
-  .do li:before{content:"✓";color:var(--vj-positive)}.dont li:before{content:"✕";color:var(--vj-accent)}
-  footer{padding:40px 0 80px;color:var(--vj-text-secondary);font-size:15px}
+  :root { --wrap: 1180px; --gutter: clamp(20px, 4vw, 48px); }
+  html { scroll-behavior: smooth; }
+  body { min-height: 100vh; }
+  .wrap { width: 100%; max-width: calc(var(--wrap) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+  a { color: inherit; }
+
+  .bar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--vj-bg-page) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--vj-border-subtle); }
+  .bar .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: var(--vj-font-family-heading); font-weight: 600; font-size: 21px; text-decoration: none; }
+  .logo img { width: 32px; height: 32px; }
+  .logo span { color: var(--vj-text-secondary); font-weight: 600; font-size: 16px; }
+  .bar nav { display: flex; gap: 20px; margin-left: auto; font-size: 16px; }
+  .bar nav a { text-decoration: none; color: var(--vj-text-secondary); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .25s, color .2s; padding-bottom: 2px; }
+  .bar nav a:hover { color: var(--vj-text-primary); background-size: 100% 1.5px; }
+  .mode { display: flex; border: 1px solid var(--vj-border-subtle); border-radius: 999px; padding: 3px; }
+  .mode button { font: inherit; font-size: 15px; font-weight: 700; border: 0; background: none; color: var(--vj-text-secondary); padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+  .mode button[aria-pressed=true] { background: var(--vj-text-primary); color: var(--vj-bg-page); }
+  .logo, .mode, .mode button, .bar nav a { white-space: nowrap; overflow-wrap: normal; flex: none; }
+  @media (max-width: 980px) { .bar nav { display: none; } .mode { margin-left: auto; } }
+  @media (max-width: 520px) { .logo span { display: none; } }
+
+  section { min-height: calc(100vh - 64px); display: flex; align-items: center; padding: 64px 0; border-bottom: 1px solid var(--vj-border-subtle); }
+  section > .wrap { width: 100%; }
+  .kicker { font-size: 16px; font-weight: 700; color: var(--vj-text-secondary); }
+  h1.big { font-family: var(--vj-font-family-heading); font-size: clamp(44px, 6vw, 76px); line-height: 1.04; letter-spacing: -.02em; font-weight: 600; margin-top: 14px; }
+  h2.sec { font-family: var(--vj-font-family-heading); font-size: clamp(32px, 4vw, 48px); line-height: 1.1; letter-spacing: -.015em; font-weight: 600; margin-top: 10px; }
+  .lead { font-size: 21px; line-height: 1.5; color: var(--vj-text-secondary); max-width: 40ch; margin-top: 18px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 40px; max-width: 520px; }
+  .facts b { display: block; font-family: var(--vj-font-family-heading); font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
+  .facts span { font-size: 15px; color: var(--vj-text-secondary); }
+
+  [data-enter] { opacity: 0; transform: translateY(12px); animation: enter .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  [data-enter="2"] { animation-delay: .12s; } [data-enter="3"] { animation-delay: .24s; }
+  @keyframes enter { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { [data-enter] { opacity: 1; transform: none; animation: none; } }
+  .still section { min-height: auto; }
+  .still .cap, .still [data-enter], .still .view.on { animation: none !important; opacity: 1 !important; transform: none !important; }
+
+  .vj-btn { transition: background .12s, transform .12s, border-color .12s; }
+  .vj-btn:hover { transform: translateY(-1px); }
+  .vj-btn:active { transform: translateY(0) scale(.985); }
+  button.vj-item:hover { background: var(--vj-bg-surface); }
+  .chip { font: inherit; font-size: 15px; font-weight: 700; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--vj-border-subtle); background: var(--vj-bg-raised); color: var(--vj-text-secondary); cursor: pointer; transition: border-color .15s, color .15s; white-space: nowrap; }
+  .chip:hover { border-color: var(--vj-text-primary); color: var(--vj-text-primary); }
+  .chip[aria-pressed=true] { border-color: var(--vj-accent); color: var(--vj-accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* phone */
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .phone { --w: 360px; width: min(var(--w), 100%); height: clamp(600px, calc(100vh - 64px - 150px), 740px); border-radius: 44px; padding: 10px; background: #1C1916; }
+  .phone .glass { height: 100%; border-radius: 34px; overflow: hidden; background: var(--vj-bg-page); position: relative; display: flex; flex-direction: column; }
+  .status { display: flex; justify-content: space-between; padding: 10px 22px 0; font-size: 13px; font-weight: 700; color: var(--vj-text-secondary); flex: none; }
+  .view { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; display: none; }
+  .view.on { display: flex; flex-direction: column; animation: viewin .35s ease both; }
+  @keyframes viewin { from { opacity: 0; transform: translateY(6px); } }
+  .view .vj-screen { min-height: 100%; }
+  .view .vj-screen__actions { position: sticky; bottom: 0; background: linear-gradient(to bottom, transparent, var(--vj-bg-page) 18px); padding-top: 22px; padding-bottom: 4px; margin-bottom: -4px; }
+  .tabs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--vj-border-subtle); background: var(--vj-bg-raised); }
+  .tabs button { font: inherit; font-size: 15px; font-weight: 700; border: 0; background: none; color: var(--vj-text-secondary); min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+  .tabs button[aria-current=page] { color: var(--vj-accent); }
+  .tabs svg { width: 22px; height: 22px; }
+  .switcher { justify-content: center; max-width: 560px; }
+
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: var(--vj-text-secondary); }
+  .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--vj-accent); }
+  .hero-art { aspect-ratio: 552 / 596; border-radius: var(--vj-radius-lg); background: var(--vj-bg-surface); display: flex; align-items: flex-start; justify-content: center; overflow: hidden; flex: none; }
+  .hero-art > div, .hero-art svg { display: block; width: 100%; height: 100%; }
+  .hero-art svg, .stagebox svg { display: block; width: 100%; height: 100%; }
+  .icon { width: 24px; height: 24px; flex: none; }
+  .call-head { text-align: center; display: grid; gap: 4px; }
+  .orb { position: relative; width: 188px; height: 188px; margin: 4px auto; display: grid; place-items: center; flex: none; }
+  .orb .face { width: 146px; height: 146px; border-radius: 50%; overflow: hidden; position: relative; z-index: 2; }
+  .orb .ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--vj-accent); opacity: 0; }
+  .orb[data-state=ringing] .ring { animation: ripple 1.6s ease-out infinite; }
+  .orb[data-state=ringing] .ring:nth-child(2) { animation-delay: .53s; } .orb[data-state=ringing] .ring:nth-child(3) { animation-delay: 1.06s; }
+  @keyframes ripple { from { transform: scale(.78); opacity: .7; } to { transform: scale(1.08); opacity: 0; } }
+  .orb .halo { position: absolute; inset: 12px; border-radius: 50%; background: var(--vj-accent-tint); transform: scale(var(--lvl, 1)); transition: transform .12s linear; }
+  .orb[data-state=thinking] .halo { animation: think 1.4s ease-in-out infinite; }
+  @keyframes think { 50% { transform: scale(1.05); opacity: .7; } }
+  .orb[data-state=ended] { filter: grayscale(.6); opacity: .7; }
+  .state { text-align: center; font-size: 16px; font-weight: 700; color: var(--vj-accent); min-height: 24px; }
+  .steps { display: flex; justify-content: center; gap: 6px; }
+  .steps i { width: 26px; height: 4px; border-radius: 2px; background: var(--vj-border-subtle); transition: background .3s; }
+  .steps i.on { background: var(--vj-accent); }
+  .captions { display: flex; flex-direction: column; gap: 10px; min-height: 140px; justify-content: flex-end; }
+  .cap { font-size: 20px; line-height: 1.45; animation: viewin .4s ease both; }
+  .cap.me { color: var(--vj-text-secondary); text-align: right; }
+  .cap.me::before { content: "Aap: "; font-weight: 700; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .round { min-height: 64px; border-radius: var(--vj-radius-md); border: 1px solid var(--vj-border-subtle); background: var(--vj-bg-raised); font: inherit; font-weight: 700; font-size: 16px; line-height: 1.2; color: var(--vj-text-primary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; padding: 8px; white-space: nowrap; transition: background .15s; }
+  .round:hover { background: var(--vj-bg-surface); }
+  .round[aria-pressed=true] { background: var(--vj-text-primary); color: var(--vj-bg-page); }
+  .wave { display: flex; align-items: center; gap: 3px; height: 40px; flex: 1; transition: opacity .2s; }
+  .wave i { flex: 1; background: var(--vj-accent); border-radius: 2px; opacity: .85; }
+  .play { width: 56px; height: 56px; border-radius: 50%; background: var(--vj-accent); color: var(--vj-on-accent); border: 0; display: grid; place-items: center; cursor: pointer; flex: none; }
+  .code { font-size: 40px; font-weight: 800; letter-spacing: .12em; text-align: center; padding: 14px; border-radius: var(--vj-radius-md); background: var(--vj-bg-surface); }
+  .forget { font: inherit; font-size: 16px; font-weight: 700; color: var(--vj-accent); background: none; border: 0; cursor: pointer; padding: 6px; white-space: nowrap; }
+  .incoming { justify-content: space-between; text-align: center; }
+  .input { width: 100%; min-height: 60px; border-radius: var(--vj-radius-md); border: 1px solid var(--vj-border-strong); background: var(--vj-bg-raised); color: var(--vj-text-primary); font: inherit; font-size: 22px; padding: 0 18px; }
+
+  /* character */
+  .character { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+  @media (max-width: 900px) { .character { grid-template-columns: 1fr; } }
+  .stagebox { background: var(--vj-bg-surface); border-radius: 28px; aspect-ratio: 1 / 1; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+  .stagebox > div { height: 96%; aspect-ratio: 600 / 680; }
+  .ctrl { display: grid; gap: 10px; margin-top: 22px; }
+  .ctrl b { font-size: 15px; color: var(--vj-text-secondary); }
+  .outfits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .outfit { font: inherit; border: 1px solid var(--vj-border-subtle); background: var(--vj-bg-raised); border-radius: 16px; padding: 8px; cursor: pointer; display: grid; gap: 4px; text-align: center; color: var(--vj-text-primary); font-weight: 700; font-size: 15px; transition: border-color .15s, transform .15s; }
+  .outfit:hover { transform: translateY(-2px); }
+  .outfit[aria-pressed=true] { border-color: var(--vj-accent); box-shadow: 0 0 0 1px var(--vj-accent); }
+  .outfit div { aspect-ratio: 1; overflow: hidden; border-radius: 10px; background: var(--vj-bg-surface); }
+  .outfit div svg, .stagebox svg, .face svg { display: block; width: 100%; height: 100%; }
+  .note { font-size: 17px; color: var(--vj-text-secondary); min-height: 26px; }
+  .spec { list-style: none; padding: 0; border-top: 1px solid var(--vj-border-subtle); margin-top: 22px; }
+  .spec li { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--vj-border-subtle); font-size: 17px; }
+  .spec li span { color: var(--vj-text-secondary); }
+
+  /* logo */
+  .logos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 36px; }
+  @media (max-width: 900px) { .logos { grid-template-columns: 1fr; } }
+  .logos > div { border-radius: 24px; border: 1px solid var(--vj-border-subtle); padding: 32px; display: flex; align-items: center; justify-content: center; gap: 22px; min-height: 220px; flex-wrap: wrap; }
+  .logos .dark { background: #0D1526; border-color: #2D3D60; }
+  [data-theme=sandhya] .logos .dark { background: #FBF8F3; border-color: #FBF8F3; }
+  .lockup { display: inline-flex; align-items: center; gap: 14px; font-family: var(--vj-font-family-heading); font-size: 40px; font-weight: 600; letter-spacing: -.02em; color: var(--vj-text-primary); }
+
+  /* journey */
+  .journey { margin-top: 36px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: st; }
+  @media (max-width: 1080px) { .journey { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .journey { grid-template-columns: 1fr; } }
+  .stage-card { border: 1px solid var(--vj-border-subtle); border-radius: 22px; padding: 20px; background: var(--vj-bg-raised); display: grid; gap: 12px; align-content: start; position: relative; }
+  .stage-card h3 { font-size: 20px; font-weight: 800; display: flex; gap: 10px; align-items: baseline; }
+  .stage-card h3::before { counter-increment: st; content: counter(st); font-size: 14px; color: var(--vj-accent); font-weight: 800; }
+  .stage-card ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+  .stage-card li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; font-size: 16px; line-height: 1.4; }
+  .ch { font-size: 12px; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--vj-border-subtle); color: var(--vj-text-secondary); white-space: nowrap; margin-top: 2px; }
+  .ch.app { color: var(--vj-accent); border-color: var(--vj-accent); }
+  .ch.wap { color: var(--vj-positive); border-color: var(--vj-positive); }
+  .try { justify-self: start; font: inherit; font-size: 15px; font-weight: 700; color: var(--vj-accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 18px; font-size: 15px; color: var(--vj-text-secondary); align-items: center; }
+
+  /* voice and whatsapp */
+  .voice { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 64px); margin-top: 36px; align-items: start; }
+  @media (max-width: 900px) { .voice { grid-template-columns: 1fr; } }
+  .wa { background: #ECE5DA; border-radius: 26px; padding: 18px; display: grid; gap: 10px; }
+  [data-theme=sandhya] .wa { background: #142038; }
+  .bubble { max-width: 86%; padding: 10px 14px; border-radius: 16px; font-size: 18px; line-height: 1.45; background: #FFFFFF; color: #1C1916; cursor: pointer; border: 2px solid transparent; transition: border-color .15s; }
+  .bubble.me { justify-self: end; background: #DCF3D2; }
+  [data-theme=sandhya] .bubble { background: #1F2E4D; color: #EEF1F7; } [data-theme=sandhya] .bubble.me { background: #24463A; }
+  .bubble[aria-pressed=true] { border-color: var(--vj-accent); }
+  .bubble small { display: block; font-size: 13px; opacity: .6; margin-top: 4px; }
+  .vn { display: flex; align-items: center; gap: 10px; }
+  .vn i.p { width: 30px; height: 30px; border-radius: 50%; background: var(--vj-accent); flex: none; }
+  .vn .bars { display: flex; gap: 2px; align-items: center; height: 24px; flex: 1; min-width: 120px; }
+  .vn .bars b { flex: 1; background: currentColor; opacity: .45; border-radius: 1px; }
+  .annot { border: 1px solid var(--vj-border-subtle); border-radius: 22px; padding: 24px; display: grid; gap: 14px; position: sticky; top: 88px; }
+  .annot h3 { font-size: 22px; font-weight: 800; }
+  .persona { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
+  .persona .av { width: 40px; height: 40px; border-radius: 50%; background: var(--vj-accent-tint); display: grid; place-items: center; font-weight: 800; color: var(--vj-accent); }
+  .persona p { font-size: 17px; line-height: 1.45; }
+  .persona b { display: block; font-size: 15px; color: var(--vj-text-secondary); }
+  .rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+  @media (max-width: 760px) { .rules { grid-template-columns: 1fr; } }
+  .rules > div { border-radius: 22px; padding: 22px; background: var(--vj-bg-surface); display: grid; gap: 10px; align-content: start; }
+  .rules h3 { font-size: 18px; font-weight: 800; }
+  .rules ul { padding-left: 20px; display: grid; gap: 6px; font-size: 17px; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; font-size: 16px; }
+  .pair s { color: var(--vj-text-secondary); }
+
+  /* colour, type, states, kit, assets */
+  .themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 36px; }
+  @media (max-width: 760px) { .themes { grid-template-columns: 1fr; } }
+  .theme { border-radius: 24px; padding: 28px; border: 1px solid var(--vj-border-subtle); }
+  .theme h3 { font-size: 22px; font-weight: 800; margin-bottom: 18px; }
+  .swatch { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 9px 0; font-size: 17px; }
+  .swatch i { width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(128,128,128,.25); }
+  .swatch code { font-size: 14px; opacity: .7; }
+  .fonts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+  @media (max-width: 980px) { .fonts { grid-template-columns: 1fr; } }
+  .font { font: inherit; text-align: left; border: 1px solid var(--vj-border-subtle); border-radius: 22px; padding: 20px; background: var(--vj-bg-raised); color: var(--vj-text-primary); cursor: pointer; display: grid; gap: 8px; transition: border-color .15s, transform .15s; }
+  .font:hover { transform: translateY(-2px); }
+  .font[aria-pressed=true] { border-color: var(--vj-accent); box-shadow: 0 0 0 1px var(--vj-accent); }
+  .font .s1 { font-size: 30px; line-height: 1.25; }
+  .font .s2 { font-size: 20px; line-height: 1.45; font-weight: 600; }
+  .font small { font-size: 14px; color: var(--vj-text-secondary); font-family: 'Mukta', sans-serif; font-weight: 600; }
+  .typeset { margin-top: 28px; border-top: 1px solid var(--vj-border-subtle); }
+  .typeset div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 20px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--vj-border-subtle); }
+  .typeset small { font-size: 14px; font-weight: 700; color: var(--vj-text-secondary); }
+  @media (max-width: 640px) { .typeset div, .spec li { grid-template-columns: 1fr; gap: 4px; } }
+  .states { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
+  @media (max-width: 900px) { .states { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .stcard { border: 1px solid var(--vj-border-subtle); border-radius: 22px; padding: 20px; background: var(--vj-bg-raised); display: grid; gap: 10px; }
+  .stcard .orb { width: 120px; height: 120px; margin: 0 auto; }
+  .stcard .orb .face { width: 92px; height: 92px; }
+  .stcard b { font-size: 18px; }
+  .stcard span { font-size: 15px; color: var(--vj-text-secondary); line-height: 1.4; }
+  .kit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 36px; }
+  @media (max-width: 980px) { .kit { grid-template-columns: 1fr; } }
+  .kit > div { border: 1px solid var(--vj-border-subtle); border-radius: 22px; padding: 22px; display: grid; gap: 12px; align-content: start; }
+  .kit h3 { font-size: 17px; font-weight: 700; color: var(--vj-text-secondary); }
+  table.assets { width: 100%; border-collapse: collapse; margin-top: 32px; font-size: 17px; }
+  table.assets td, table.assets th { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--vj-border-subtle); vertical-align: middle; }
+  table.assets th { font-size: 15px; color: var(--vj-text-secondary); font-weight: 700; }
+  table.assets img { width: 48px; height: 48px; object-fit: contain; display: block; }
+  .tag { font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--vj-bg-surface); }
+  .tag.final { background: var(--vj-positive); color: #fff; }
+  @media (max-width: 640px) { table.assets .hide-s { display: none; } }
+  footer { padding: 36px 0 56px; font-size: 15px; color: var(--vj-text-secondary); }
 </style>
 </head>
 <body class="vj-page">
-<header class="top"><div class="wrap">
-  <div class="brand">व्यास जी <small>Design system v1 · Subah</small></div>
-  <nav class="toc"><a href="#principles">Principles</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#space">Space</a><a href="#components">Components</a><a href="#screens">Screens</a><a href="#assets">Assets</a></nav>
-  <div class="seg" role="group" aria-label="Theme"><button data-theme-set="subah" aria-pressed="true">Subah</button><button data-theme-set="sandhya" aria-pressed="false">Sandhya</button></div>
+
+<header class="bar"><div class="wrap">
+  <a class="logo" href="#top"><img data-vj="A03" alt="">Vyasa Ji <span>Design system v2.2</span></a>
+  <nav aria-label="Sections"><a href="#character">Character</a><a href="#journey">Journey</a><a href="#voice">Voice</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#states">Call states</a><a href="#kit">Components</a><a href="#assets">Assets</a></nav>
+  <div class="mode" role="group" aria-label="Theme"><button data-mode="subah" aria-pressed="true">Day</button><button data-mode="sandhya" aria-pressed="false">Evening</button></div>
 </div></header>
 
-<div class="wrap">
-<section>
-  <div class="vj-label">Vyas Ji · visual identity 1 · v1.0</div>
-  <h1>A painted morning, kept for you.</h1>
-  <p class="lede" style="margin-top:14px">This is the living design system: tokens, components, screens and the full asset library. Every illustration is a <b>slot</b>. Today they hold painted placeholders; drop the real art into <code>assets/final/</code> and this page and the app re-form themselves.</p>
-  <div style="margin-top:20px"><span class="coverage" id="cov">0 of 65</span> asset slots have final art<div class="meter"><i id="covbar"></i></div></div>
-</section>
-
-<section id="principles">
-  <div class="vj-label">01 · Principles</div>
-  <h2>Six rules everything follows</h2>
-  <div class="grid g3" style="margin-top:16px">
-    <div class="vj-panel"><div class="vj-key">One thing at a time</div><p class="vj-secondary" style="margin-top:6px">One sun, one figure, one primary action per screen. A third of every screen stays empty.</p></div>
-    <div class="vj-panel"><div class="vj-key">Painted, not drawn</div><p class="vj-secondary" style="margin-top:6px">Gouache, watercolour, ink, paper grain. Tone comes from paint, never a digital gradient, gloss or 3D.</p></div>
-    <div class="vj-panel"><div class="vj-key">Big, bold, Hindi first</div><p class="vj-secondary" style="margin-top:6px">Body 20 px or more, weight 600 or more, contrast 7:1 for primary text.</p></div>
-    <div class="vj-panel"><div class="vj-key">Trust over trend</div><p class="vj-secondary" style="margin-top:6px">No red badges, countdowns, glitter or urgency. Nothing that looks like a loan or lottery app.</p></div>
-    <div class="vj-panel"><div class="vj-key">Vyas Ji is the centre</div><p class="vj-secondary" style="margin-top:6px">The warmest, brightest spot in every scene. Text sits on flat panels beside him, never over the painting.</p></div>
-    <div class="vj-panel"><div class="vj-key">Light on cheap phones</div><p class="vj-secondary" style="margin-top:6px">150 KB per asset, 400 KB per scene, subsetted fonts, motion off in battery saver.</p></div>
+<main id="top">
+<section><div class="wrap split">
+  <div>
+    <div class="kicker" data-enter>Vyasa Ji · design system v2.2</div>
+    <h1 class="big" data-enter="2">Calm, clear, and easy to hear.</h1>
+    <p class="lead" data-enter="3">The design language for a five-minute morning call. One accent, two typefaces, one character, and screens that hold up on a low-cost phone. Every screen in the phone is live: start a call.</p>
+    <div class="facts" data-enter="3"><div><b>20 px</b><span>smallest reading text</span></div><div><b>7:1</b><span>contrast for main text</span></div><div><b>64 px</b><span>every button, at least</span></div></div>
   </div>
-</section>
 
-<section id="colour">
-  <div class="vj-label">02 · Colour</div>
-  <h2>Pigments and their jobs</h2>
-  <p>Primitives are the paint box. Screens use only the semantic roles below, so the evening skin (Sandhya) swaps every colour at once. Try the toggle at the top.</p>
-  <h3>Primitives</h3>
-  <div class="grid g4" id="prims"></div>
-  <h3>Semantic roles (current theme)</h3>
-  <table><thead><tr><th>Role</th><th>Value</th><th>Use</th></tr></thead><tbody id="roles"></tbody></table>
-  <p class="vj-secondary" style="margin-top:12px;font-size:15px">Every text pair is checked by <code>tokens/build.py</code>; the build fails below 7:1 for primary text, 4.5:1 for body, 3:1 for large labels. Report: <code>tokens/dist/contrast.md</code>.</p>
-</section>
+  <div class="stage" data-enter="2">
+    <div class="phone" id="phone"><div class="glass">
+      <div class="status"><span>6:30</span><span>4G</span></div>
 
-<section id="type">
-  <div class="vj-label">03 · Type</div>
-  <h2>Heavy, large, Devanagari first</h2>
-  <p>UI: <b>Mukta</b>. Display (wordmark and thought of the day only): <b>Tiro Devanagari Hindi</b>. Both are tokens, so a font change is one line. Candidates still under review: Yatra One, Amita and Martel for display; Poppins and Baloo 2 for UI.</p>
-  <div id="scale" style="margin-top:18px"></div>
-</section>
+      <div class="view" data-view="bless"><div class="vj-screen">
+        <div data-lotus style="width:120px;margin:4px auto 0"></div>
+        <h2 class="vj-h1">Sharma ji ne aapke liye aashirvaad bheja hai</h2>
+        <div class="vj-card vj-row" style="gap:14px"><button class="play" id="play" aria-label="Sunein"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><div class="wave" id="wave"></div><span class="vj-muted" style="font-size:16px">0:24</span></div>
+        <p class="vj-muted">Har subah paanch minute, Vyasa Ji ke saath. Aapke samay par.</p>
+        <div class="vj-screen__actions"><button class="vj-btn" data-go="signup">WhatsApp se shuru kijiye</button></div>
+      </div></div>
 
-<section id="space">
-  <div class="vj-label">04 · Space, shape, motion</div>
-  <h2>An 8 px rhythm, soft corners, slow breath</h2>
-  <div class="grid g2" style="margin-top:12px">
-    <div class="vj-panel"><div class="vj-key" style="margin-bottom:10px">Space</div><div id="spaces"></div></div>
-    <div class="vj-panel"><div class="vj-key" style="margin-bottom:10px">Radius and size</div><div id="radii" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"></div>
-      <p class="vj-secondary" style="margin-top:14px;font-size:16px">Buttons 72 px tall. Smallest tap target 56 px. No drop shadows: depth is a lighter paper tone and a 2 px border.</p></div>
-    <div class="vj-panel"><div class="vj-key" style="margin-bottom:10px">Motion</div><p class="vj-secondary" style="font-size:16px">Halo breath 4 s (follows the pranayam) · scene glide 1.2 s · fade 0.6 s · one calm ease. Off for reduced motion and battery saver.</p><div class="vj-halo" data-vj="B02" style="width:120px;height:120px;margin-top:12px"></div></div>
-    <div class="vj-panel"><div class="vj-key" style="margin-bottom:10px">Painted layers</div><p class="vj-secondary" style="font-size:16px">Scenes stack bottom to top: <b>ground</b> texture → <b>wash</b> (sky, glow) → <b>figure</b> → <b>foreground</b> → UI. Each layer is its own slot, so the app can tint and parallax them.</p></div>
+      <div class="view" data-view="signup"><div class="vj-screen">
+        <h2 class="vj-h1">WhatsApp par yeh bhejiye</h2>
+        <p class="vj-muted">Ek message, bas. Phir Vyasa Ji isi number par call karenge.</p>
+        <div class="code">ABC123</div>
+        <div class="vj-card vj-card--quiet" style="font-size:18px">"Namaste Vyasa ji ABC123"</div>
+        <div class="vj-screen__actions"><button class="vj-btn" data-go="onboard">WhatsApp kholiye</button></div>
+      </div></div>
+
+      <div class="view" data-view="onboard"><div class="vj-screen">
+        <div class="vj-eyebrow">1 / 5</div>
+        <h2 class="vj-h1">Aapko kis naam se bulaun?</h2>
+        <input class="input" value="Sunita ji" aria-label="Naam">
+        <p class="vj-muted" style="font-size:18px">Phir: aap kahan rehte hain, ghar mein kaun hai, subah kaisi hoti hai, aur roz kis samay baat karein.</p>
+        <div class="vj-screen__actions"><button class="vj-btn" data-go="home">Aage</button></div>
+      </div></div>
+
+      <div class="view on" data-view="home"><div class="vj-screen">
+        <div class="vj-row" style="justify-content:space-between"><div class="pill"><i></i>Din 4 / 21</div><img data-vj="A03" alt="" width="36" height="36"></div>
+        <h2 class="vj-h1" style="font-size:28px">Suprabhat, Sunita ji</h2>
+        <div class="hero-art"><div data-char="home"></div></div>
+        <div class="vj-notice" id="homeNotice">Aapne teen din rahu kaal poochha. Ab se roz bataunga.</div>
+        <div class="vj-list" aria-label="Aaj">
+          <div class="vj-item"><span class="vj-item__label">Tithi</span><span class="vj-item__value">Panchami</span></div>
+          <div class="vj-item"><span class="vj-item__label">Rahu kaal</span><span class="vj-item__value">1:30 se 3:00</span></div>
+          <div class="vj-item"><span class="vj-item__label">4 baje</span><span class="vj-item__value">Priya ko lena</span></div>
+        </div>
+        <div class="vj-screen__actions">
+          <button class="vj-btn" data-go="call">Abhi baat kijiye</button>
+          <div class="vj-row vj-muted" style="justify-content:center;font-size:17px;gap:8px"><img data-vj="B01" alt="" width="14" height="14">Kal subah 6:30 par milte hain</div>
+        </div>
+      </div></div>
+
+      <div class="view" data-view="incoming"><div class="vj-screen incoming">
+        <div class="call-head" style="margin-top:12px"><div class="vj-muted" style="font-size:17px">Subah ka call</div><div class="vj-h1">Vyasa Ji</div></div>
+        <div class="orb" data-state="ringing"><span class="ring"></span><span class="ring"></span><span class="ring"></span><span class="halo"></span><div class="face" data-char="incoming"></div></div>
+        <div class="vj-screen__actions"><button class="vj-btn" data-go="call">Uthaiye</button><button class="vj-btn vj-btn--secondary" id="snooze">Thodi der mein</button></div>
+      </div></div>
+
+      <div class="view" data-view="call"><div class="vj-screen" style="gap:14px">
+        <div class="call-head"><div class="vj-h2">Vyasa Ji</div><div class="vj-muted" id="timer" style="font-size:17px">0:00</div></div>
+        <div class="orb" id="orb" data-state="ringing"><span class="ring"></span><span class="ring"></span><span class="ring"></span><span class="halo"></span><div class="face" data-char="call"></div></div>
+        <div class="steps" id="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="state" id="stateLabel" aria-live="polite">Jod rahe hain…</div>
+        <div class="captions" id="captions" aria-live="polite"></div>
+        <div class="vj-screen__actions">
+          <div class="controls"><button class="round" id="mute" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Mic band</button><button class="round" id="louder" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg>Tez awaaz</button></div>
+          <button class="vj-btn vj-btn--secondary" data-go="after">Samaapt kijiye</button>
+        </div>
+      </div></div>
+
+      <div class="view" data-view="after"><div class="vj-screen">
+        <div class="vj-eyebrow">Aaj ki baat · Din 4 / 21</div>
+        <div class="vj-card"><div class="vj-eyebrow" style="margin-bottom:6px">Aaj ka vichaar</div><p class="vj-thought">Jo mil gaya hai, usi se din shuru kijiye.</p></div>
+        <div class="vj-card vj-card--quiet"><div class="vj-eyebrow" style="margin-bottom:4px">Shaam ke liye</div><p>Ek baat yaad kijiye jiske liye shukriya kehna ho.</p></div>
+        <div class="vj-confirm"><span>✓</span><span>4 baje yaad dila dunga</span></div>
+        <div class="vj-row" style="gap:12px"><div data-lotus style="width:56px;flex:none"></div><p class="vj-muted" style="font-size:18px">Aaj ki baat se ek aashirvaad ban sakta hai.</p></div>
+        <div class="vj-screen__actions"><button class="vj-btn" data-go="bless">Kisi apne ko aashirvaad bhejiye</button><button class="vj-btn vj-btn--quiet" data-go="home">Ghar</button></div>
+      </div></div>
+
+      <div class="view" data-view="memories"><div class="vj-screen">
+        <h2 class="vj-h1">Vyasa Ji ko yaad hai</h2>
+        <p class="vj-muted">Jo baat galat ho, bhool jaane ko kahiye.</p>
+        <div class="vj-eyebrow">Parivar</div>
+        <div class="vj-list"><div class="vj-item"><span class="vj-item__label">Beti Priya, Pune mein</span><button class="forget">Bhool jaiye</button></div><div class="vj-item"><span class="vj-item__label">Pota Aarav, 6 saal</span><button class="forget">Bhool jaiye</button></div></div>
+        <div class="vj-eyebrow">Sehat</div>
+        <div class="vj-list"><div class="vj-item"><span class="vj-item__label">Subah sair, park mein</span><button class="forget">Bhool jaiye</button></div></div>
+        <div class="vj-eyebrow">Pasand</div>
+        <div class="vj-list"><div class="vj-item"><span class="vj-item__label">Purane geet, Lata ji</span><button class="forget">Bhool jaiye</button></div></div>
+      </div></div>
+
+      <div class="view" data-view="settings"><div class="vj-screen">
+        <h2 class="vj-h1">Roz ka call</h2>
+        <div class="vj-list"><button class="vj-item" id="timeRow" style="font:inherit;border:0;background:none;text-align:left;cursor:pointer;width:100%;color:inherit"><span class="vj-item__label">Samay</span><span class="vj-item__value" id="timeVal">6:30 subah</span></button></div>
+        <div class="vj-eyebrow">Kin dinon</div>
+        <div class="vj-days" role="group" aria-label="Days">
+          <label class="vj-day"><input type="checkbox" checked aria-label="Ravivaar"><span>Ra</span></label><label class="vj-day"><input type="checkbox" checked aria-label="Somvaar"><span>So</span></label><label class="vj-day"><input type="checkbox" checked aria-label="Mangalvaar"><span>Ma</span></label><label class="vj-day"><input type="checkbox" checked aria-label="Budhvaar"><span>Bu</span></label><label class="vj-day"><input type="checkbox" checked aria-label="Guruvaar"><span>Gu</span></label><label class="vj-day"><input type="checkbox" checked aria-label="Shukravaar"><span>Shu</span></label><label class="vj-day"><input type="checkbox" aria-label="Shanivaar"><span>Sha</span></label>
+        </div>
+        <div class="vj-eyebrow">Call mein bataiye</div>
+        <div class="vj-list">
+          <label class="vj-item"><span class="vj-item__label">Tithi</span><span class="vj-switch"><input type="checkbox" checked><span></span></span></label>
+          <label class="vj-item"><span class="vj-item__label">Rahu kaal</span><span class="vj-switch"><input type="checkbox" checked><span></span></span></label>
+          <label class="vj-item"><span class="vj-item__label">Yaad dilana</span><span class="vj-switch"><input type="checkbox" checked><span></span></span></label>
+          <label class="vj-item"><span class="vj-item__label">Aaj kya khaayein</span><span class="vj-switch"><input type="checkbox"><span></span></span></label>
+        </div>
+      </div></div>
+
+      <nav class="tabs" id="tabs" aria-label="App">
+        <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Aaj</button>
+        <button data-go="memories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Yaadein</button>
+        <button data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Samay</button>
+      </nav>
+    </div></div>
+    <div class="chips switcher" role="group" aria-label="Screens">
+      <button class="chip" data-go="bless">Blessing</button><button class="chip" data-go="signup">Sign in</button><button class="chip" data-go="onboard">Onboarding</button><button class="chip" data-go="home" aria-pressed="true">Home</button><button class="chip" data-go="incoming">Incoming</button><button class="chip" data-go="call">Call</button><button class="chip" data-go="after">After</button><button class="chip" data-go="memories">Memories</button><button class="chip" data-go="settings">Settings</button>
+    </div>
   </div>
-</section>
+</div></section>
 
-<section id="components">
-  <div class="vj-label">05 · Components</div>
-  <h2>Eight pieces, nothing more</h2>
-  <p>The app is a doorway to a phone call, so it needs very little. Classes live in <code>components/components.css</code>.</p>
-  <div class="grid g2" style="margin-top:18px">
-    <div class="vj-panel" style="display:grid;gap:14px"><div class="vj-label">Button · .vj-btn</div><button class="vj-btn">अभी बात कीजिए</button><button class="vj-btn vj-btn--secondary">समाप्त कीजिए</button><button class="vj-btn vj-btn--quiet">बाद में</button></div>
-    <div class="vj-panel"><div class="vj-label">Thought of the day · .vj-thought</div><div class="vj-panel vj-panel--sunken" style="margin-top:10px"><div class="vj-thought">जो मिल गया है,<br>उसी से दिन शुरू कीजिए।</div></div></div>
-    <div class="vj-panel"><div class="vj-label">Halo · .vj-halo</div><div class="vj-halo" data-vj="B02" style="margin-top:10px"></div></div>
-    <div class="vj-panel" style="display:grid;gap:12px"><div class="vj-label">Next call · List row · Confirm</div>
-      <div class="vj-next-call"><img data-vj="B13" alt="">कल सुबह 6:30 बजे मिलते हैं</div>
-      <a class="vj-row" href="#components"><img data-vj="R02" alt="">आज का विचार</a>
-      <a class="vj-row" href="#components"><img data-vj="R06" alt="">आज की डायरी</a>
-      <div class="vj-confirm">✓ 4 बजे याद दिला दूँगा</div></div>
-    <div class="vj-panel"><div class="vj-label">Brush divider · .vj-divider</div><div class="vj-divider" data-vj="B10"></div><p class="vj-secondary" style="font-size:16px">Replaces hard rules and boxes.</p></div>
-    <div class="vj-panel"><div class="vj-label">Blessing card · .vj-blessing</div><div class="vj-blessing" data-vj="D08" style="max-width:240px;margin-top:10px"><div class="vj-blessing__line vj-thought" style="font-size:22px">सदा सुखी रहो</div></div></div>
+<section id="character"><div class="wrap character">
+  <div class="stagebox"><div data-char="hero"></div></div>
+  <div>
+    <div class="kicker">Character</div>
+    <h2 class="sec">Vyasa Ji is the only illustration, and he is alive.</h2>
+    <p class="lead">Morning light through a branch, mist, a translucent lotus behind him, lotus flowers at his feet. He breathes, blinks, listens with his eyes open, and speaks with the voice.</p>
+    <div class="ctrl"><b>Outfit</b><div class="outfits" id="outfits"></div><div class="note" id="outfitNote"></div></div>
+    <div class="ctrl"><b>State</b><div class="chips" id="statePick"></div></div>
+        <ul class="spec">
+      <li><b>Full scene</b><span>Home, onboarding, deck: sunlight, branch, mist, lotus</span></li>
+      <li><b>Live</b><span>Incoming and live call: he listens, speaks, thinks</span></li>
+            <li><b>Never</b><span>Over text, cropped at the face, or beside a second figure</span></li>
+    </ul>
   </div>
-</section>
+</div></section>
 
-<section id="screens">
-  <div class="vj-label">06 · Screens</div>
-  <h2>Built from slots, so they re-form</h2>
-  <p>Each screen is a painted scene slot plus components. Replace C01 to C04 with final art and these update.</p>
-  <div class="phones" style="margin-top:22px">
-    <div><div class="phone"><div class="vj-scene"><div class="vj-layer" data-layer="ground" data-vj="C01"></div>
-      <div class="vj-ui" style="justify-content:space-between"><div class="vj-panel vj-panel--raised" style="text-align:center;padding:12px"><div class="vj-title" style="font-size:30px">व्यास जी</div><div class="vj-secondary" style="font-size:18px">सुप्रभात, शर्मा जी</div></div>
-      <div style="display:grid;gap:10px"><button class="vj-btn">अभी बात कीजिए</button><div class="vj-panel vj-panel--raised" style="padding:8px"><div class="vj-next-call"><img data-vj="B13" alt="">कल सुबह 6:30 बजे</div></div></div></div></div></div><div class="cap">Home</div></div>
-    <div><div class="phone"><div class="vj-scene"><div class="vj-layer" data-layer="ground" data-vj="C02"></div>
-      <div class="vj-ui" style="justify-content:space-between"><div class="vj-panel vj-panel--raised" style="text-align:center;padding:10px"><div class="vj-label">सुबह की बातचीत</div><div class="vj-key">3:42</div></div>
-      <div style="display:grid;gap:10px"><div class="vj-panel vj-panel--raised" style="text-align:center;padding:12px"><div class="vj-key" style="font-size:24px">गहरी सांस लीजिए…<br>अंदर… और बाहर।</div></div><button class="vj-btn vj-btn--secondary" style="background:var(--vj-bg-raised)">समाप्त कीजिए</button></div></div></div></div><div class="cap">In a call</div></div>
-    <div><div class="phone"><div class="vj-scene"><div class="vj-layer" data-layer="ground" data-vj="C03"></div>
-      <div class="vj-ui" style="justify-content:flex-end"><div class="vj-panel vj-panel--raised"><div class="vj-label">आज का विचार</div><div class="vj-thought" style="font-size:26px;margin-top:4px">जो मिल गया है, उसी से दिन शुरू कीजिए।</div></div><button class="vj-btn">आशीर्वाद भेजिए</button></div></div></div><div class="cap">After the call</div></div>
-    <div><div class="phone"><div class="vj-scene"><div class="vj-layer" data-layer="ground" data-vj="C04"></div>
-      <div class="vj-ui" style="justify-content:flex-end"><div class="vj-panel vj-panel--raised" style="text-align:center"><div class="vj-secondary" style="font-size:18px">शर्मा जी ने आपको आशीर्वाद भेजा है</div></div><button class="vj-btn">सुनिए</button></div></div></div><div class="cap">Blessing landing</div></div>
+<section id="logo"><div class="wrap">
+  <div class="kicker">Logo</div>
+  <h2 class="sec">Final mark: his face inside the morning sun.</h2>
+  <p class="lead" style="max-width:60ch">Chosen from six directions in <a href="logos.html">the logo review</a>. Wordmark in Clash Display.</p>
+  <div class="logos">
+    <div><div data-lotus style="width:120px"></div><img data-vj="A03" alt="Mark" width="132" height="132"><img data-vj="A03" alt="" width="56" height="56"><img data-vj="A03" alt="" width="28" height="28"></div>
+    <div style="flex-direction:column;align-items:flex-start;gap:16px"><span class="lockup"><img data-vj="A03" alt="" width="52" height="52">Vyasa Ji</span><span class="lockup"><img data-vj="A03" alt="" width="52" height="52">व्यास जी</span></div>
+    <div class="dark"><img data-vj="D01" alt="App icon" width="112" height="112" style="border-radius:26px"><img data-vj="A03" alt="" width="72" height="72"></div>
   </div>
-</section>
+</div></section>
 
-<section id="assets">
-  <div class="vj-label">07 · Asset library</div>
-  <h2>65 slots, filled as the art arrives</h2>
-  <p>Badges show each slot's state. The prompts for every slot are in <code>docs/asset-brief.md</code>; the painting rules in <code>docs/brush-and-texture.md</code>.</p>
-  <div id="lib"></div>
-  <h3>How a slot re-forms</h3>
-  <ol class="steps"><li>Name the file after its slot: <code>A01.webp</code>, <code>C01.webp</code>, <code>D01.svg</code>.</li><li>Put it in <code>brand/design-system/assets/final/</code>.</li><li>This page picks it up straight away. Run <code>python3 assets/sync.py</code> to update the manifest the app reads (and get size warnings).</li></ol>
-</section>
-
-<section>
-  <div class="vj-label">08 · Guard rails</div>
-  <h2>Do and don't</h2>
-  <div class="grid g2" style="margin-top:12px">
-    <ul class="dd do"><li>Use semantic roles (<code>--vj-accent</code>), never raw hex, in app code.</li><li>Put text on a flat panel; let the painting breathe.</li><li>Keep one Vyas Ji: same face, beard, tilak, mala, tanpura in every asset.</li><li>Use objects and animals from the ocean-churn story, not deities.</li><li>Ship subsetted fonts and compressed WebP.</li></ul>
-    <ul class="dd dont"><li>No drop shadows, gradients, glass or glossy buttons.</li><li>No red alarms, countdowns or "offer" badges.</li><li>No text baked into illustrations (wordmarks excepted).</li><li>No Buddha iconography; no stock-photo elders.</li><li>Never ship an asset with a PLACEHOLDER tag.</li></ul>
+<section id="journey"><div class="wrap">
+  <div class="kicker">User journey</div>
+  <h2 class="sec">From a forwarded blessing to the twenty-first morning.</h2>
+  <p class="lead" style="max-width:62ch">Mapped from the production backend. Every state the person can see, where they see it, and what moves them on. Tap a state to open it in the phone.</p>
+  <div class="legend"><span class="ch app">APP</span> in the app <span class="ch wap">WHATSAPP</span> on WhatsApp <span class="ch">CALL</span> the voice call</div>
+  <div class="journey">
+    <div class="stage-card"><h3>Arrive</h3><ul>
+      <li><span class="ch wap">WHATSAPP</span><span>A family member forwards a blessing voice note</span></li>
+      <li><span class="ch app">APP</span><span>Blessing landing: first names, text, audio. Never a phone number</span></li>
+      <li><span class="ch wap">WHATSAPP</span><span>Or a child gifts Vyasa Ji to a parent; the parent says yes first</span></li></ul>
+      <button class="try" data-go="bless">Open blessing landing</button></div>
+    <div class="stage-card"><h3>Sign in</h3><ul>
+      <li><span class="ch app">APP</span><span>One code, prefilled in WhatsApp: "Namaste Vyasa ji ABC123"</span></li>
+      <li><span class="ch wap">WHATSAPP</span><span>The person sends it. No OTP, no password</span></li>
+      <li><span class="ch app">APP</span><span>Verified, Vyasa Ji's number shown to save</span></li></ul>
+      <button class="try" data-go="signup">Open sign in</button></div>
+    <div class="stage-card"><h3>Get to know</h3><ul>
+      <li><span class="ch app">APP</span><span>Five short questions, one per screen: name, city, family, mornings, what's on the mind</span></li>
+      <li><span class="ch app">APP</span><span>Call time and whether to hear the panchang</span></li>
+      <li><span class="ch">CALL</span><span>The first call says once, plainly, that Vyasa Ji is an AI companion</span></li></ul>
+      <button class="try" data-go="onboard">Open onboarding</button></div>
+    <div class="stage-card"><h3>The morning call</h3><ul>
+      <li><span class="ch app">APP</span><span>Incoming: "Uthaiye" or "Thodi der mein" (rings again in 10 min)</span></li>
+      <li><span class="ch">CALL</span><span>No answer in 45 s: one retry 10 min later, never more</span></li>
+      <li><span class="ch">CALL</span><span>Saans, vichaar, baatcheet, aaj, shaam, then the closing bell</span></li></ul>
+      <button class="try" data-go="incoming">Open incoming call</button></div>
+    <div class="stage-card"><h3>After the call</h3><ul>
+      <li><span class="ch app">APP</span><span>Thought of the day, an evening question, reminders confirmed</span></li>
+      <li><span class="ch app">APP</span><span>"Kisi apne ko aashirvaad bhejiye" makes a forwardable voice note</span></li></ul>
+      <button class="try" data-go="after">Open after-call</button></div>
+    <div class="stage-card"><h3>Through the day</h3><ul>
+      <li><span class="ch wap">WHATSAPP</span><span>Reminders as voice notes, 30 min early, time spoken in Hindi</span></li>
+      <li><span class="ch wap">WHATSAPP</span><span>Voice notes or text to Vyasa Ji, answered in his voice</span></li>
+      <li><span class="ch app">APP</span><span>Home: tithi, rahu kaal, today's reminders, a notice when something changes</span></li></ul>
+      <button class="try" data-go="home">Open home</button></div>
+    <div class="stage-card"><h3>Stay in control</h3><ul>
+      <li><span class="ch app">APP</span><span>Memories by group; "Bhool jaiye" deletes one for good</span></li>
+      <li><span class="ch app">APP</span><span>Settings: time, days, tithi, rahu kaal, reminders, food</span></li>
+      <li><span class="ch wap">WHATSAPP</span><span>BAND stops calls, SHURU starts them, confirmed in a message</span></li></ul>
+      <button class="try" data-go="memories">Open memories</button></div>
+    <div class="stage-card"><h3>Day 21</h3><ul>
+      <li><span class="ch app">APP</span><span>The trial ends; calls stop on day 22</span></li>
+      <li><span class="ch">OPEN</span><span>What the person sees next is not designed yet: pricing and the last-day message</span></li></ul></div>
   </div>
-</section>
-<footer>Vyas Ji design system v1.0 · 29 Nov 2026 · Source: brand/design-system/ · Tokens are the source of truth: edit tokens/tokens.json, run python3 tokens/build.py.</footer>
-</div>
+</div></section>
+
+<section id="voice"><div class="wrap">
+  <div class="kicker">Voice and copy</div>
+  <h2 class="sec">He talks like an elder, not like a brand.</h2>
+  <p class="lead" style="max-width:60ch">Guardrails shape every line but are never said out loud. Tap a message to see how it lands with the people from the research.</p>
+  <div class="voice">
+    <div class="wa" id="wa">
+      <div class="bubble me" data-m="0">Namaste Vyasa ji ABC123<small>6:12</small></div>
+      <div class="bubble" data-m="1">Namaste Sunita ji. Aapka number jud gaya. Kal subah 6:30 par baat karte hain.<small>6:12</small></div>
+      <div class="bubble" data-m="2"><div class="vn"><i class="p"></i><span class="bars" id="bars"></span><span>0:09</span></div><small>3:30 · reminder</small></div>
+      <div class="bubble me" data-m="3">Aaj ghutne mein dard hai<small>11:05</small></div>
+      <div class="bubble" data-m="4">Aaram kijiye. Dard rahe to doctor sahab ko zaroor dikhaiye. Kal subah poochhunga.<small>11:05</small></div>
+      <div class="bubble me" data-m="5">Gupta ji ke liye sandesh, unka janmdin hai<small>18:40</small></div>
+      <div class="bubble" data-m="6">Yeh rahi aapki aashirvaad ki awaaz. Gupta ji ko bhej dijiye.<small>18:40</small></div>
+      <div class="bubble me" data-m="7">BAND<small>21:02</small></div>
+      <div class="bubble" data-m="8">Theek hai, kal se call nahin karunga. Jab mann ho, SHURU likh dijiye.<small>21:02</small></div>
+    </div>
+    <div class="annot" id="annot" aria-live="polite"></div>
+  </div>
+  <div class="rules">
+    <div><h3>Guardrails, internal only</h3><ul>
+      <li>Never sell, never rush, never count down</li>
+      <li>Never ask for an OTP, PIN, bank or Aadhaar number</li>
+      <li>No diagnosis or medicine; point to the doctor</li>
+      <li>No guilt about a missed call; one retry, then wait</li>
+      <li>Always aap, respectful forms, one question at a time</li></ul></div>
+    <div><h3>Show it, don't say it</h3>
+      <div class="pair"><s>Na kuch bechte hain, na jaldi karte hain</s><span>Har subah paanch minute. Aapke samay par.</span></div>
+      <div class="pair"><s>Aapka data surakshit hai</s><span>Jo baat galat ho, bhool jaane ko kahiye.</span></div>
+      <div class="pair"><s>Aapne aaj call nahin uthaya</s><span>Kal nahin mile. Aaj kaisa raha?</span></div>
+      <div class="pair"><s>Abhi upgrade kijiye!</s><span>(Not designed yet: the day-21 message)</span></div></div>
+  </div>
+</div></section>
+
+<section id="colour"><div class="wrap">
+  <div class="kicker">Colour</div>
+  <h2 class="sec">Warm white by day, deep navy by evening.</h2>
+  <div class="themes" id="themes"></div>
+</div></section>
+
+<section id="type"><div class="wrap">
+  <div class="kicker">Type</div>
+  <h2 class="sec">Clash Display for headings, Anek Devanagari for everything else.</h2>
+  <p class="lead" style="max-width:60ch">Clash Display is Latin only, so Hindi in a heading falls back to Anek Devanagari, which carries matched Devanagari and Latin for body text. The alternatives below still swap the phone's body font for comparison.</p>
+  <div class="fonts" id="fonts"></div>
+  <div class="typeset" id="typeset"></div>
+</div></section>
+
+<section id="states"><div class="wrap">
+  <div class="kicker">Call states</div>
+  <h2 class="sec">The call is the product, so the screen says what is happening.</h2>
+  <div class="states" id="stateCards"></div>
+</div></section>
+
+<section id="kit"><div class="wrap">
+  <div class="kicker">Components</div>
+  <h2 class="sec">A few parts build every screen.</h2>
+  <div class="kit">
+    <div><h3>Buttons</h3><button class="vj-btn">Abhi baat kijiye</button><button class="vj-btn vj-btn--secondary">Thodi der mein</button><button class="vj-btn vj-btn--quiet">Ghar</button></div>
+    <div><h3>Lists and switches</h3><div class="vj-list"><div class="vj-item"><span class="vj-item__label">Tithi</span><span class="vj-item__value">Panchami</span></div><label class="vj-item"><span class="vj-item__label">Rahu kaal</span><span class="vj-switch"><input type="checkbox" checked><span></span></span></label></div><div class="vj-days"><label class="vj-day"><input type="checkbox" checked><span>Ra</span></label><label class="vj-day"><input type="checkbox" checked><span>So</span></label><label class="vj-day"><input type="checkbox"><span>Ma</span></label><label class="vj-day"><input type="checkbox" checked><span>Bu</span></label><label class="vj-day"><input type="checkbox" checked><span>Gu</span></label><label class="vj-day"><input type="checkbox" checked><span>Shu</span></label><label class="vj-day"><input type="checkbox"><span>Sha</span></label></div></div>
+    <div><h3>Cards, notice, confirm</h3><div class="vj-card"><div class="vj-eyebrow">Aaj ka vichaar</div><p class="vj-thought" style="font-size:24px">Jo mil gaya hai, usi se din shuru kijiye.</p></div><div class="vj-notice vj-row" style="gap:12px"><div data-lotus style="width:44px;flex:none"></div><span>Parson Diwali. Apnon ko aashirvaad bhejiye.</span></div><div class="vj-confirm"><span>✓</span><span>4 baje yaad dila dunga</span></div></div>
+  </div>
+</div></section>
+
+<section id="assets"><div class="wrap">
+  <div class="kicker">Assets</div>
+  <h2 class="sec">Eight images, each with a slot.</h2>
+  <p class="lead" style="max-width:52ch">Drop a final file in assets/final/ named by its ID and run sync.py. Every screen updates. The character itself is code: character/vyasji.js.</p>
+  <table class="assets"><thead><tr><th></th><th>ID</th><th>Asset</th><th class="hide-s">Used for</th><th>State</th></tr></thead><tbody id="assetRows"></tbody></table>
+</div></section>
+</main>
+
+<footer><div class="wrap">Vyasa Ji design system v2.2 · brand/design-system · local preview, not published.</div></footer>
 
 <script>
-const T = window.VJ_TOKENS || {}, TH = window.VJ_THEMES || {};
-const ROLE_USE = {"bg-page":"Page","bg-surface":"Cards","bg-raised":"Panels over art","bg-sunken":"Wells, dividers","text-primary":"All main text","text-secondary":"Secondary text","text-label":"Small labels (large weight)","accent":"Primary button, the sun","accent-pressed":"Pressed primary","on-accent":"Text on primary","border-subtle":"Card borders","border-strong":"Secondary button","focus":"Focus ring","positive":"Confirmations","halo":"Halo (decoration)","blessing":"Lotus moments (decoration)","sun":"Sun disc"};
-// primitives
-const prims = Object.keys(T).filter(k => k.startsWith('color-'));
-document.getElementById('prims').innerHTML = prims.map(k => {
-  const v = T[k]; const lum = parseInt(v.slice(1,3),16)*.3+parseInt(v.slice(3,5),16)*.59+parseInt(v.slice(5,7),16)*.11;
-  return `<div class="sw"><div class="c" style="background:${v}"></div><div class="m"><b>${k.replace('color-','')}</b><code>${v}</code></div></div>`;
-}).join('');
-function renderRoles(theme){
-  const roles = TH[theme] || {};
-  document.getElementById('roles').innerHTML = Object.entries(roles).map(([k,v]) => `<tr><td><code>--vj-${k}</code></td><td><span class="chip" style="background:${v}"></span><code>${v}</code></td><td>${ROLE_USE[k]||''}</td></tr>`).join('');
+const TH = window.VJ_THEMES || {};
+const params = new URLSearchParams(location.search);
+if (params.has('still')) document.documentElement.classList.add('still');
+
+/* theme */
+function setMode(m) {
+  if (m === 'sandhya') document.documentElement.dataset.theme = 'sandhya'; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
 }
-// type scale
-const sizes = ['caption','label','body','body-lg','key','thought','title','display','hero'];
-document.getElementById('scale').innerHTML = sizes.map(s => {
-  const px = T['font-size-'+s]; const disp = ['thought','title','display','hero'].includes(s);
-  const text = s==='hero' ? 'व्यास जी' : disp ? 'जो मिल गया है, उसी से दिन शुरू कीजिए' : 'आज की तिथि पंचमी है। Next call 6:30';
-  return `<div class="scale-row"><div class="meta">${s}<br>${px} · ${disp?'display':'ui '+(s==='key'?800:600)}</div><div style="font-size:${px};font-family:var(--vj-font-family-${disp?'display':'ui'});font-weight:${disp?400:(s==='key'?800:600)};line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${text}</div></div>`;
-}).join('');
-// space + radius
-document.getElementById('spaces').innerHTML = Object.keys(T).filter(k=>k.startsWith('space-')).map(k=>`<div style="display:flex;align-items:center;gap:12px;margin:6px 0"><code style="width:70px">${k}</code><div class="bar" style="width:${T[k]}"></div><span class="vj-secondary" style="font-size:14px">${T[k]}</span></div>`).join('');
-document.getElementById('radii').innerHTML = ['sm','md','lg'].map(r=>`<div style="text-align:center"><div style="width:72px;height:72px;background:var(--vj-bg-sunken);border:2px solid var(--vj-border-strong);border-radius:${T['radius-'+r]}"></div><code>${r} ${T['radius-'+r]}</code></div>`).join('');
-// asset library
-const groups = {};
-(window.VJ_MANIFEST?.assets||[]).forEach(a => (groups[a.group] = groups[a.group]||[]).push(a));
-document.getElementById('lib').innerHTML = Object.entries(groups).map(([g, list]) => `<h3>${g} <span class="vj-secondary" style="font-weight:700;font-size:15px">(${list.length})</span></h3><div class="grid g4">${list.map(a => `<div class="slot"><img data-vj="${a.id}" alt="${a.name}" loading="lazy"><div><span class="badge placeholder" data-badge="${a.id}">placeholder</span></div><b>${a.id} · ${a.name}</b><small>${a.size} · ${a.use}</small></div>`).join('')}</div>`).join('');
-// coverage: count unique slot ids that resolved final
-const finals = new Set(), total = (window.VJ_MANIFEST?.assets||[]).length;
-document.addEventListener('vj:asset', e => {
-  const {id, status} = e.detail;
-  document.querySelectorAll(`[data-badge="${id}"]`).forEach(b => { b.textContent = status; b.className = 'badge ' + status; });
-  if (status === 'final') finals.add(id);
-  document.getElementById('cov').textContent = `${finals.size} of ${total}`;
-  document.getElementById('covbar').style.width = (100 * finals.size / total) + '%';
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+setMode(params.get('theme') === 'sandhya' ? 'sandhya' : 'subah');
+if (params.get('w')) document.getElementById('phone').style.setProperty('--w', params.get('w') + 'px');
+
+/* character: every [data-char] is a live Vyasa Ji sharing one outfit */
+let outfit = params.get('outfit') || 'sindoor';
+const chars = {};
+document.querySelectorAll('[data-char]').forEach(el => {
+  const k = el.dataset.char, portrait = ['incoming', 'call'].includes(k);
+  chars[k] = VyasJi.mount(el, { outfit, view: portrait ? 'portrait' : (k === 'home' ? 'scene' : 'full'), state: k === 'hero' ? 'greeting' : 'resting', id: k });
 });
-document.getElementById('cov').textContent = `0 of ${total}`;
-// theme toggle
-function setTheme(t){ if (t==='subah') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
-  document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.themeSet===t)); renderRoles(t); }
-document.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>setTheme(b.dataset.themeSet));
-setTheme(new URLSearchParams(location.search).get('theme') === 'sandhya' ? 'sandhya' : 'subah');
+function setOutfit(o) {
+  outfit = o; Object.values(chars).forEach(c => c.setOutfit(o)); Object.values(stateChars).forEach(c => c.setOutfit(o));
+  document.querySelectorAll('.outfit').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === o));
+  document.getElementById('outfitNote').textContent = VyasJi.OUTFITS[o].note;
+}
+document.getElementById('outfits').innerHTML = Object.entries(VyasJi.OUTFITS).map(([k, v]) => `<button class="outfit" data-o="${k}" aria-pressed="false"><div data-thumb="${k}"></div>${v.label}</button>`).join('');
+document.querySelectorAll('[data-thumb]').forEach(el => { el.innerHTML = VyasJi.svg({ outfit: el.dataset.thumb, view: 'scene', state: 'resting', static: true, id: 't' + el.dataset.thumb }); });
+document.querySelectorAll('.outfit').forEach(b => b.onclick = () => setOutfit(b.dataset.o));
+const STATE_LABEL = { resting: 'Resting', greeting: 'Greeting', listening: 'Listening', speaking: 'Speaking', thinking: 'Thinking' };
+document.getElementById('statePick').innerHTML = Object.entries(STATE_LABEL).map(([k, v]) => `<button class="chip" data-s="${k}" aria-pressed="${k === 'greeting'}">${v}</button>`).join('');
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { chars.hero.setState(b.dataset.s); document.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+
+/* call state cards */
+const CARDS = [['ringing', 'resting', 'Ringing', 'Three rings ripple out, 1.6 s each. Eyes closed.'], ['listening', 'listening', 'Listening', 'Eyes open, a small nod. The halo follows your voice.'], ['speaking', 'speaking', 'Speaking', 'His mouth and the halo follow his voice; captions line by line.'], ['thinking', 'thinking', 'Thinking', 'Head tilts, brows lift, a slow breath.'], ['ended', 'resting', 'Ended', 'Muted, then the after-call screen.']];
+document.getElementById('stateCards').innerHTML = CARDS.map(([o, c, t, d], i) => `<div class="stcard"><div class="orb" data-state="${o}">${o === 'ringing' ? '<span class="ring"></span><span class="ring"></span><span class="ring"></span>' : ''}<span class="halo"></span><div class="face" data-sc="${i}"></div></div><b>${t}</b><span>${d}</span></div>`).join('');
+const stateChars = {};
+document.querySelectorAll('[data-sc]').forEach(el => { const i = +el.dataset.sc; stateChars[i] = VyasJi.mount(el, { outfit, view: 'portrait', state: CARDS[i][1], id: 'sc' + i }); });
+
+/* colour */
+const ROLES = [['bg-page','Page'],['bg-surface','Quiet surface'],['bg-raised','Cards'],['text-primary','Text'],['text-secondary','Secondary text'],['accent','Accent'],['accent-tint','Accent tint'],['border-subtle','Hairline'],['positive','Confirm']];
+document.getElementById('themes').innerHTML = [['subah','Day'],['sandhya','Evening']].map(([k, n]) => {
+  const t = TH[k] || {};
+  return `<div class="theme" style="background:${t['bg-page']};color:${t['text-primary']};border-color:${t['border-subtle']}"><h3>${n}</h3>${ROLES.map(([r, l]) => `<div class="swatch"><i style="background:${t[r]}"></i><span>${l}</span><code>${t[r]}</code></div>`).join('')}</div>`;
+}).join('');
+
+/* fonts */
+const FONTS = [
+  ['Anek Devanagari', "'Anek Devanagari'", 'Ek Type. The body font: Devanagari and Latin designed to match; variable weights.'],
+  ['Mukta', "'Mukta'", 'Ek Type. Previous token. Open, sturdy at heavy weights.'],
+  ['Hind', "'Hind'", 'Indian Type Foundry. Devanagari scaled to the Latin cap height.'],
+  ['Noto Sans Devanagari', "'Noto Sans Devanagari'", 'Google. Widest glyph coverage; the safe fallback.'],
+  ['Baloo 2', "'Baloo 2'", 'Ek Type. Rounder and warmer; friendlier, less formal.'],
+  ['Gotu', "'Gotu'", 'Ek Type. Calligraphic contrast. Display only: the thought of the day.'],
+  ['Clash Display', "'Clash Display'", 'Fontshare (ITF). Latin only, Devanagari falls back. Display: wordmark and headings.'],
+  ['Boska', "'Boska'", 'Fontshare (ITF). Latin serif, Devanagari falls back. Display: the thought of the day.']
+];
+document.getElementById('fonts').innerHTML = FONTS.map(([n, fam, d], i) => `<button class="font" data-f="${i}" aria-pressed="${i === 0}"><span class="s1" style="font-family:${fam};font-weight:${n === 'Gotu' ? 400 : n === 'Boska' ? 700 : n === 'Clash Display' ? 600 : 800}">व्यास जी · Suprabhat</span><span class="s2" style="font-family:${fam};font-weight:${n === 'Gotu' ? 400 : 600}">आज पंचमी है। Rahu kaal 1:30 se 3:00</span><small>${n} · ${d}</small></button>`).join('');
+function setFont(i) {
+  const fam = FONTS[i][1] + ", 'Noto Sans Devanagari', system-ui, sans-serif";
+  document.getElementById('phone').style.setProperty('--vj-font-family-ui', fam);
+  document.getElementById('phone').style.fontFamily = fam;
+  document.querySelectorAll('.font').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === i));
+}
+document.querySelectorAll('.font').forEach(b => b.onclick = () => setFont(+b.dataset.f));
+if (params.get('font')) setFont(+params.get('font'));
+const SIZES = [['hero','52','800','Vyasa Ji'],['title','32','800','Suprabhat, Sunita ji'],['thought','28','700','Jo mil gaya hai, usi se din shuru kijiye.'],['key','24','800','Abhi baat kijiye'],['body','20','600','Aaj panchami hai. व्यास जी कल सुबह 6:30 पर फ़ोन करेंगे।'],['label','17','700','Rahu kaal 1:30 se 3:00']];
+document.getElementById('typeset').innerHTML = SIZES.map(([n, s, w, t]) => `<div><small>${n} · ${s} px · ${['hero','title'].includes(n) ? 'Clash 600' : 'Anek ' + w}</small><span style="font-size:${s}px;font-weight:${['hero','title'].includes(n) ? 600 : w};line-height:1.3;font-family:var(--vj-font-family-${['hero','title'].includes(n) ? 'heading' : 'ui'})">${t}</span></div>`).join('');
+
+/* whatsapp annotations */
+const SHARMA = 'Sharma ji, 64', MEERA = 'Meera ji, 46';
+const NOTES = [
+  ['Sign in by message', 'One code, sent from their own WhatsApp. Nothing to type, nothing to remember.', 'He fears looking foolish with tech. Sending one message is something he already does every morning.', 'She signs up for her mother first; it takes ten seconds between meetings.'],
+  ['First reply', 'Name, a plain fact, the next step. No welcome speech.', 'Hearing "Sunita ji" from the first line is the respect he expects from an elder.', 'She sees exactly when the first call happens.'],
+  ['Reminder voice note', 'Sent 30 minutes early, the time spoken in Hindi: "saade teen baj gaye".', 'A voice, not text: no small print to read on a cheap screen.', 'Hands-free while driving; she hears it without opening the app.'],
+  ['A worry', 'He never diagnoses. He listens, points to the doctor, and promises to ask tomorrow.', 'Being asked about his knee the next morning is what being cared for feels like.', 'She trusts it because it never plays doctor with her mother.'],
+  ['Asking for a blessing', 'The person asks in their own words; no form, no menu.', 'It turns the good-morning-forward habit into something personal.', 'A birthday wish she can send to the family group in one tap.'],
+  ['Blessing ready', 'A voice note made for forwarding. The forward is how new people arrive.', 'He becomes the one in the family group who sends the meaningful message.', 'She forwards it to her in-laws; they land on the blessing, not a sales page.'],
+  ['Stop', 'BAND in capitals works; so does "band karo". No question asked, no guilt.', 'Control without a settings screen.', 'She can pause calls during a family trip and restart with one word.'],
+  ['Stopped, gently', 'Confirms the stop and the way back in the same line. No "are you sure", no offer.', 'Nothing to decode, nothing to fear.', 'Clear enough that she never needs to call support.']
+];
+const MAP = [0, 1, 2, 3, 3, 4, 5, 6, 7];
+function annotate(m) {
+  const n = NOTES[MAP[m]];
+  document.querySelectorAll('.bubble').forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === m));
+  document.getElementById('annot').innerHTML = `<div class="kicker">Why it reads this way</div><h3>${n[0]}</h3><p style="font-size:18px">${n[1]}</p>
+    <div class="persona"><span class="av">S</span><p><b>${SHARMA}, retired, Hindi phone, help-seeking</b>${n[2]}</p></div>
+    <div class="persona"><span class="av">M</span><p><b>${MEERA}, works, busy mornings, set it up for family</b>${n[3]}</p></div>
+    <p class="vj-muted" style="font-size:14px">Personas are composites from the brand research (creative assessment, 29 Nov), not real people.</p>`;
+}
+document.querySelectorAll('.bubble').forEach(b => b.onclick = () => annotate(+b.dataset.m));
+annotate(2);
+document.getElementById('bars').innerHTML = Array.from({ length: 22 }, (_, i) => `<b style="height:${25 + Math.round(70 * Math.abs(Math.sin(i * 1.1)))}%"></b>`).join('');
+
+/* assets */
+document.getElementById('assetRows').innerHTML = (window.VJ_MANIFEST?.assets || []).map(a => `<tr><td><img data-vj="${a.id}" alt=""></td><td><b>${a.id}</b></td><td>${a.name}</td><td class="hide-s vj-muted">${a.use}</td><td><span class="tag" data-tag="${a.id}">${a.status === 'final' ? 'final' : 'default'}</span></td></tr>`).join('');
+document.addEventListener('vj:asset', e => document.querySelectorAll(`[data-tag="${e.detail.id}"]`).forEach(t => { t.textContent = e.detail.status; t.className = 'tag ' + e.detail.status; }));
 VJAssets.bind({ probe: true });
+
+/* prototype */
+const views = [...document.querySelectorAll('.view')], tabs = document.getElementById('tabs');
+let callTimer = null, script = null;
+function go(v) {
+  views.forEach(x => x.classList.toggle('on', x.dataset.view === v));
+  tabs.style.display = ['home', 'memories', 'settings'].includes(v) ? '' : 'none';
+  tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.go === v ? 'page' : 'false'));
+  document.querySelectorAll('.switcher .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === v));
+  if (v === 'call') startCall(); else stopCall(v === 'after');
+  if (v === 'incoming') chars.incoming.setState('resting');
+}
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { go(b.dataset.go); if (b.classList.contains('try')) document.getElementById('top').scrollIntoView({ behavior: 'smooth' }); }));
+document.getElementById('snooze').onclick = () => { document.getElementById('homeNotice').textContent = 'Theek hai. 6:40 par phir call karunga.'; go('home'); };
+document.querySelectorAll('.forget').forEach(b => b.onclick = () => { const it = b.closest('.vj-item'); it.style.opacity = '.4'; b.textContent = 'Bhool gaye'; b.disabled = true; });
+
+const LINES = [
+  [0, 'vj', 'Namaste Sunita ji.'], [0, 'vj', 'Pehle ek gehri saans lijiye… andar… aur bahar.'],
+  [1, 'vj', 'Aaj ka vichaar: jo mil gaya hai, usi se din shuru kijiye.'], [2, 'vj', 'Aaj ghar mein kya chal raha hai?'],
+  [2, 'me', 'Aaj beti Priya aa rahi hai.'], [2, 'vj', 'Arre waah. Kitne baje aayegi?'], [2, 'me', 'Shaam ko, 4 baje.'],
+  [3, 'vj', 'Aaj panchami hai. 4 baje yaad dila dunga.'], [4, 'vj', 'Shaam ko ek baat sochiyega: aaj kis baat ke liye shukriya kehna hai.'],
+  [4, 'vj', 'Aaj ke liye bas itna. Dhyan rakhiyega. Dhanyavaad.']
+];
+const orb = document.getElementById('orb'), stateLabel = document.getElementById('stateLabel'), caps = document.getElementById('captions'), timer = document.getElementById('timer'), steps = [...document.querySelectorAll('#steps i')];
+const LABEL = { ringing: 'Jod rahe hain…', speaking: 'Vyasa Ji bol rahe hain', listening: 'Sun rahe hain', thinking: 'Soch rahe hain…', ended: 'Call samaapt' };
+const CHAR_STATE = { ringing: 'resting', speaking: 'speaking', listening: 'listening', thinking: 'thinking', ended: 'resting' };
+function setState(s) { orb.dataset.state = s; stateLabel.textContent = LABEL[s]; chars.call.setState(CHAR_STATE[s]); }
+function setStep(n) { steps.forEach((x, i) => x.classList.toggle('on', i <= n)); }
+function startCall() {
+  stopCall(false); caps.innerHTML = ''; setState('ringing'); setStep(-1);
+  const t0 = Date.now(); timer.textContent = '0:00';
+  callTimer = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); timer.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 500);
+  let i = 0;
+  const next = () => {
+    if (i >= LINES.length) { setState('ended'); return; }
+    const [stage, who, text] = LINES[i++];
+    setStep(stage); setState(who === 'vj' ? 'speaking' : 'listening');
+    const p = document.createElement('p'); p.className = 'cap' + (who === 'me' ? ' me' : ''); p.textContent = text; caps.appendChild(p);
+    while (caps.children.length > 3) caps.firstChild.remove();
+    const dur = 900 + text.length * 45;
+    script = setTimeout(() => { if (who === 'me' && i < LINES.length) { setState('thinking'); script = setTimeout(next, 1000); } else next(); }, dur);
+  };
+  script = setTimeout(next, 1800);
+}
+function stopCall(ended) { clearInterval(callTimer); clearTimeout(script); if (ended) setState('ended'); }
+
+/* voice level drives halos and Vyasa Ji's mouth */
+let phase = 0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function loop() {
+  phase += 0.12;
+  document.querySelectorAll('.orb').forEach((o, k) => {
+    const s = o.dataset.state, h = o.querySelector('.halo'); if (!h) return;
+    if (s === 'speaking' || s === 'listening') {
+      const lvl = 0.5 + 0.5 * Math.sin(phase * 1.7 + k) * Math.sin(phase * 0.63 + k * 2);
+      h.style.setProperty('--lvl', (1 + (s === 'speaking' ? 0.16 : 0.09) * lvl).toFixed(3));
+      if (s === 'speaking') { const svg = o.querySelector('svg'); if (svg) svg.style.setProperty('--vj-mouth', (1 + Math.abs(Math.sin(phase * 2.3 + k)) * 2.2).toFixed(2)); }
+    } else h.style.removeProperty('--lvl');
+  });
+  if (!reduce) requestAnimationFrame(loop);
+})();
+
+document.querySelectorAll('#mute, #louder').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
+const TIMES = ['6:00 subah', '6:30 subah', '7:00 subah', '7:30 subah', '8:00 subah'];
+document.getElementById('timeRow').onclick = () => { const v = document.getElementById('timeVal'); v.textContent = TIMES[(TIMES.indexOf(v.textContent) + 1) % TIMES.length]; };
+document.getElementById('wave').innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="height:${20 + Math.round(70 * Math.abs(Math.sin(i * 1.3) * Math.cos(i * .4)))}%"></i>`).join('');
+document.getElementById('play').onclick = () => { const w = document.getElementById('wave'); w.style.opacity = w.style.opacity === '0.4' ? '1' : '0.4'; };
+document.querySelectorAll('[data-lotus]').forEach(el => { el.innerHTML = VyasJi.lotus(); const sv = el.querySelector('svg'); sv.style.display = 'block'; sv.style.width = '100%'; sv.style.height = 'auto'; });
+setOutfit(outfit);
+if (params.get('view')) go(params.get('view'));
 </script>
 </body>
 </html>
