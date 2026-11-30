@@ -115,8 +115,20 @@ export const api = {
   authPoll: (code: string, poll_secret: string) =>
     call<AuthPoll>('POST', '/auth/poll', { code, poll_secret }, { status: 'pending' }),
   /** Main sign-in: type a number, Vyasa Ji sends a WhatsApp message with a link (or reply "Haan"). */
+  // instant: a new number is signed in at once ("verified" + token); a number that already
+  // has an account gets the WhatsApp confirmation ("pending"), so typing someone's number
+  // can't open their account.
   authPhone: (phone: string, ref?: string) =>
-    call<{ code: string; poll_secret: string; expires_at: string; phone_masked: string }>('POST', '/auth/phone', ref ? { phone, ref } : { phone }),
+    call<{
+      status?: 'verified' | 'pending'
+      token?: string
+      needs_onboarding?: boolean
+      vyas_ji_number?: string | null
+      code?: string
+      poll_secret?: string
+      expires_at?: string
+      phone_masked: string
+    }>('POST', '/auth/phone', { phone, instant: true, ...(ref ? { ref } : {}) }),
   /** The link in that WhatsApp message opens /judiye/[token], which confirms here. */
   authConfirm: (token: string) => call<AuthPoll>('POST', '/auth/confirm', { token }),
   /** Demo sign-in for when WhatsApp is not linked (judges with no keys). */

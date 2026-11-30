@@ -1,13 +1,39 @@
 'use client'
-// Vyasa's voice for lines spoken outside a call (intro, onboarding).
+// Vyasa's voice for lines spoken outside a call (intro, onboarding, demo call).
 // First choice: POST /v1/public/speak renders the line in Vyasa's Sarvam voice
 // (cached per line on the server; a new line takes 2-4 s, repeats are instant).
-// Fallback: the phone's own Hindi voice, so the app is never silent.
+// Fallback: the phone's own Hindi voice.
+//
+// The flow never waits on audio: a line counts as done when it ends, errors, is
+// blocked, or runs past its length + 2 s. In-app browsers (WhatsApp, Instagram) on
+// iOS block audio without a tap; then we mark the voice "blocked" so screens can
+// show a "Suniye" button, and the conversation carries on in text.
 import type { Language } from './types'
 
 let current: HTMLAudioElement | null = null
 let run = 0 // bumps on every new utterance so a stale sequence stops
-const urls = new Map<string, Promise<string>>()
+const urls = new Map<string, Promise<{ url: string; seconds: number }>>()
+
+// "Blocked" = the browser refused to play without a tap. Screens subscribe to show "Suniye".
+let blocked = false
+const blockedListeners = new Set<(b: boolean) => void>()
+function setBlocked(b: boolean) {
+  if (blocked === b) return
+  blocked = b
+  blockedListeners.forEach((fn) => fn(b))
+}
+export const isVoiceBlocked = () => blocked
+export function onVoiceBlocked(fn: (b: boolean) => void) {
+  blockedListeners.add(fn)
+  return () => {
+    blockedListeners.delete(fn)
+  }
+}
+
+/** WhatsApp / Instagram / Facebook in-app browsers: audio and mic are unreliable there. */
+export function isInAppBrowser() {
+  return typeof navigator !== 'undefined' && /WhatsApp|FBAN|FBAV|Instagram/i.test(navigator.userAgent)
+}
 
 export function stopVoice() {
   run++
@@ -19,6 +45,10 @@ export function stopVoice() {
     /* no speech engine */
   }
 }
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+/** Resolve when `p` settles or after `ms`, whichever comes first. */
+const within = (p: Promise<unknown>, ms: number) => Promise.race([p.catch(() => {}), sleep(ms)])
 
 function browserVoice(text: string, lang: Language): Promise<void> {
   return new Promise((resolve) => {
@@ -38,7 +68,7 @@ function browserVoice(text: string, lang: Language): Promise<void> {
 }
 
 /** Audio URL for a line, deduplicated so a prefetch and a play share one request. */
-function audioUrl(text: string, lang: Language): Promise<string> {
+function audioFor(text: string, lang: Language) {
   const key = `${lang}|${text}`
   let p = urls.get(key)
   if (!p) {
@@ -48,7 +78,8 @@ function audioUrl(text: string, lang: Language): Promise<string> {
       body: JSON.stringify({ text, language: lang }),
     }).then(async (res) => {
       if (!res.ok) throw new Error(String(res.status))
-      return ((await res.json()) as { audio_url: string }).audio_url
+      const j = (await res.json()) as { audio_url: string; audio_seconds?: number }
+      return { url: j.audio_url, seconds: j.audio_seconds ?? 0 }
     })
     p.catch(() => urls.delete(key)) // let a later play retry, or fall back
     urls.set(key, p)
@@ -58,31 +89,50 @@ function audioUrl(text: string, lang: Language): Promise<string> {
 
 /** Warm the server cache for lines the person is about to hear. */
 export function prefetchLines(texts: string[], lang: Language) {
-  for (const t of texts) if (t && t.length <= 300) audioUrl(t, lang).catch(() => {})
+  for (const t of texts) if (t && t.length <= 300) audioFor(t, lang).catch(() => {})
 }
 
+// Rough speaking time for a line at Vyasa's slow pace, when the server doesn't say.
+const estimate = (text: string) => Math.max(3, text.length / 12)
+
 async function playOne(text: string, lang: Language, myRun: number): Promise<void> {
+  let seconds = 0
   try {
     if (text.length > 300) throw new Error('too long')
-    const url = await audioUrl(text, lang)
+    // A new line takes 2-4 s to render; past 6 s, give up and use the phone's voice.
+    const a0 = await Promise.race([
+      audioFor(text, lang),
+      sleep(6000).then(() => {
+        throw new Error('slow')
+      }),
+    ])
+    seconds = a0.seconds
     if (myRun !== run) return
-    const a = new Audio(url)
+    const a = new Audio(a0.url)
     current = a
-    await new Promise<void>((resolve, reject) => {
+    const ended = new Promise<void>((resolve) => {
       a.onended = () => resolve()
-      a.onerror = () => reject(new Error('audio'))
-      a.play().catch(reject)
+      a.onerror = () => resolve()
     })
+    try {
+      await a.play()
+      setBlocked(false)
+    } catch {
+      setBlocked(true) // needs a tap: carry on in text, offer "Suniye"
+      return
+    }
+    await within(ended, ((seconds || estimate(text)) + 2) * 1000)
   } catch {
-    if (myRun === run) await browserVoice(text, lang)
+    if (myRun !== run) return
+    // No server voice: try the phone's voice, but never wait longer than the line would take.
+    await within(browserVoice(text, lang), (estimate(text) + 2) * 1000)
   }
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
-
 /**
  * Say several lines in order with a calm pause between them, the way an elder
- * answers first and only then asks the next thing. onDone runs after the last line.
+ * answers first and only then asks the next thing. onDone always runs (unless a
+ * newer utterance replaced this one), even if audio is blocked or fails.
  */
 export async function speakLines(lines: string[], lang: Language, opts: { gapMs?: number; onDone?: () => void } = {}) {
   stopVoice()
@@ -91,7 +141,7 @@ export async function speakLines(lines: string[], lang: Language, opts: { gapMs?
   for (let i = 0; i < parts.length; i++) {
     if (myRun !== run) return
     await playOne(parts[i], lang, myRun)
-    if (i < parts.length - 1) await sleep(opts.gapMs ?? 900)
+    if (i < parts.length - 1 && !blocked) await sleep(opts.gapMs ?? 900)
   }
   if (myRun === run) opts.onDone?.()
 }
