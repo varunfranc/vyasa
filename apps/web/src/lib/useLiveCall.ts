@@ -14,6 +14,8 @@ export function useLiveCall(join: CallJoin | null) {
   const [vyas, setVyas] = useState('')
   const [you, setYou] = useState('')
   const [speaking, setSpeaking] = useState(false)
+  // Browsers (iPhone Safari above all) block audio until a tap on the page.
+  const [canPlay, setCanPlay] = useState(true)
   const room = useRef<Room | null>(null)
 
   useEffect(() => {
@@ -38,6 +40,7 @@ export function useLiveCall(join: CallJoin | null) {
       setSpeaking(speakers.some((s) => s.identity !== myIdentity()))
     })
     r.on(RoomEvent.Disconnected, () => setState('ended'))
+    r.on(RoomEvent.AudioPlaybackStatusChanged, () => setCanPlay(r.canPlaybackAudio))
 
     r.registerTextStreamHandler('lk.transcription', async (reader, info) => {
       const mine = info.identity === myIdentity()
@@ -51,6 +54,8 @@ export function useLiveCall(join: CallJoin | null) {
 
     r.connect(join.livekit_url, join.token)
       .then(async () => {
+        await r.startAudio().catch(() => {})
+        setCanPlay(r.canPlaybackAudio)
         await r.localParticipant.setMicrophoneEnabled(true)
         const agent = [...r.remoteParticipants.values()][0]
         const s = agent?.attributes?.['vj.stage']
@@ -70,5 +75,10 @@ export function useLiveCall(join: CallJoin | null) {
     setState('ended')
   }, [])
 
-  return { state: join ? state : ('idle' as const), stage, vyas, you, speaking, hangUp }
+  const unlockAudio = useCallback(async () => {
+    await room.current?.startAudio().catch(() => {})
+    if (room.current) setCanPlay(room.current.canPlaybackAudio)
+  }, [])
+
+  return { state: join ? state : ('idle' as const), stage, vyas, you, speaking, hangUp, needsTap: !canPlay, unlockAudio }
 }

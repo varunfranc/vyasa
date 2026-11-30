@@ -14,6 +14,8 @@ const dict = {
   next: { hinglish: 'Aage', hindi: 'आगे', en: 'Next' },
   listenMore: { hinglish: 'Aage suniye', hindi: 'आगे सुनिए', en: 'Keep listening' },
   yesSure: { hinglish: 'Ji, zaroor', hindi: 'जी, ज़रूर', en: 'Yes, of course' },
+  hearAgain: { hinglish: 'Phir se suniye', hindi: 'फिर से सुनिए', en: 'Hear it again' },
+  turnOnSound: { hinglish: 'Awaaz chalu kijiye', hindi: 'आवाज़ चालू कीजिए', en: 'Turn on sound' },
   vyasSpeaking: { hinglish: 'Vyas ji bol rahe hain', hindi: 'व्यास जी बोल रहे हैं', en: 'Vyas ji is speaking' },
   waitingForYou: { hinglish: 'Aapke jawaab ka intezaar', hindi: 'आपके जवाब का इंतज़ार', en: 'Waiting for you' },
 
