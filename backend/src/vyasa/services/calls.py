@@ -34,7 +34,7 @@ from vyasa.models import (
     User,
     UserStatus,
 )
-from vyasa.security import scrub_sensitive
+from vyasa.security import is_demo_phone, scrub_sensitive
 from vyasa.services import jobs
 from vyasa.services.reminders import add_reminder
 from vyasa.services.users import refresh_next_call, set_city
@@ -111,6 +111,10 @@ async def prepare_dispatch(session: AsyncSession, call_id: int, now: datetime) -
         call.status = CallStatus.CANCELLED
         call.end_reason = "user_inactive_or_busy"
         return None
+    if is_demo_phone(user.phone_e164):  # demo users only use "Abhi baat kijiye" in the browser
+        call.status = CallStatus.CANCELLED
+        call.end_reason = "demo_user"
+        return None
     if call.channel == CallChannel.APP and not user.push_token:
         call.channel = CallChannel.PHONE  # no app installed on this phone: ring the number
     call.room_name = livekit.new_room_name(call.id)
@@ -120,10 +124,16 @@ async def prepare_dispatch(session: AsyncSession, call_id: int, now: datetime) -
 
 
 async def start_on_demand(session: AsyncSession, user: User, now: datetime) -> tuple[Call, bool]:
-    """Returns (call, created). A call already ringing or live is reused, never duplicated."""
+    """Returns (call, created). A call that started ringing moments ago is reused (a double tap);
+    anything older is treated as stuck, e.g. its agent was restarted by a deploy, and replaced.
+    Reusing a stuck call would put the person in a room with nobody to talk to."""
     existing = await _live_call_for(session, user.id)
     if existing is not None:
-        return existing, False
+        fresh = (existing.status == CallStatus.RINGING and existing.ringing_at is not None
+                 and existing.ringing_at > now - timedelta(seconds=get_settings().ring_timeout_s))
+        if fresh:
+            return existing, False
+        existing.status, existing.end_reason, existing.ended_at = CallStatus.FAILED, "superseded", now
     call = Call(user_id=user.id, kind=CallKind.ON_DEMAND, channel=CallChannel.APP,
                 status=CallStatus.RINGING, scheduled_for=now, ringing_at=now)
     session.add(call)

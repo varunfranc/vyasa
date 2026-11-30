@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,9 +14,10 @@ from vyasa.api.deps import current_user, db, utcnow
 from vyasa.api.schemas import BlessingIn, BlessingOut, GiftIn, GiftOut, PublicBlessingOut
 from vyasa.config import get_settings
 from vyasa.integrations import storage
-from vyasa.models import Gift, User
+from vyasa.models import Gift, Language, User
 from vyasa.security import InvalidPhone, normalize_phone
 from vyasa.services import blessings, gifts
+from vyasa.services import speak as speak_svc
 
 router = APIRouter(prefix="/v1", tags=["sharing"])
 
@@ -42,6 +44,35 @@ async def public_blessing(slug: str, session: AsyncSession = Depends(db)) -> Pub
         language=b.language, audio_url=storage.presigned_url(b.audio_key, expires_s=6 * 3600),
         audio_seconds=b.audio_seconds, trial_days=get_settings().trial_days,
     )
+
+
+class SpeakIn(BaseModel):
+    text: str = Field(min_length=1, max_length=speak_svc.MAX_CHARS)
+    language: Language = Language.HINGLISH
+
+
+class SpeakOut(BaseModel):
+    audio_url: str
+    audio_seconds: float | None
+
+
+def client_ip(request: Request) -> str:
+    # nginx sets X-Real-IP to the real peer and overwrites anything the client sent; the
+    # leftmost X-Forwarded-For entry is client-controlled, so it is not trusted.
+    return request.headers.get("x-real-ip") or (request.client.host if request.client else "unknown")
+
+
+@router.post("/public/speak", response_model=SpeakOut)
+async def public_speak(body: SpeakIn, request: Request) -> SpeakOut:
+    """Vyas ji's voice for the app's fixed intro and onboarding lines. No auth; cached per line.
+    503 when the voice is not configured, so the app falls back to the browser voice."""
+    try:
+        key, seconds = await speak_svc.speak(body.text.strip(), body.language, client_ip(request))
+    except speak_svc.SpeakUnavailable as exc:
+        raise HTTPException(503, "tts key not set") from exc
+    except speak_svc.SpeakLimited as exc:
+        raise HTTPException(429, "too many requests") from exc
+    return SpeakOut(audio_url=storage.presigned_url(key, expires_s=24 * 3600), audio_seconds=seconds)
 
 
 MEDIA_TYPES = {".mp3": "audio/mpeg", ".ogg": "audio/ogg"}

@@ -13,7 +13,8 @@ from sqlalchemy import delete, select
 from vyasa.config import get_settings
 from vyasa.db import session_scope
 from vyasa.integrations import storage
-from vyasa.models import CallTurn, Job, JobStatus, LinkCode, ProcessedWebhook, Reminder, ReminderStatus
+from vyasa.models import CallTurn, Job, JobStatus, LinkCode, ProcessedWebhook, Reminder, ReminderStatus, User
+from vyasa.security import DEMO_PREFIX
 from vyasa.services import calls, jobs
 from vyasa.worker import handlers  # noqa: F401  (registers job handlers)
 
@@ -52,6 +53,9 @@ async def purge(now: datetime) -> None:
         await s.execute(delete(LinkCode).where(LinkCode.expires_at < now - timedelta(days=1)))
         await s.execute(delete(ProcessedWebhook).where(ProcessedWebhook.created_at < now - timedelta(days=7)))
         await s.execute(delete(Job).where(Job.status == JobStatus.DONE, Job.created_at < now - timedelta(days=7)))
+        # Demo logins are throwaway: each judge gets a fresh seeded user, removed after two days.
+        await s.execute(delete(User).where(User.phone_e164.like(f"{DEMO_PREFIX}%"),
+                                           User.created_at < now - timedelta(days=2)))
     await asyncio.to_thread(storage.purge_local, now.timestamp())
 
 

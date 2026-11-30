@@ -248,6 +248,36 @@ async def test_on_demand_call_is_not_duplicated(client, fx):
     assert home["live_call_id"] == a["call_id"]
 
 
+async def test_stuck_call_is_replaced_not_reused(client, fx):
+    """A deploy restarted the agent mid-call; the call stayed in_progress with nobody in the room.
+    "Abhi baat kijiye" must start a fresh call, not rejoin the empty room (seen live, 30 Nov)."""
+    h = await sign_in(client)
+    first = (await client.post("/v1/calls", headers=h)).json()
+    async with session_scope() as s:
+        c = await s.get(Call, first["call_id"])
+        c.status, c.started_at = CallStatus.IN_PROGRESS, utcnow() - timedelta(minutes=8)
+        c.ringing_at = utcnow() - timedelta(minutes=8)
+    second = (await client.post("/v1/calls", headers=h)).json()
+    assert second["call_id"] != first["call_id"] and len(fx.rooms) == 2
+    async with session_scope() as s:
+        old = await s.get(Call, first["call_id"])
+        assert old.status == CallStatus.FAILED and old.end_reason == "superseded"
+
+
+def test_agent_session_has_an_llm_for_livekit():
+    """LiveKit 1.9 refuses generate_reply() and skips user turns without an LLM on the session,
+    even though llm_node does the real work (the agent stayed silent live, 30 Nov)."""
+    import inspect
+
+    from livekit.agents import llm
+
+    from vyasa.agent import main as agent_main
+
+    assert issubclass(agent_main.ClaudeViaLLMNode, llm.LLM)
+    agent_main.ClaudeViaLLMNode()  # constructible: chat() is the only abstract method
+    assert "llm=ClaudeViaLLMNode()" in inspect.getsource(agent_main.entrypoint)
+
+
 async def test_cannot_touch_someone_elses_call(client, fx):
     h1 = await sign_in(client)
     call_id = (await client.post("/v1/calls", headers=h1)).json()["call_id"]

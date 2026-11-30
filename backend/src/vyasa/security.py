@@ -40,6 +40,13 @@ def normalize_phone(raw: str, default_region: str = "IN") -> str:
     return phonenumbers.format_number(num, phonenumbers.PhoneNumberFormat.E164)
 
 
+DEMO_PREFIX = "+999"  # not a country code: demo users can never be a real person
+
+
+def is_demo_phone(phone_e164: str | None) -> bool:
+    return bool(phone_e164) and phone_e164.startswith(DEMO_PREFIX)
+
+
 def mask_phone(e164: str) -> str:
     """+919839012345 -> +91 98390 12xxx (the Signup screen's "Jud gaye" line)."""
     digits = e164.removeprefix("+91")

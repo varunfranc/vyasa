@@ -11,12 +11,16 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import logging
 from dataclasses import dataclass
 from typing import Any
 
 import httpx
 
 from vyasa.config import get_settings
+from vyasa.security import is_demo_phone
+
+log = logging.getLogger(__name__)
 
 GRAPH = "https://graph.facebook.com"
 
@@ -83,7 +87,17 @@ TEMPLATE_TEXT = {
 }
 
 
+def _demo(phone_e164: str) -> bool:
+    """Demo users (+999, no such country) are never messaged; the send is dropped, not failed."""
+    if is_demo_phone(phone_e164):
+        log.info("skipping WhatsApp send to demo user")
+        return True
+    return False
+
+
 async def send_text(phone_e164: str, text: str) -> str:
+    if _demo(phone_e164):
+        return ""
     if baileys():
         return await _sidecar("/send/text", {"to": phone_e164, "text": text})
     return await _post_message({"to": _to(phone_e164), "type": "text", "text": {"body": text}})
@@ -101,6 +115,8 @@ async def upload_audio(ogg_opus: bytes) -> str:
 
 
 async def send_voice_note(phone_e164: str, ogg_opus: bytes) -> str:
+    if _demo(phone_e164):
+        return ""
     if baileys():
         return await _sidecar("/send/voice", {"to": phone_e164, "audio_b64": base64.b64encode(ogg_opus).decode()})
     media_id = await upload_audio(ogg_opus)
@@ -108,6 +124,8 @@ async def send_voice_note(phone_e164: str, ogg_opus: bytes) -> str:
 
 
 async def send_template(phone_e164: str, name: str, params: list[str], lang: str | None = None) -> str:
+    if _demo(phone_e164):
+        return ""
     if baileys():
         return await send_text(phone_e164, TEMPLATE_TEXT.get(name, "{0}").format(*params, "", ""))
     components = []
