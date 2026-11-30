@@ -19,6 +19,8 @@ export function useLiveCall(join: CallJoin | null) {
   const [speaking, setSpeaking] = useState(false)
   const [youSpeaking, setYouSpeaking] = useState(false)
   const [level, setLevel] = useState(0)
+  // The mic starts on every call (Varun, 30 Nov); the person can mute it from the call screen.
+  const [muted, setMuted] = useState(false)
   // Browsers (iPhone Safari above all) block audio until a tap on the page.
   const [canPlay, setCanPlay] = useState(true)
   const room = useRef<Room | null>(null)
@@ -99,6 +101,18 @@ export function useLiveCall(join: CallJoin | null) {
     setState('ended')
   }, [])
 
+  const toggleMute = useCallback(async () => {
+    const lp = room.current?.localParticipant
+    if (!lp) return
+    const next = !lp.isMicrophoneEnabled
+    try {
+      await lp.setMicrophoneEnabled(next) // a muted track: the agent sees it and never treats it as "away"
+      setMuted(!next)
+    } catch {
+      /* permission revoked mid-call: leave the state as it was */
+    }
+  }, [])
+
   const unlockAudio = useCallback(async () => {
     await room.current?.startAudio().catch(() => {})
     if (room.current) setCanPlay(room.current.canPlaybackAudio)
@@ -107,6 +121,6 @@ export function useLiveCall(join: CallJoin | null) {
   return {
     state: join ? state : ('idle' as const),
     stage, vyas, you, speaking, youSpeaking, level,
-    hangUp, needsTap: !canPlay, unlockAudio,
+    hangUp, needsTap: !canPlay, unlockAudio, muted, toggleMute,
   }
 }

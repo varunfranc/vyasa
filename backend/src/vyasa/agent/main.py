@@ -36,6 +36,7 @@ from livekit.plugins import sarvam, silero
 
 from vyasa.agent import breath, cadence, music
 from vyasa.agent.convo import (
+    MUTED_NUDGE,
     REFUSAL_LINE,
     SILENCE_NUDGE,
     SILENCE_WAY_OUT,
@@ -303,13 +304,31 @@ async def entrypoint(ctx: JobContext) -> None:
         if ev.new_state == "listening" and agent.end_requested:
             asyncio.create_task(close_ritual(agent.end_reason))
 
+    def user_muted() -> bool:
+        """The person tapped mute in the app (their mic track is muted)."""
+        for p in ctx.room.remote_participants.values():
+            if p.kind == rtc.ParticipantKind.PARTICIPANT_KIND_AGENT:
+                continue
+            for pub in p.track_publications.values():
+                if pub.kind == rtc.TrackKind.KIND_AUDIO and pub.muted:
+                    return True
+        return False
+
+    muted_told = False
+
     @session.on("user_state_changed")
     def _on_user_state(ev) -> None:
-        nonlocal silences
+        nonlocal silences, muted_told
         if ev.new_state == "speaking":
-            silences = 0
+            silences, muted_told = 0, False
             return
         if ev.new_state != "away" or ending or agent.end_requested:
+            return
+        if user_muted():  # muted is not "away": never end the call for it; say so once, gently
+            if not muted_told:
+                muted_told = True
+                agent.note = MUTED_NUDGE
+                session.generate_reply()
             return
         silences += 1
         if silences == 1:

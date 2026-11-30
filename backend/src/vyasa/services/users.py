@@ -54,7 +54,8 @@ def set_city(user: User, city: str | None, lat: float | None = None, lon: float 
 ONBOARDING_MEMORY_FIELDS: list[tuple[str, MemoryCategory, str]] = [
     ("household", MemoryCategory.PARIVAR, "Ghar mein: {}"),
     ("morning", MemoryCategory.DINCHARYA, "Subah ki shuruaat: {}"),
-    ("on_mind", MemoryCategory.OTHER, "Aajkal man mein: {}"),
+    ("on_mind", MemoryCategory.OTHER, "Aajkal din: {}"),
+    ("comfort", MemoryCategory.PASAND, "Sukoon milta hai: {}"),
 ]
 
 
@@ -68,6 +69,7 @@ async def apply_onboarding(
     morning: str | None,
     on_mind: str | None,
     call_time: time,
+    comfort: str | None = None,
     wants_panchang: bool,
     language: Language | None,
     now: datetime,
@@ -78,7 +80,7 @@ async def apply_onboarding(
     user.include_tithi = wants_panchang
     if language is not None:
         user.language = language
-    answers = {"household": household, "morning": morning, "on_mind": on_mind}
+    answers = {"household": household, "morning": morning, "on_mind": on_mind, "comfort": comfort}
     for key, category, fmt in ONBOARDING_MEMORY_FIELDS:
         value = answers[key]
         if value and value.strip() and value.strip().lower() != "kuch khaas nahi":

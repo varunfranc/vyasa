@@ -52,14 +52,20 @@ async def dispatch_call(p: dict) -> None:
         assert user is not None and room is not None
         push_token = user.push_token
         phone, name = user.phone_e164, user.display_name
+        # The first morning nudge also says how to stop (the welcome no longer does).
+        first_nudge = not (await s.execute(select(Call.id).where(
+            Call.user_id == user.id, Call.end_reason == "whatsapp_nudge").limit(1))).first()
     settings = get_settings()
     if channel == CallChannel.PHONE and not settings.livekit_sip_trunk_id:
         # No way to ring: no app push token (web users) and no phone line. Invite them on WhatsApp
         # instead; tapping the link opens Home, where "Abhi baat kijiye" starts the call.
         link = f"{settings.public_base_url.rstrip('/')}/home"
         try:
-            await whatsapp.send_text(phone, f"Suprabhat {name or 'ji'}. Baat karne ka samay ho gaya. Jab "
-                                            f"fursat ho, yahan tap kijiye, main intezaar kar raha hoon:\n{link} 🙏")
+            text = (f"Suprabhat {name or 'ji'}. Baat karne ka samay ho gaya. Jab fursat ho, yahan tap "
+                    f"kijiye, main intezaar kar raha hoon:\n{link} 🙏")
+            if first_nudge:
+                text += "\n\nRoz ki baat nahi chahiye, to kabhi bhi \"BAND\" likh dijiye."
+            await whatsapp.send_text(phone, text)
             reason = "whatsapp_nudge"
         except Exception:
             log.exception("WhatsApp nudge failed for call %s", call_id)

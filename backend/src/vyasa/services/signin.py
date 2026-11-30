@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from vyasa.config import get_settings
 from vyasa.integrations import whatsapp
 from vyasa.models import AuthSession, Blessing, CallChannel, LinkCode, User
-from vyasa.security import hash_token, mask_phone, new_link_code, new_token
+from vyasa.security import hash_token, new_link_code, new_token
 from vyasa.services import users
 
 log = logging.getLogger(__name__)
@@ -74,8 +74,7 @@ async def verify_link(session: AsyncSession, link: LinkCode, phone_e164: str, no
 
 
 def joined_text(phone_e164: str) -> str:
-    return (f"Jud gaye. {mask_phone(phone_e164)}\nIs number ko \"Vyasa Ji\" naam se save kar lijiye, "
-            "taaki subah ki call pehchaan sakein. Ab app mein laut aaiye. 🙏")
+    return "Jud gaye 🙏 Is number ko \"Vyasa Ji\" naam se save kar lijiye. Ab app mein laut aaiye."
 
 
 async def open_new_account(
@@ -139,10 +138,8 @@ async def start_with_phone(
     try:
         await whatsapp.send_text(
             phone_e164,
-            "Namaste. Main Vyasa hoon. Aapne roz subah ki baatcheet ke liye apna number diya hai.\n\n"
-            f"Judne ke liye yahan tap kijiye:\n{link}\n\n"
-            "Ya bas is sandesh ka jawaab \"Haan\" likh kar bhej dijiye.\n"
-            "Agar aapne yeh nahi maanga, to ise chhod dijiye. 🙏",
+            f"Namaste, main Vyasa 🙏 App mein judne ke liye yahan dabaiye:\n{link}\n\n"
+            "Ya bas \"Haan\" likh dijiye. Aapne nahi maanga, to ise chhod dijiye.",
         )
     except whatsapp.WhatsAppError as exc:
         raise SignInError("whatsapp_unavailable") from exc

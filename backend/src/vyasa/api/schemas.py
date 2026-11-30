@@ -40,7 +40,8 @@ class OnboardingIn(BaseModel):
     city: str | None = Field(default=None, max_length=80)
     household: str | None = Field(default=None, max_length=120)
     morning: str | None = Field(default=None, max_length=120)
-    on_mind: str | None = Field(default=None, max_length=120)
+    on_mind: str | None = Field(default=None, max_length=120)  # "how are your days going"
+    comfort: str | None = Field(default=None, max_length=120)  # what gives them peace
     call_time: time
     wants_panchang: bool = True
     language: Language | None = None

@@ -21,6 +21,7 @@ export type Onboarding = {
   household?: string
   morning?: string
   on_mind?: string
+  comfort?: string
   call_time: string
   wants_panchang: boolean
   language?: Language

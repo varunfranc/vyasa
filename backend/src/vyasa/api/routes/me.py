@@ -49,7 +49,7 @@ async def onboarding(body: OnboardingIn, user: User = Depends(current_user),
     first_time = user.onboarded_at is None
     await users.apply_onboarding(
         session, user, name=body.name, city=body.city, household=body.household, morning=body.morning,
-        on_mind=body.on_mind, call_time=body.call_time, wants_panchang=body.wants_panchang,
+        on_mind=body.on_mind, comfort=body.comfort, call_time=body.call_time, wants_panchang=body.wants_panchang,
         language=body.language, now=utcnow(),
     )
     if first_time:  # the WhatsApp welcome: what they shared, when Vyasa Ji comes, one tip
