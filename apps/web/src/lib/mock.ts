@@ -17,6 +17,7 @@ export const demoMe: Me = {
   include_rahu_kaal: true,
   include_reminders: true,
   include_food: false,
+  include_faith: false,
   onboarded: true,
   next_call_at: null,
   day_number: 4,

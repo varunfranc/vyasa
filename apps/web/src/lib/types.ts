@@ -39,6 +39,7 @@ export type Me = {
   include_rahu_kaal: boolean
   include_reminders: boolean
   include_food: boolean
+  include_faith: boolean // devotional lines and faith questions in calls; off unless chosen
   onboarded: boolean
   next_call_at: string | null
   day_number: number
@@ -46,7 +47,7 @@ export type Me = {
 }
 
 export type Settings = Partial<
-  Pick<Me, 'call_time' | 'days' | 'language' | 'include_tithi' | 'include_rahu_kaal' | 'include_reminders' | 'include_food' | 'city'>
+  Pick<Me, 'call_time' | 'days' | 'language' | 'include_tithi' | 'include_rahu_kaal' | 'include_reminders' | 'include_food' | 'include_faith' | 'city'>
 > & { lat?: number; lon?: number }
 
 export type TodayItem = { kind: 'tithi' | 'rahu_kaal' | 'reminder'; label: string; value?: string }

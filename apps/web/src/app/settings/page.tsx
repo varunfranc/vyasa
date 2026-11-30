@@ -27,11 +27,12 @@ export default function SettingsPage() {
     update({ language: l })
   }
 
-  const toggles: [keyof Pick<Me, 'include_tithi' | 'include_rahu_kaal' | 'include_reminders' | 'include_food'>, string][] = [
+  const toggles: [keyof Pick<Me, 'include_tithi' | 'include_rahu_kaal' | 'include_reminders' | 'include_food' | 'include_faith'>, string][] = [
     ['include_tithi', t('optTithi')],
     ['include_rahu_kaal', t('optRahu')],
     ['include_reminders', t('optRem')],
     ['include_food', t('optFood')],
+    ['include_faith', t('optFaith')],
   ]
 
   return (
