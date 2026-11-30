@@ -1,6 +1,7 @@
 'use client'
 // Plays the tanpura on the splash, intro, signup and onboarding screens; fades it out anywhere else.
-// Browsers start audio only after a tap, so the first tap or key press on those screens starts it.
+// It is started on load; browsers that need a tap first get it from the first tap after the splash
+// (the intro's "Suniye" also starts it).
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 import { startMusic, stopMusic } from '@/lib/music'
@@ -15,7 +16,9 @@ export function OnboardingMusic() {
       stopMusic()
       return
     }
-    startMusic() // works at once if a tap already unlocked audio
+    startMusic() // on load: plays at once wherever the browser already allows sound
+    // Not from a tap on the splash (Varun, 30 Nov): there a tap only moves on.
+    if (path === '/') return
     const kick = () => startMusic()
     document.addEventListener('pointerdown', kick, { passive: true })
     document.addEventListener('keydown', kick)
@@ -23,6 +26,6 @@ export function OnboardingMusic() {
       document.removeEventListener('pointerdown', kick)
       document.removeEventListener('keydown', kick)
     }
-  }, [on])
+  }, [on, path])
   return null
 }

@@ -149,3 +149,16 @@ a { color: inherit; }
   .vj-making__art::before, .vj-making__art::after, .vj-making__bars i { animation: none; }
   .vj-making__fill { animation-duration: 0s; }
 }
+
+/* Intro: "Aage suniye" fills up after each line, then moves on by itself. */
+.vj-autofill { position: relative; overflow: hidden; }
+.vj-autofill__bar { position: absolute; inset: 0; background: var(--vj-accent-tint); transform-origin: left center;
+  animation-name: vj-fill-x; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes vj-fill-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Intro: the line he is saying is itself the "hear again" control, with a speaker icon. */
+.vj-replay { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; text-align: left;
+  border: 0; background: none; padding: 0; color: var(--vj-text-primary); cursor: pointer;
+  font: inherit; font-size: var(--vj-font-size-body-lg); font-weight: 800; line-height: 1.45; }
+.vj-replay svg { color: var(--vj-accent); }
+.vj-replay:focus-visible { outline: var(--vj-border-thick) solid var(--vj-focus); outline-offset: 4px; border-radius: var(--vj-radius-md); }

@@ -32,12 +32,24 @@ function apply(seconds = 0.35) {
 export async function startMusic() {
   wanted = true
   try {
+    // iPhone: Web Audio is "ambient" sound by default, muted by the silent switch, while his voice
+    // (an <audio> element) is media. Without this the tanpura was heard only while he spoke.
+    try {
+      const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession
+      if (session) session.type = 'playback'
+    } catch {
+      /* older browsers: no audioSession */
+    }
     if (!ctx) {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
       ctx = new AC()
       gain = ctx.createGain()
       gain.gain.value = 0
       gain.connect(ctx.destination)
+      // A phone can suspend or interrupt the context when other audio starts or stops; bring it back.
+      ctx.onstatechange = () => {
+        if (wanted && ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {})
+      }
     }
     if (ctx.state === 'suspended') await ctx.resume()
     if (!source) {
@@ -77,6 +89,7 @@ export const isMusicWanted = () => wanted
 
 export function setMusicSpeaking(on: boolean) {
   speaking = on
+  if (wanted && ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {})
   apply()
 }
 
