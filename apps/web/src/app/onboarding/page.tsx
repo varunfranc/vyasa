@@ -188,12 +188,21 @@ export default function OnboardingPage() {
     if (saved || saving) return
     setSaving(true)
     const get = (f: Field) => all[QUESTIONS.findIndex((x) => x.field === f)]
+    // The backend stores these as human text (shown on "Aapke baare mein", read into
+    // Vyas's prompt): a tapped option goes as its Roman Hinglish label, anything
+    // spoken or typed goes as the person's own words. Never the option id.
+    const words = (f: Field) => {
+      const a = get(f)
+      if (!a) return undefined
+      const opt = QUESTIONS.find((x) => x.field === f)?.opts.find((o) => o.value === a.value)
+      return opt ? opt.label.hinglish : a.label
+    }
     const body: Onboarding = {
       name: withJi(get('name')?.label ?? ''),
-      city: get('city')?.label,
-      household: get('household')?.value,
-      morning: get('morning')?.value,
-      on_mind: get('on_mind')?.value,
+      city: words('city'),
+      household: words('household'),
+      morning: words('morning'),
+      on_mind: words('on_mind'),
       call_time: get('call_time')?.value ?? '06:30',
       wants_panchang: get('wants_panchang')?.value === 'yes',
       language: lang,
