@@ -12,6 +12,7 @@ flagged by WhatsApp, so it is rate-limited per number, per IP and overall.
 
 from __future__ import annotations
 
+import logging
 import time as _time
 from collections import defaultdict, deque
 from datetime import datetime, time, timedelta
@@ -24,6 +25,8 @@ from vyasa.integrations import whatsapp
 from vyasa.models import AuthSession, Blessing, CallChannel, LinkCode, User
 from vyasa.security import hash_token, mask_phone, new_link_code, new_token
 from vyasa.services import users
+
+log = logging.getLogger(__name__)
 
 DEFAULT_CALL_TIME = time(7, 0)
 PHONE_COOLDOWN = timedelta(minutes=10)  # at most one sign-in message per number per 10 minutes
@@ -73,6 +76,34 @@ async def verify_link(session: AsyncSession, link: LinkCode, phone_e164: str, no
 def joined_text(phone_e164: str) -> str:
     return (f"Jud gaye. {mask_phone(phone_e164)}\nIs number ko \"Vyasa Ji\" naam se save kar lijiye, "
             "taaki subah ki call pehchaan sakein. Ab app mein laut aaiye. 🙏")
+
+
+async def open_new_account(
+    session: AsyncSession, phone_e164: str, ref: str | None, client_ip: str, now: datetime
+) -> tuple[User, str] | None:
+    """Straight into onboarding, no message first, for a number with no onboarded account.
+    Returns (user, session_token), or None when the number already has an onboarded account: that
+    one must still be proven over WhatsApp (start_with_phone), or anyone could type a number and
+    walk into someone else's memories."""
+    existing = (await session.execute(select(User).where(User.phone_e164 == phone_e164))).scalar_one_or_none()
+    if existing is not None and existing.onboarded_at is not None:
+        return None
+    t = _time.time()
+    if not _per_ip.allow(client_ip, PER_IP_PER_HOUR, t) or not _overall.allow("all", OVERALL_PER_HOUR, t):
+        raise SignInError("rate_limited")
+    try:  # a typo or a landline would never get the welcome message or the calls
+        if not await whatsapp.on_whatsapp(phone_e164):
+            raise SignInError("not_on_whatsapp")
+    except whatsapp.WhatsAppError:
+        log.warning("WhatsApp check unavailable; opening the account anyway")
+    user, created = await users.get_or_create_by_phone(session, phone_e164)
+    if created and ref:
+        user.referred_by_blessing_id = (
+            await session.execute(select(Blessing.id).where(Blessing.slug == ref))
+        ).scalar()
+    token = new_token()
+    session.add(AuthSession(user_id=user.id, token_hash=hash_token(token), last_seen_at=now))
+    return user, token
 
 
 async def start_with_phone(

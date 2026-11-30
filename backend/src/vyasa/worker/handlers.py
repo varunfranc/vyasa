@@ -51,7 +51,24 @@ async def dispatch_call(p: dict) -> None:
         user = await s.get(User, call.user_id)
         assert user is not None and room is not None
         push_token = user.push_token
+        phone, name = user.phone_e164, user.display_name
     settings = get_settings()
+    if channel == CallChannel.PHONE and not settings.livekit_sip_trunk_id:
+        # No way to ring: no app push token (web users) and no phone line. Invite them on WhatsApp
+        # instead; tapping the link opens Home, where "Abhi baat kijiye" starts the call.
+        link = f"{settings.public_base_url.rstrip('/')}/home"
+        try:
+            await whatsapp.send_text(phone, f"Suprabhat {name or 'ji'}. Baat karne ka samay ho gaya. Jab "
+                                            f"fursat ho, yahan tap kijiye, main intezaar kar raha hoon:\n{link} 🙏")
+            reason = "whatsapp_nudge"
+        except Exception:
+            log.exception("WhatsApp nudge failed for call %s", call_id)
+            reason = "nudge_failed"
+        async with session_scope() as s:
+            c = await s.get(Call, call_id, with_for_update=True)
+            if c is not None and c.status == CallStatus.RINGING:
+                c.status, c.end_reason, c.ended_at = CallStatus.CANCELLED, reason, now()
+        return
     try:
         await livekit.open_call_room(call_id, room)  # agent joins; for PHONE it dials out itself
         if channel == CallChannel.APP and push_token:
@@ -168,6 +185,17 @@ async def gift_first_call(p: dict) -> None:
         await whatsapp.send_template(gift.giver_phone_e164, get_settings().wa_template_gift_first_call,
                                      [gift.giver_name, recipient.display_name or gift.relation])
         gift.first_call_notified_at = now()
+
+
+@handler("welcome_whatsapp")
+async def welcome_whatsapp(p: dict) -> None:
+    from vyasa.services import welcome
+
+    async with session_scope() as s:
+        user = await s.get(User, p["user_id"])
+        if user is None or user.status != UserStatus.ACTIVE:
+            return
+        await welcome.send_welcome(s, user)
 
 
 @handler("ops_alert")

@@ -47,12 +47,35 @@ def link_token(text: str) -> str:
     return re.search(r"/judiye/(\S+)", text).group(1)
 
 
+async def onboarded_account(phone: str = JUDGE) -> None:
+    """A number that already has a finished account: signing in to it must be proven on WhatsApp."""
+    async with session_scope() as s:
+        s.add(User(phone_e164=phone, display_name="Sunita ji", onboarded_at=datetime.now(UTC)))
+
+
+async def test_new_number_goes_straight_to_onboarding_without_a_message(client, wa):
+    sent, _ = wa
+    r = (await client.post("/v1/auth/phone", json={"phone": "98111 00001", "instant": True})).json()
+    assert r["status"] == "verified" and r["needs_onboarding"] is True and r["token"] and sent == []
+    assert r["phone_masked"] == "+91 98111 00xxx" and r["code"] is None
+    me = await client.get("/v1/me", headers={"Authorization": f"Bearer {r['token']}"})
+    assert me.status_code == 200 and me.json()["onboarded"] is False
+
+
+async def test_unfinished_account_also_goes_straight_in(client, wa):
+    sent, _ = wa
+    first = (await client.post("/v1/auth/phone", json={"phone": JUDGE, "instant": True})).json()
+    again = (await client.post("/v1/auth/phone", json={"phone": JUDGE, "instant": True})).json()  # left before onboarding
+    assert first["status"] == again["status"] == "verified" and sent == []
+
+
 async def test_tap_the_link_signs_in_both_devices(client, wa):
     sent, _ = wa
+    await onboarded_account()
     start = await client.post("/v1/auth/phone", json={"phone": "98111 00001"})
     assert start.status_code == 200, start.text
     s = start.json()
-    assert s["phone_masked"] == "+91 98111 00xxx"
+    assert s["status"] == "pending" and s["phone_masked"] == "+91 98111 00xxx"
     to, text = sent[-1]
     assert to == JUDGE and "https://vyasji.test/judiye/" in text and "Main Vyasa hoon" in text
 
@@ -60,7 +83,7 @@ async def test_tap_the_link_signs_in_both_devices(client, wa):
     assert (await client.post("/v1/auth/poll", json=poll)).json()["status"] == "pending"
 
     tapped = (await client.post("/v1/auth/confirm", json={"token": link_token(text)})).json()
-    assert tapped["status"] == "verified" and tapped["needs_onboarding"] is True
+    assert tapped["status"] == "verified" and tapped["needs_onboarding"] is False
     assert tapped["vyas_ji_number"] == "+919000000000"  # configured number wins over the linked one
     assert (await client.get("/v1/me", headers={"Authorization": f"Bearer {tapped['token']}"})).status_code == 200
     assert "Jud gaye" in sent[-1][1]
@@ -74,6 +97,7 @@ async def test_tap_the_link_signs_in_both_devices(client, wa):
 
 async def test_replying_on_whatsapp_also_signs_in(client, wa):
     sent, _ = wa
+    await onboarded_account()
     s = (await client.post("/v1/auth/phone", json={"phone": JUDGE})).json()
     async with session_scope() as session:
         await inbound.handle(session, whatsapp.Inbound("m-haan", JUDGE, "text", text="Haan"), datetime.now(UTC))
@@ -88,6 +112,7 @@ async def test_errors(client, wa):
     r = await client.post("/v1/auth/phone", json={"phone": JUDGE})
     assert r.status_code == 422 and r.json()["detail"] == "not_on_whatsapp" and sent == []
     state["exists"] = True
+    await onboarded_account()
     assert (await client.post("/v1/auth/phone", json={"phone": JUDGE})).status_code == 200
     again = await client.post("/v1/auth/phone", json={"phone": JUDGE})
     assert again.status_code == 429 and again.json()["detail"] == "too_soon" and len(sent) == 1
@@ -107,3 +132,80 @@ async def test_signup_link_uses_the_linked_number_when_none_is_configured(client
     monkeypatch.setattr(get_settings(), "wa_business_number", "")
     link = (await client.post("/v1/auth/start", json={})).json()["wa_link"]
     assert link.startswith("https://wa.me/917892249654?text=Namaste%20Vyasa%20Ji%20")
+
+
+# ---------------------------------------------------------------- after onboarding: the WhatsApp welcome
+
+
+async def test_welcome_after_onboarding_has_summary_time_and_a_repository_tip(client, wa, monkeypatch):
+    from tests.test_flows import run_jobs
+    from vyasa.services import welcome
+
+    sent, _ = wa
+
+    async def reading(name, shared, faith):
+        assert any("Bachchon ki chinta" in s for s in shared)
+        return welcome.Reading(code="C3.5", summary="Aap bachchon ki fikar mann mein rakhte hain.")
+
+    monkeypatch.setattr(welcome, "read_onboarding", reading)
+    token = (await client.post("/v1/auth/phone", json={"phone": JUDGE, "instant": True})).json()["token"]
+    h = {"Authorization": f"Bearer {token}"}
+    r = await client.post("/v1/me/onboarding", headers=h, json={
+        "name": "Varun.", "on_mind": "Bachchon ki chinta", "call_time": "06:30", "wants_panchang": False})
+    assert r.json()["display_name"] == "Varun"  # "Varun." from speech-to-text, trimmed
+    assert sent == []  # nothing before onboarding is done
+    await run_jobs("welcome_whatsapp")
+    to, text = sent[-1]
+    assert to == JUDGE and text.startswith("Namaste Varun. Main Vyasa hoon.")
+    assert "bachchon ki fikar" in text and "subah 6:30 baje" in text and "BAND" in text
+    assert "Aapka haq sirf karm par hai" in text  # BG_2_47: the first allowed line for C3.5 without faith
+    await client.post("/v1/me/onboarding", headers=h, json={"name": "Varun", "call_time": "07:00"})
+    await run_jobs("welcome_whatsapp")
+    assert len(sent) == 1  # sent once, not on every edit
+
+
+async def test_welcome_still_goes_out_when_claude_is_unavailable(client, wa, monkeypatch):
+    from tests.test_flows import run_jobs
+    from vyasa.services import welcome
+
+    sent, _ = wa
+
+    async def down(*a):
+        return None
+
+    monkeypatch.setattr(welcome, "read_onboarding", down)
+    token = (await client.post("/v1/auth/phone", json={"phone": JUDGE, "instant": True})).json()["token"]
+    await client.post("/v1/me/onboarding", headers={"Authorization": f"Bearer {token}"},
+                      json={"name": "Varun", "on_mind": "kuch nahi", "call_time": "07:00"})
+    await run_jobs("welcome_whatsapp")
+    assert "Namaste Varun" in sent[-1][1] and "Aaj ke liye ek baat" not in sent[-1][1]
+
+
+async def test_no_ring_channel_means_a_whatsapp_nudge_at_call_time(client, wa):
+    from datetime import timedelta
+
+    from tests.test_flows import run_jobs
+    from vyasa.models import Call, CallStatus
+    from vyasa.services import calls
+
+    sent, _ = wa
+    token = (await client.post("/v1/auth/phone", json={"phone": JUDGE, "instant": True})).json()["token"]
+    await client.post("/v1/me/onboarding", headers={"Authorization": f"Bearer {token}"},
+                      json={"name": "Varun", "call_time": "07:00"})
+    await run_jobs("welcome_whatsapp")
+    async with session_scope() as s:
+        u = (await s.execute(select(User))).scalar_one()
+        u.next_call_at = datetime.now(UTC) + timedelta(minutes=1)
+        await calls.schedule_due(s, datetime.now(UTC))
+    await run_jobs("dispatch_call")
+    to, text = sent[-1]
+    assert to == JUDGE and "Baat karne ka samay ho gaya" in text and "https://vyasji.test/home" in text
+    async with session_scope() as s:
+        c = (await s.execute(select(Call))).scalar_one()
+        assert c.status == CallStatus.CANCELLED and c.end_reason == "whatsapp_nudge"
+
+
+async def test_older_clients_without_instant_keep_the_message_flow(client, wa):
+    sent, _ = wa
+    r = (await client.post("/v1/auth/phone", json={"phone": JUDGE})).json()
+    assert r["status"] == "pending" and r["code"] and r["poll_secret"] and len(sent) == 1

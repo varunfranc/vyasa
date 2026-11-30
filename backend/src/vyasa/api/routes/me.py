@@ -46,11 +46,15 @@ async def get_me(user: User = Depends(current_user)) -> MeOut:
 @router.post("/onboarding", response_model=MeOut)
 async def onboarding(body: OnboardingIn, user: User = Depends(current_user),
                      session: AsyncSession = Depends(db)) -> MeOut:
+    first_time = user.onboarded_at is None
     await users.apply_onboarding(
         session, user, name=body.name, city=body.city, household=body.household, morning=body.morning,
         on_mind=body.on_mind, call_time=body.call_time, wants_panchang=body.wants_panchang,
         language=body.language, now=utcnow(),
     )
+    if first_time:  # the WhatsApp welcome: what they shared, when Vyasa Ji comes, one tip
+        await jobs.enqueue(session, "welcome_whatsapp", {"user_id": user.id}, dedupe_key=f"welcome:{user.id}",
+                           max_attempts=3)
     return me_out(user)
 
 

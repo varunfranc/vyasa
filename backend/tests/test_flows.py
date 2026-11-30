@@ -60,6 +60,7 @@ async def onboard(client, h, call_time="06:30"):
         "name": "Sunita ji", "city": "Lucknow", "household": "Pati aur beti", "morning": "Chai aur puja",
         "on_mind": "Kuch khaas nahi", "call_time": call_time, "wants_panchang": True})
     assert r.status_code == 200, r.text
+    await run_jobs("welcome_whatsapp")  # the welcome goes out right after onboarding
     return r.json()
 
 
