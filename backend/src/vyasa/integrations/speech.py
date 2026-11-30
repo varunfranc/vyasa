@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import tempfile
 
 import httpx
 
@@ -63,11 +64,15 @@ async def to_ogg_opus(audio: bytes) -> bytes:
 
 
 async def audio_seconds(audio: bytes) -> float | None:
-    proc = await asyncio.create_subprocess_exec(
-        "ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", "-i", "pipe:0",
-        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
-    )  # fmt: skip
-    out, _ = await proc.communicate(audio)
+    """Duration in seconds. ffprobe needs a seekable file: from a pipe it reports N/A for MP3."""
+    with tempfile.NamedTemporaryFile(suffix=".audio") as f:
+        f.write(audio)
+        f.flush()
+        proc = await asyncio.create_subprocess_exec(
+            "ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f.name,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+        )  # fmt: skip
+        out, _ = await proc.communicate()
     try:
         return round(float(out.decode().strip()), 1)
     except ValueError:

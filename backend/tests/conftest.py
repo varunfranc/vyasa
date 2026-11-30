@@ -91,7 +91,12 @@ def fx(monkeypatch):
         r.blobs[key] = data
 
     async def get(key):
+        if key not in r.blobs:
+            raise storage.StorageError(f"missing {key}")
         return r.blobs[key]
+
+    async def exists(key):
+        return key in r.blobs
 
     async def open_call_room(call_id, room):
         r.rooms.append((call_id, room))
@@ -114,6 +119,7 @@ def fx(monkeypatch):
     monkeypatch.setattr(messaging, "render_voice_note", render_voice_note)
     monkeypatch.setattr(storage, "put", put)
     monkeypatch.setattr(storage, "get", get)
+    monkeypatch.setattr(storage, "exists", exists)
     monkeypatch.setattr(storage, "presigned_url", lambda key, expires_s=3600: f"https://s3.test/{key}")
     monkeypatch.setattr(livekit, "open_call_room", open_call_room)
     monkeypatch.setattr(push, "send_incoming_call", send_incoming_call)
