@@ -185,5 +185,6 @@ async def build_context(session: AsyncSession, user: User, now: datetime, call: 
         last_evening_prompt=last_prompt,
         missed_yesterday=missed_yesterday,
         first_call=previous is None,
+        needs_call_time=user.call_time is None,
         call_kind=call.kind.value if call else "chat",
     )

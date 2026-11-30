@@ -42,7 +42,8 @@ class OnboardingIn(BaseModel):
     morning: str | None = Field(default=None, max_length=120)
     on_mind: str | None = Field(default=None, max_length=120)  # "how are your days going"
     comfort: str | None = Field(default=None, max_length=120)  # what gives them peace
-    call_time: time
+    # Optional: the app now asks for the daily time after the first call (PATCH /me/settings).
+    call_time: time | None = None
     wants_panchang: bool = True
     language: Language | None = None
 

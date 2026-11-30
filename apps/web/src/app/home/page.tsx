@@ -36,10 +36,18 @@ function HomeScreen() {
       </div>
 
       <Link href={h?.live_call_id ? `/call?id=${h.live_call_id}` : '/call'} className="vj-btn">{t('talkNow')}</Link>
-      <div className="vj-next-call">
-        <Art id="B01" alt="" style={{ width: 24, height: 24 }} />
-        {h?.next_call_label}
-      </div>
+      {h && !h.next_call_at ? (
+        <Link href="/samay" className="vj-tap" style={{ textAlign: 'left' }}>
+          <Art id="B01" alt="" style={{ width: 24, height: 24, flexShrink: 0 }} />
+          <span style={{ flex: 1, fontWeight: 800, fontSize: 'var(--vj-font-size-body)' }}>{t('homeTimeCard')}</span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      ) : (
+        <div className="vj-next-call">
+          <Art id="B01" alt="" style={{ width: 24, height: 24 }} />
+          {h?.next_call_label}
+        </div>
+      )}
 
       {h && (
         <section className="vj-panel vj-stack-1">

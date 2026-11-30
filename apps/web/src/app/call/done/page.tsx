@@ -4,11 +4,13 @@
 // are hidden; with no thought, Vyasa closes with a short line instead. The summary is
 // written by the backend just after the call, so we look again once if it isn't ready.
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/i18n'
 import type { CallSummary, Language } from '@/lib/types'
 import { BlessingSheet } from '@/components/BlessingSheet'
+import { DailyTimePicker } from '@/components/DailyTimePicker'
 
 // "15:30" or an ISO datetime -> "3:30", the way people say it.
 function hm(v: string) {
@@ -31,6 +33,12 @@ export default function AfterCall() {
   const { t, lang } = useT()
   const [c, setC] = useState<CallSummary | null>(null)
   const [bless, setBless] = useState(false)
+  const router = useRouter()
+  // After the first call there is no daily time yet: ask for it before anything else.
+  const [needsTime, setNeedsTime] = useState(false)
+  useEffect(() => {
+    api.me().then((m) => setNeedsTime(!m.call_time)).catch(() => {})
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -51,6 +59,8 @@ export default function AfterCall() {
       alive = false
     }
   }, [])
+
+  if (needsTime) return <DailyTimePicker onDone={() => router.replace('/home')} />
 
   return (
     <main className="vj-screen vj-fit">
